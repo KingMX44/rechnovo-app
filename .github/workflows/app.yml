@@ -1,0 +1,47 @@
+name: Rechnovo App bauen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Capacitor-Projekt erzeugen
+        run: |
+          mkdir app && cd app
+          npm init -y >/dev/null
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          mkdir www && cp ../web/* www/
+          npx cap init Rechnovo de.rechnovo.app --web-dir www
+          npx cap add android
+          npx cap sync android
+      - name: Icon setzen
+        run: |
+          for d in app/android/app/src/main/res/mipmap-*; do cp web/icon-192.png $d/ic_launcher.png; cp web/icon-192.png $d/ic_launcher_round.png; rm -f $d/ic_launcher_foreground.png; done
+          rm -rf app/android/app/src/main/res/mipmap-anydpi-v26
+      - name: APK bauen
+        run: cd app/android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rechnovo-APK
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+  pages:
+    if: ${{ vars.PAGES == 'on' }}
+    runs-on: ubuntu-latest
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+      - uses: actions/deploy-pages@v4
