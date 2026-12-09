@@ -258,7 +258,8 @@ const TOPICS=[
  {want:'Zeit t',formula:'t = s / v',base:'v = s / t',fields:[f('s','Weg s','s','1,5','km'),f('v','Geschwindigkeit v','v','54','km/h')],calc:x=>{need(x.v>0,'Das Tempo muss größer als 0 sein.');return{put:`${fmt(x.s)} m / ${fmt(x.v)} m/s`,res:`t = ${fmt(x.s/x.v)} s = ${fmt(x.s/x.v/60)} min`}}},
  {want:'Ankunftszeit (Uhrzeit)',formula:'t = s : v,  Ankunft = Start + t',fields:[f('s','Weg s','s','250','km'),f('v','Geschwindigkeit v','v','110','km/h'),f('hs','Startzeit: Stunde',null,'7'),f('ms','Startzeit: Minute',null,'0')],calc:x=>clockCalc('arr',x)},
  {want:'Abfahrtszeit (Uhrzeit)',formula:'t = s : v,  Abfahrt = Ankunft − t',fields:[f('s','Weg s','s','250','km'),f('v','Geschwindigkeit v','v','110','km/h'),f('ha','Ankunftszeit: Stunde',null,'9'),f('ma','Ankunftszeit: Minute',null,'30')],calc:x=>clockCalc('dep',x)},
- {want:'Fahrzeit aus Uhrzeiten',formula:'t = Ankunft − Start',fields:[f('hs','Startzeit: Stunde',null,'7'),f('ms','Startzeit: Minute',null,'15'),f('ha','Ankunftszeit: Stunde',null,'9'),f('ma','Ankunftszeit: Minute',null,'40')],calc:x=>clockCalc('dur',x)}]},
+ {want:'Fahrzeit aus Uhrzeiten',formula:'t = Ankunft − Start',fields:[f('hs','Startzeit: Stunde',null,'7'),f('ms','Startzeit: Minute',null,'15'),f('ha','Ankunftszeit: Stunde',null,'9'),f('ma','Ankunftszeit: Minute',null,'40')],calc:x=>clockCalc('dur',x)},
+ {want:'Zeitdifferenz (t₂ − t₁)',formula:'Δt = t₂ − t₁',fields:[f('t1','Zeit t₁ (kürzere, z. B. Teil a)','t','0,29','s'),f('t2','Zeit t₂ (längere, z. B. Teil b)','t','7,2','s')],calc:x=>{need(x.t1>=0&&x.t2>=0,'Die Zeiten dürfen nicht negativ sein.');const d=x.t2-x.t1;return{put:`${fmt(x.t2)} s − ${fmt(x.t1)} s`,res:`Δt = ${fmt(Math.abs(d))} s`,note:d<0?'t₁ ist größer als t₂: Es bleibt keine Zeit übrig (Betrag gezeigt).':''}}}]},
 {name:'Beschleunigung',hint:'Erst in m/s umrechnen! Ende minus Anfang. Beim Bremsen ist a negativ.',modes:[
  {want:'Beschleunigung a',formula:'a = (v Ende − v Anfang) / t',fields:[f('va','Anfangstempo','v','72','km/h'),f('ve','Endtempo','v','0','km/h'),f('t','Zeit t','t','4','s')],calc:x=>{need(x.t>0,'Die Zeit muss größer als 0 sein.');const a=(x.ve-x.va)/x.t;return{put:`(${fmt(x.ve)} − ${fmt(x.va)}) / ${fmt(x.t)}`,res:`a = ${fmt(a)} m/s²`,note:a<0?'Negativ: Es wird gebremst.':a>0?'Positiv: Es wird schneller.':'a = 0: gleichförmige Bewegung.'}}},
  {want:'Endtempo v',formula:'v Ende = v Anfang + a · t',base:'a = (v Ende − v Anfang) / t',fields:[f('va','Anfangstempo','v','0','km/h'),f('a','Beschleunigung a (Bremsen mit −)','a','2,5','m/s²',{neg:true}),f('t','Zeit t','t','8','s')],calc:x=>{const v=x.va+x.a*x.t;need(v>=-1e-9,'So lange kann nicht gebremst werden: Das Fahrzeug steht schon vorher.');return{put:`${fmt(x.va)} + (${fmt(x.a)}) · ${fmt(x.t)}`,res:`v = ${fmt(v)} m/s = ${fmt(v*3.6)} km/h`}}},
@@ -364,7 +365,7 @@ const toNum=x=>{x=x.trim();if(/^\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,''
 function quantities(text){
   text=text.replace(/(ct|cent)\s*(pro|je)\s*kwh/gi,'ct/kWh');
   const re=/(\d+(?:[.,]\d+)*)\s*(km\/h|m\/s²|m\/s|kg\/m³|g\/cm³|ct\/kwh|kwh|wh|kw|kj|mv|kv|ma|kω|kohm|ohm|ω|hpa|kpa|pa|bar|n\/cm|n\/m|nm|cm³|cm²|cm|mm²|mm|dm³|dm²|m³|m²|litern|liter|ml|cent|ct|kn|km|kg|minuten|minute|min|sekunden|sekunde|sek|stunden|stunde|std|tonnen|tonne|gramm|newton|metern|meter|%|prozent|€|euro|dm|[mtsghnwvajl])(?![a-zäöüß²³\/])/gi;
-  const o=[];let m;while((m=re.exec(text))){if(/^[avwj]$/i.test(m[2])&&m[2]!==m[2].toUpperCase())continue;const u=UM[m[2].toLowerCase()];if(u)o.push({n:toNum(m[1]),unit:u,kind:KD[u],pos:m.index})}
+  const o=[];let m;while((m=re.exec(text))){if(/^[avwj]$/i.test(m[2])&&m[2]!==m[2].toUpperCase())continue;const u=UM[m[2].toLowerCase()];if(u)o.push({n:toNum(m[1]),unit:u,kind:KD[u],pos:m.index,ln:m[0].length})}
   return o;
 }
 const TF={km:1000,m:1,'km/h':1/3.6,'m/s':1,s:1,min:60,h:3600,kg:1,g:.001,t:1000,N:1,kN:1000,J:1,kJ:1000,Wh:3600,kWh:3.6e6};
@@ -375,9 +376,9 @@ function clockTimes(L){
   L=L.replace(/\b(eins|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)(?=\s+uhr)/g,w=>UW[w]);
   const o=[],used=[],ok=(h,m)=>h<=24&&m<60;
   const push=(m,h,mi)=>{h=+h;mi=mi?+mi:0;if(ok(h,mi)&&!used.some(u=>m.index<u[1]&&m.index+m[0].length>u[0])){used.push([m.index,m.index+m[0].length]);o.push([h%24,mi,m.index,m.index+m[0].length])}};
-  let m,re=/(\d{1,2})(?:\s*[:.]\s*(\d{2}))?\s*uhr(?:\s*(\d{2})(?![\d.,]|\s*(?:min|km|m\b|s\b|sek)))?/g;
+  let m,re=/(?<![\d:.,])(\d{1,2})(?:\s*[:.,]\s*(\d{2}))?(?![\d:])\s*uhr(?:\s*(\d{2})(?![\d.,]|\s*(?:min|km|m\b|s\b|sek)))?/g;
   while((m=re.exec(L)))push(m,m[1],m[2]||m[3]);
-  re=/(?<![\d.,])(\d{1,2}):(\d{2})(?![\d:]|\s*(?:min|km|m\b))/g;while((m=re.exec(L)))push(m,m[1],m[2]);
+  re=/(?<![\d.,:])(\d{1,2}):(\d{2})(?![\d:]|\s*(?:min|km|m\b))/g;while((m=re.exec(L)))push(m,m[1],m[2]);
   re=/\b(?:um|ab|gegen|bis|von)\s+(\d{1,2})\.(\d{2})(?![\d.,]|\s*[a-zäöü%€²³\/])/g;while((m=re.exec(L)))push(m,m[1],m[2]);
   return o.sort((a,b)=>a[2]-b[2]);
 }
@@ -391,21 +392,44 @@ function clockRole(L,c){
   if(near(arr,b)||/^\s*(?:an|ankommt|ankommen|ankunft|erreicht|eintrifft)\b/.test(f))return 'dep';
   return 'arr';
 }
+/* "in der ersten Stunde ... in der zweiten Stunde" = zwei Zeitabschnitte zu je 1 Einheit */
+function ordT(Fl,T,V){
+  if(V.length<2||T.length>=2)return T;
+  const r=[],re=/\b(?:erste|zweite|dritte)[nrms]?\s+(stunde|minute|sekunde)/g;let m;
+  while((m=re.exec(Fl)))r.push({n:1,unit:m[1]==='stunde'?'h':m[1]==='minute'?'min':'s',kind:'t',pos:m.index,ln:m[0].length});
+  return r.length>=2?r:T;
+}
 function cands(text,ctx){
   const own=quantities(text).length>0,full=own?text:(ctx+' '+text),qs=quantities(full),L=text.toLowerCase(),Fl=full.toLowerCase();
-  const K=k=>qs.filter(q=>q.kind===k),V=K('v'),S=K('s'),Tm=K('t'),M=K('m'),Fo=K('F'),A=K('a'),out=[];
+  const K=k=>qs.filter(q=>q.kind===k),V=K('v'),S=K('s'),Tm=ordT(Fl,K('t'),V),M=K('m'),Fo=K('F'),A=K('a'),out=[];
   const sj=(Fl.match(/\b(reisebus|bus|auto|wagen|motorrad|moped|zug|lkw|fahrrad|schokolade|kiste|schrank|aufzug|astronaut)\b/)||[])[1]||'';
   const ctx0=()=>({subj:sj,phase:'',q:text.trim(),sum:/einschlie|insgesamt|gesamt|zusammen/.test(L)&&M.length>1,asks:{F:asksF,G:asksG,A:asksA,Way:asksWay,Avg:asksAvg}});
   const add=(tn,k,vals,desc)=>{const t=TOPICS.findIndex(x=>x.name===tn);if(!out.some(o=>o.t===t&&o.k===k)){const un=[...new Set(Object.values(vals).map(v=>v[1]).filter(Boolean))];out.push({t,k,vals,desc,ctx:Object.assign(ctx0(),{phase:dm?'delta':(start?'start':(brake?'brake':(constant?'constant':''))),units:un})})}};
   const Q=q=>[q.n,q.unit],qd=q=>`${fmt(q.n,4)} ${q.unit}`;
-  const asksA=/beschleunigung/.test(L),asksF=/\b(brems|zug|antriebs|schub|beschleunigungs)?kraft\b/.test(L)&&!/gewichtskraft/.test(L),asksG=/gewichtskraft|gewicht\b/.test(L),asksWay=/wie vielen metern|bremsweg|anhalteweg|reaktionsweg|wegstrecke|\bweg\b|strecke|wie weit|zurückgelegt/.test(L),asksSp=!V.length&&/geschwindigkeit|wie schnell/.test(L),asksAvg=/durchschnitt/.test(L),asksTime=/nach welcher zeit|in welcher zeit|wie viele sekunden|wann erreicht|wie lange|welche zeit|wie viel zeit|zeit (benötigt|braucht)/.test(L),asksMass=/welche masse|wie schwer|masse (hat|beträgt)/.test(L);
+  const asksA=/beschleunigung/.test(L),asksF=/\b(brems|zug|antriebs|schub|beschleunigungs)?kraft\b/.test(L)&&!/gewichtskraft/.test(L),asksG=/gewichtskraft|gewicht\b/.test(L),asksWay=/wie vielen metern|bremsweg|anhalteweg|reaktionsweg|wegstrecke|\bweg\b|strecke|wie weit|zurückgelegt/.test(L),asksSp=!V.length&&/geschwindigkeit|wie schnell/.test(L),asksAvg=/durchschnitt/.test(L),asksTime=/nach welcher zeit|in welcher zeit|wie viele sekunden|wann erreicht|wie lange|welche zeit|wie viel zeit|zeit (benötigt|braucht)|(nach|in) wie viel(en?)? (sekunden|minuten|zeit|stunden)/.test(L),asksMass=/welche masse|wie schwer|masse (hat|beträgt)/.test(L);
   const start=/aus dem stand|ruhezustand|aus der ruhe|nach dem halt|anfähr|losfähr|startet|anfahren/.test(Fl),brake=/brems|stillstand|zum stand|zum halt|kommt .* zum/.test(Fl),constant=/konstant/.test(Fl)&&!start&&!brake;
   const dm=Fl.match(/um\s+(\d+(?:[.,]\d+)*)\s*(m\/s|km\/h)\s+zu/);
+  /* Vergleich zweier Geschwindigkeiten (Differenz): kein eigener Rechner, ehrlicher Hinweis */
+  if(V.length===2&&!asksTime&&/um wie viel\w*[^.?!]*(?:zu schnell|schneller|langsamer|zu langsam)|differenz|geschwindigkeitsunterschied/.test(L)){
+    const km=V.find(q=>q.unit==='km/h');
+    if(km&&V.some(q=>q.unit==='m/s'))add('Umrechnen',0,{k:Q(km)},qd(km)+' in m/s umrechnen (zum Vergleichen)');
+    out.push({info:'Zwei Geschwindigkeiten vergleichen: beide in dieselbe Einheit bringen (km/h : 3,6 = m/s), dann das kleinere vom größeren abziehen.'});
+    return out}
+  /* Teil nennt nur eine Zeit, das Tempo oder die Beschleunigung steht in der Einleitung */
+  if(own&&ctx&&qs.length&&qs.every(q=>q.kind==='t')&&Tm.length===1&&!/brems/.test(ctx.toLowerCase()+L)){
+    const cq=quantities(ctx),cv=cq.filter(q=>q.kind==='v'),ca=cq.filter(q=>q.kind==='a'),cL=ctx.toLowerCase();
+    const spd=/geschwindigkeit|wie schnell|tempo/.test(L),grow=/wächst|nimmt .*zu\b|zuwachs|steigt|erhöht sich|wie viel schneller/.test(L),acc=/beschleunig|anfahr|aus dem stand|aus der ruhe|von 0 auf|von null auf|absprung|freier fall|fällt/.test(cL);
+    if(ca.length&&(spd||grow)&&!asksWay&&!asksTime&&!asksA)add('Beschleunigung',1,{va:[0,'m/s'],a:Q(ca[0]),t:Q(Tm[0])},grow?'Zuwachs des Tempos (Δv = a · t)':'Tempo nach t (aus dem Stand, v = a · t)');
+    else if(!ca.length&&cv.length===1&&acc&&spd){
+      const ti=TOPICS.findIndex(x=>x.name==='Beschleunigung');
+      out.push({t:ti,k:1,vals:{va:[0,cv[0].unit],a:null,t:Q(Tm[0])},desc:'Folgeteil, a aus dem Teil davor',follow:true,dep:['a'],ctx:Object.assign(ctx0(),{units:[cv[0].unit,'s']})})}
+    else if(cv.length===1&&!ca.length&&!acc&&asksWay)add('Gleichförmig',0,{v:Q(cv[0]),t:Q(Tm[0])},'Weg bei konstantem Tempo');
+    if(out.length)return out}
   /* Uhrzeit-Aufgaben: Ankunft / Abfahrt / Fahrzeit (Füllwörter wie ca., etwa, rund stören nicht) */
   const ck=clockTimes(L);
   if(ck.length){
     const hmv=c=>[c[0],c[1]];
-    if(ck.length>=2)add('Gleichförmig',5,{hs:[ck[0][0]],ms:[ck[0][1]],ha:[ck[1][0]],ma:[ck[1][1]]},'Fahrzeit aus Uhrzeiten');
+    if(ck.length>=2&&!(V.length&&S.length))add('Gleichförmig',5,{hs:[ck[0][0]],ms:[ck[0][1]],ha:[ck[1][0]],ma:[ck[1][1]]},'Fahrzeit aus Uhrzeiten');
     else if(V.length&&S.length){const r=clockRole(L,ck[0]);
       if(r==='arr')add('Gleichförmig',3,{s:Q(S[0]),v:Q(V[0]),hs:[ck[0][0]],ms:[ck[0][1]]},'Ankunftszeit');
       else add('Gleichförmig',4,{s:Q(S[0]),v:Q(V[0]),ha:[ck[0][0]],ma:[ck[0][1]]},'Abfahrtszeit')}
@@ -438,9 +462,10 @@ function cands(text,ctx){
     }
     if(constant&&V.length===1&&Tm.length===1&&(asksWay||!out.length))add('Gleichförmig',0,{v:Q(V[0]),t:Q(Tm[0])},'Weg bei konstantem Tempo');
     if(S.length&&Tm.length&&!V.length&&(asksSp||!asksWay))add('Gleichförmig',1,{s:Q(S[0]),t:Q(Tm[0])},'Geschwindigkeit');
-    if(asksTime&&S.length&&V.length)add('Gleichförmig',2,{s:Q(S[0]),v:Q(V[0])},'Zeit');
+    const cS=own&&!S.length&&!Tm.length?quantities(ctx||'').filter(q=>q.kind==='s'):[],sw=S[0]||cS[0];
+    if(asksTime&&sw&&V.length)add('Gleichförmig',2,{s:Q(sw),v:Q(V[0])},'Zeit');
   }
-  const P=out.filter(c=>c.pre),O=out.filter(c=>!c.pre);const X=candsX(L,Fl,qs,ctx0,full);if(!X.length)return out;if(!out.length)return X;const hi=X.filter(c=>c.ask),lo=X.filter(c=>!hi.includes(c));return P.concat(hi,O,lo);
+  const P=out.filter(c=>c.pre),O=out.filter(c=>!c.pre);if(asksTime)O.sort((a,b)=>(b.desc==='Zeit')-(a.desc==='Zeit'));const X=candsX(L,Fl,qs,ctx0,full);if(!X.length)return out;if(!out.length)return X;const hi=X.filter(c=>c.ask),lo=X.filter(c=>!hi.includes(c));return P.concat(hi,O,lo);
 }
 
 function matIn(t){for(const k in MAT){if(new RegExp('\\b'+k+(k==='eis'||k==='alu'?'\\b':'')).test(t))return MAT[k]}return 0}
@@ -498,11 +523,12 @@ function shStart(l,prev){
   return null;
 }
 function shParts(body){
-  const re=/(^|\n|[.?!:;]\s+|\s)([a-fA-F])\s?([.)])(?=\s|$)/g,hits=[];let m,last=0;
+  const re=/(^|\n|[.?!:;]\s+|\s)(?:[—–]\s*)?([a-fA-F])(\d?)\s?([.)])(?=\s|$)/g,hits=[];let m,last=0;
   while((m=re.exec(body))){
-    const pre=m[1],st=m.index+pre.length,en=m.index+m[0].length,line=pre===''||pre==='\n',sent=/[.?!:;]/.test(pre)||line,ch=m[2].toLowerCase();
-    if(m[2]!==ch&&!line)continue;
-    if(m[3]==='.'&&!sent)continue;
+    const pre=m[1],st=m.index+pre.length,en=m.index+m[0].length,line=pre===''||pre==='\n',sent=/[.?!:;]/.test(pre)||line;let ch=m[2].toLowerCase();
+    if(m[3]){if(!hits.length||m[4]!==')'||!/^\s*[A-ZÄÖÜ]/.test(body.slice(en)))continue;ch=String.fromCharCode(97+last)}/* OCR: e) als a6) gelesen */
+    if(m[2]!==m[2].toLowerCase()&&!line)continue;
+    if(m[4]==='.'&&!sent)continue;
     if(!sent&&!/^\s*[A-ZÄÖÜ]/.test(body.slice(en)))continue;
     const c=ch.charCodeAt(0)-96;
     if(hits.length?(c<last+1||c>last+2):(c>2))continue;
@@ -512,26 +538,88 @@ function shParts(body){
   const cl=s=>s.replace(/\s+/g,' ').trim();
   return{intro:cl(body.slice(0,hits[0].st)),parts:hits.map((h,i)=>({id:h.id,text:cl(body.slice(h.en,i+1<hits.length?hits[i+1].st:body.length))}))};
 }
+/* Handschrift- und OCR-Reste: Notizen am Zeilenende, Uhrzeiten mit Sekunden, kurze Fragmente ohne Satz */
+const SH_MARK=/^(?:[—–\-•*]\s*)?(?:[a-fA-F]\s?[.)]|(?:aufgabe|aufg\.?|nr\.?|übung|abschnitt|hinweis)\b|\d{1,2}\s*[.):]|A\d)/i;
+function shNoise(l){
+  l=l.replace(/\b\d{1,2}\s?:\s?\d{2}\s?:\s?\d{2}(?:\s*uhr)?/gi,' ').replace(/\b\d{1,2}[.\s]?\d{2}\s\d{2}\s*uhr\b/gi,' ').replace(/\s+/g,' ').trim();
+  if(!l)return '';
+  const long=/[A-Za-zÄÖÜäöüß]{4,}/.test(l);
+  if(!SH_MARK.test(l)&&!long&&!/[.?!]$/.test(l)&&!/^(auf|in|von|um|bis|mit|an|nach|und|ca\.?|etwa|im|ist|das|die|der)\b/i.test(l))return '';
+  l=l.replace(/([?.!])\s+[\d.,:]+\s*(?:m\/s|km\/h|km|m|s|sek|min|h|uhr|%)?\s*$/i,(m,t,off)=>off>=15?t:m);
+  const k=Math.max(l.lastIndexOf('. '),l.lastIndexOf('? '),l.lastIndexOf('! ')),r=k>=15?l.slice(k+2):'';
+  if(r&&r.length<=16&&!/[A-Za-zÄÖÜäöüß]{4,}/.test(r)&&!/^(?:[a-fA-F]\s?[.)]|\d{1,2}\s?[.)])/.test(r)&&!/[.?!]$/.test(r))l=l.slice(0,k+1);
+  return l;
+}
+/* Kopf-/Fußzeilen: Seitenzahl, Dateiname, Copyright; Hinweis-, Tipp- und Lösungszeilen; Überschriften; Titelzeile hinter der Nummer */
+const SH_VERB=/^(?:berechne|berechnen|ermittle|ermitteln|bestimme|bestimmen|wie|welche[rnms]?|was|wann|wo|wer|wozu|nenne|nennen|gib|geben|zeichne|rechne|rechnen|erkläre|beschreibe|begründe|vergleiche|ein|eine|einen|einem|einer|der|die|das|den|dem|des|zeige|stelle|schätze|prüfe|überprüfe|finde|löse|um|nach|bei|in|an|auf|mit|im|am)\b/i;
+const SH_NOTE=/^(?:hinweis\w*|tipps?\s*[:.!\-–]|lösung\w*\s*[:.!\-–]|anmerkung\w*|bemerkung\w*|merke\s*[:!]|ergebnisse?\s*:)/i;
+const SH_PM=/^(?:[—–\-•*]\s*)?[a-fA-F]\s?[.)]/;
+function shDrop(l){
+  l=l.replace(/\bseite\s*\d+\s*(?:von|\/|of)\s*\d+/gi,' ').replace(/\S+\.(?:docx?|pdf|odt|xlsx?|pptx?|txt)\b/gi,' ').replace(/\s+/g,' ').trim();
+  return /^(?:(?:seite|page|s\.)\s*\d+|(?:©|\(c\)|copyright)\b.*)$/i.test(l)?'':l;
+}
+function shTitle(s){
+  s=(s||'').trim();
+  return s.length>=3&&s.length<=45&&s.split(/\s+/).length<=5&&!/[.?!:;]$/.test(s)&&!/[?!]/.test(s)&&!/\d/.test(s)&&/^[A-ZÄÖÜ]/.test(s)&&!SH_VERB.test(s);
+}
+/* Überschriften mitten im Blatt (kurz, ohne Satzzeichen, nach einem Satzende, vor Nummer oder Teil) sind kein Inhalt */
+function shHeads(lines){
+  return lines.filter((l,k)=>{
+    if(SH_MARK.test(l)||shStart(l,0)||!shTitle(l)||/,/.test(l))return true;
+    const pr=lines[k-1],nx=lines[k+1];
+    return !((pr===undefined||/[.?!:)]$/.test(pr))&&(nx===undefined||shStart(nx,0)||SH_PM.test(nx)));
+  });
+}
 function splitTasks(txt){
-  const lines=txt.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.replace(/^[lI|](?=\s*[.)]\s)/,'1').replace(/^(\d{1,2})\s+(?=[.)](?:\s|$))/,'$1')),raw=[];
-  let cur=null,prev=0;
-  for(const l of lines){
+  let lines=txt.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(shDrop).filter(Boolean).map(shNoise).map(l=>l.replace(/^(?:\S{1,3}\s+){1,2}(?=(?:aufgabe|aufg\.)\s*\d{1,2}\s*[:.])/i,'')).filter(Boolean).map(l=>l.replace(/^[lI|](?=\s*[.)]\s)/,'1').replace(/^(\d{1,2})\s+(?=[.)](?:\s|$))/,'$1'));
+  /* Untertitel/Kopf vor Aufgabe 1, die als Marginalie mitten in einer Zeile wiederkehren */
+  const fi=lines.findIndex(l=>shStart(l,0));
+  if(fi>0)lines.slice(0,fi).filter(f=>f.length>=8&&f.length<=45&&!/[?!]/.test(f)&&(/\s/.test(f)||f.length>=10)).forEach(f=>{
+    const re=new RegExp('(?<![A-Za-zÄÖÜäöüß])'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+'(?![A-Za-zÄÖÜäöüß])','gi');
+    for(let k=fi;k<lines.length;k++)lines[k]=lines[k].replace(re,' ').replace(/\s+/g,' ').trim()});
+  lines=shHeads(lines.filter(Boolean));
+  const raw=[];
+  let cur=null,prev=0,note=false;
+  lines.forEach((l,li)=>{
     const mk=shStart(l,prev);
-    if(mk){cur={id:mk.id,body:[mk.rest]};raw.push(cur);prev=+mk.id;continue}
-    if(!cur){cur={id:'',body:[l]};raw.push(cur)}else cur.body.push(l);
-  }
+    if(mk){
+      if(mk.rest.length<=15&&!/[A-Za-zÄÖÜäöüß]{4,}/.test(mk.rest))mk.rest='';
+      let title='';const nx=lines[li+1];
+      if(mk.rest&&shTitle(mk.rest)&&nx&&!shStart(nx,+mk.id)){title=mk.rest;mk.rest=''}
+      cur={id:mk.id,title,body:[mk.rest]};raw.push(cur);prev=+mk.id;note=false;return}
+    if(SH_NOTE.test(l))note=true;else if(note&&SH_PM.test(l))note=false;
+    if(note)return;
+    if(!cur){cur={id:'',title:'',body:[l]};raw.push(cur)}else cur.body.push(l);
+  });
+  /* Überschrift vor der ersten nummerierten Aufgabe ist keine Aufgabe */
+  if(raw.length>1&&raw[0].id===''&&raw.some(t=>t.id!==''))raw.shift();
   /* mitten in der Zeile verklebte Aufgaben (OCR ohne Zeilenumbruch): "... fehlen. 2. Ein Zug ..." */
   const flat=[];
   raw.forEach(t=>{
-    let body=t.body.join('\n'),id=t.id;
+    let body=t.body.join('\n'),id=t.id,title=t.title;
     for(let guard=0;guard<30;guard++){
       const re=new RegExp('[.?!]\\s+('+((+id||0)+1)+')\\s?[.)]\\s+(?=[A-ZÄÖÜ])'),m=id!==''&&re.exec(body);
       if(!m)break;
-      flat.push({id,body:body.slice(0,m.index+1)});body=body.slice(m.index+m[0].length);id=m[1];
+      flat.push({id,title,body:body.slice(0,m.index+1)});body=body.slice(m.index+m[0].length);id=m[1];title=''
     }
-    flat.push({id,body});
+    flat.push({id,title,body});
   });
-  return flat.map(t=>{const p=shParts(t.body);return{id:t.id,intro:p.intro.replace(/\s+/g,' ').trim(),parts:p.parts}});
+  return flat.map(t=>{const p=shParts(t.body);return{id:t.id,title:t.title,intro:p.intro.replace(/\s+/g,' ').trim(),parts:p.parts}});
+}
+/* Abhängige Teile (B) nehmen Werte der Teile davor mit, unabhängige (C) teilen nur die Einleitung. Spätere Werte der gleichen Größe haben Vorrang. */
+const SH_DEP=/\b(?:solchen|solche[nm]?|diese[nmrs]?|dies|damit|daraus|danach|anschließend|nun|jetzt|ebenso|ebenfalls|davon|dafür|dabei|dann)\b/i;
+function shMerge(ch){
+  const ks=ch.map(c=>new Set(quantities(c).map(q=>q.kind)));
+  return ch.map((c,i)=>{
+    const rm=new Set();for(let j=i+1;j<ch.length;j++)ks[j].forEach(k=>rm.add(k));
+    if(!rm.size)return c;
+    quantities(c).filter(q=>rm.has(q.kind)).sort((a,b)=>b.pos-a.pos).forEach(q=>{c=c.slice(0,q.pos)+' '+c.slice(q.pos+q.ln)});
+    return c}).join(' ');
+}
+function shChain(intro,parts,i,dep){
+  const ch=[];
+  for(let k=i-1;k>=0;k--){ch.unshift(parts[k].text);if(dep&&!SH_DEP.test(parts[k].text))break}
+  return shMerge([intro].concat(ch));
 }
 /* Folgeteilaufgabe: baut auf dem Ergebnis der Teilaufgabe davor auf. Genau ein Wert fehlt (null) und kommt aus dem Vorschritt. */
 function followCands(text){
@@ -570,24 +658,72 @@ function loadCand(c,quiet){
   if(!quiet)$('title').scrollIntoView({behavior:'smooth',block:'start'});
 }
 const scanMsg=(t,bad)=>{$('scanMsg').innerHTML=t?`<div class="${bad?'err':'hint'}">${t}</div>`:''};
-function candVals(c){return Object.entries(c.vals).map(([k,v])=>k+' = '+(v?fmt(v[0],4)+(v[1]?' '+v[1]:''):'? (aus Teilaufgabe davor)')).join(' · ')}
+function candVals(c){return (c.follow?c.desc+': ':'')+Object.entries(c.vals).map(([k,v])=>k+' = '+(v?fmt(v[0],4)+(v[1]?' '+v[1]:''):'? (aus Teilaufgabe davor)')).join(' · ')}
 function candBtn(c,best){
   const b=document.createElement('button');b.type='button';b.className='cb'+(best?' best':'');
-  b.innerHTML=`<b>${TOPICS[c.t].name}: ${TOPICS[c.t].modes[c.k].want}</b><small>${candVals(c)}</small>`;
+  if(c.steps){b.classList.add('cx');b.innerHTML=`<b>🧮 ${c.desc}</b><small>Jeder Abschnitt bekommt einen eigenen Rechner, die Werte sind schon eingetragen.</small>`;b.onclick=()=>mcOpen(c.steps,{title:'Abschnitte einzeln',text:c.desc});return b}
+  b.innerHTML=`<b>${c.sec?'Abschnitt '+c.sec+': ':''}${TOPICS[c.t].name}: ${TOPICS[c.t].modes[c.k].want}</b><small>${candVals(c)}</small>`;
   b.onclick=()=>loadCand(c);return b;
 }
+/* Abschnitt-Angaben der Einleitung: "Abschnitt k: ..." gehört zur Einleitung. "dieser Geschwindigkeit" = Endtempo des Abschnitts davor */
+function secInfo(intro){
+  const re=/(?:^|\s)Abschnitt\s*(\d{1,2})\s*:/gi,hits=[];let m;
+  while((m=re.exec(intro)))hits.push({k:+m[1],st:m.index,en:m.index+m[0].length});
+  if(!hits.length)return null;
+  const secs={};let pv=null;
+  hits.forEach((h,i)=>{
+    const t=intro.slice(h.en,i+1<hits.length?hits[i+1].st:intro.length).trim(),vs=quantities(t).filter(q=>q.kind==='v'),ps=pv?`${String(pv.n).replace('.',',')} ${pv.unit}`:'';
+    let o={t,acc:t,way:t};
+    if(pv&&!vs.length){o={t:ps+' '+t,acc:ps+' '+ps+' '+t,way:'konstant '+ps+' '+t};vs.push(pv)}
+    else if(pv&&vs.length===1&&/\b(auf|bis|abgebremst|bremst|beschleunigt|erhöht|verringert|sinkt|wächst|steigt)\b/i.test(t)&&!/dieser|konstant|gleichbleibend/i.test(t)){o={t:ps+' '+t,acc:ps+' '+t,way:ps+' '+t};vs.unshift(pv)}
+    secs[h.k]=o;pv=vs.length?vs[vs.length-1]:pv;
+  });
+  return secs;
+}
+/* Mehrere Geschwindigkeiten in der Einleitung (z. B. Auto und Schall): nur die zum Teil passende behalten */
+function subjCtx(ctx,text){
+  const t=text.toLowerCase(),sch=/schall|signal|hupe|knall|\bton\b|donner/.test(t),car=/\bauto|fahrzeug|pkw|fahrer|wagen|\blkw|radfahrer|zug\b/.test(t);
+  if(sch===car)return ctx;
+  return ctx.replace(/\d+(?:[.,]\d+)*\s*(?:km\/h|m\/s)(?![²\/a-zäöü])/gi,(m,off,str)=>{
+    const n=toNum(m),isS=/schall|signal|hupe/i.test(str.slice(Math.max(0,off-80),off))||(/m\/s/i.test(m)&&n>=300&&n<=350);
+    return (sch?isS:!isS)?m:''});
+}
+const SH_THEORY=/^\s*(?:benenn|nenn|erkläre|erklär|beschreib|begründ|erläuter)/i;
+const SH_DIFF=/welche zeit (?:verbleibt|bleibt)|wie viel zeit (?:verbleibt|bleibt)|differenz|zeitunterschied|um wie viel (?:früher|später)/i;
 function runDetect(){
   const txt=$('task').value;$('cands').innerHTML='';if(typeof sheetReset==='function')sheetReset();
   if(!txt.trim()){scanMsg('Bitte erst einen Aufgabentext einfügen oder ein Foto auswählen.',true);return}
   const groups=[],tasks=splitTasks(txt).filter(t=>t.intro||t.parts.length);
   tasks.forEach((t,ti)=>{
     const tn=ti+1,nm=t.id||String(tn);
-    if(t.parts.length){let ctx=t.intro;t.parts.forEach((p,i)=>{
-      let list=cands(p.text,ctx);
-      if(i>0&&!list.some(c=>!c.info)){const f=followCands(p.text);if(f.length)list=f}
+    if(t.parts.length){const secs=secInfo(t.intro);t.parts.forEach((p,i)=>{
+      let list=[],theory=false;
+      const ref=secs&&p.text.match(/abschnitt(?:e|en)?\s+(\d{1,2}(?:\s*(?:,|und|sowie|&|bis)\s*\d{1,2})*)/i);
+      if(SH_THEORY.test(p.text)&&!/berechn|ermittl|bestimm|wie (?:lange|weit|viel|groß|schnell)|\bwelche[nr]? (?:weg|zeit|kraft|masse|geschwindigkeit)/i.test(p.text)){list=[{info:'Theorie-Frage, kein Rechenteil'}];theory=true}
+      else if(ref){
+        let ks=ref[1].match(/\d+/g).map(Number);if(/bis/i.test(ref[1])&&ks.length===2){const r=[];for(let k=ks[0];k<=ks[1];k++)r.push(k);ks=r}
+        ks=ks.filter(k=>secs[k]);
+        const acc=/beschleunigung|verzögerung/i.test(p.text),way=/\bweg\b|strecke|zurücklegt|zurückgelegt/i.test(p.text);
+        ks.forEach(k=>{const sc=secs[k][acc?'acc':(way?'way':'t')];const l=cands(p.text,sc).filter(c=>!c.info).slice(0,1);l.forEach(c=>{c.sec=k});list=list.concat(l)});
+      }
+      else if(i>=1&&SH_DIFF.test(p.text)&&!quantities(p.text).length){
+        const tg=TOPICS.findIndex(x=>x.name==='Gleichförmig'),tk=TOPICS[tg].modes.findIndex(m=>m.want.startsWith('Zeitdifferenz'));
+        list=[{t:tg,k:tk,vals:{t1:null,t2:null},desc:i>=2?`Folgeteil, Werte aus ${t.parts[i-2].id}) und ${t.parts[i-1].id})`:'Folgeteil, Werte aus den Teilen davor',follow:true,ctx:{subj:'',phase:'',q:p.text,sum:false,asks:{F:false,G:false,A:false,Way:false,Avg:false},units:['s']}}];
+      }
+      else{
+        const dep=i>0&&SH_DEP.test(p.text),real=l=>l.some(c=>!c.info);
+        /* abhängiger Teil (B): Einleitung + Teile davor; unabhängiger (C): erst nur Einleitung, nur wenn das nicht reicht auch die Teile davor */
+        list=cands(p.text,subjCtx(dep?shChain(t.intro,t.parts,i,true):t.intro,p.text));
+        if(i>0&&!dep&&!real(list)){const l2=cands(p.text,subjCtx(shChain(t.intro,t.parts,i,false),p.text));if(real(l2))list=l2}
+        if(i>0&&!real(list)){const f=followCands(p.text);if(f.length)list=f}
+        const ds=list.find(c=>!c.info&&TOPICS[c.t].name==='Durchschnittstempo'&&c.k===0);
+        if(ds&&/insgesamt|gesamt/i.test(p.text)){
+          const fm=v=>[String(Math.round(v[0]*1e6)/1e6).replace('.',','),v[1]||''],V=ds.vals;
+          list.push({steps:[{q:'Weg im 1. Abschnitt',t:'Gleichförmig',want:'Weg s',vals:{v:fm(V.v1),t:fm(V.t1)}},{q:'Weg im 2. Abschnitt',t:'Gleichförmig',want:'Weg s',vals:{v:fm(V.v2),t:fm(V.t2)}},{q:'Durchschnitt: Gesamtweg / Gesamtzeit',t:'Gleichförmig',want:'Geschwindigkeit v',vals:{}}],desc:'Zwei Abschnitte der Einleitung einzeln rechnen'})}
+      }
       list.forEach(c=>{c.part=p.id;c.plabel='Teil '+p.id});
-      groups.push({tn,tt:tasks.length,id:nm,part:p.id,label:`Aufgabe ${t.id}${p.id}`,tab:nm+p.id,intro:t.intro,text:p.text,list});ctx+=' '+p.text})}
-    else groups.push({tn,tt:tasks.length,id:nm,part:'',label:t.id?`Aufgabe ${t.id}`:'Aufgabe',tab:nm,intro:'',text:t.intro,list:cands(t.intro,'')});
+      groups.push({tn,tt:tasks.length,id:nm,title:t.title,part:p.id,label:`Aufgabe ${t.id}${p.id}`,tab:nm+p.id,intro:t.intro,text:p.text,list,theory:theory||(list.length>0&&list.every(c=>c.info))})})}
+    else{const list=cands(t.intro,'');groups.push({tn,tt:tasks.length,id:nm,title:t.title,part:'',label:t.id?`Aufgabe ${t.id}`:'Aufgabe',tab:nm,intro:'',text:t.intro,list,theory:list.length>0&&list.every(c=>c.info)})}
   });
   const shown=groups.filter(g=>g.list.length),all=[];
   if(groups.length>1&&typeof sheetShow==='function'){
@@ -596,7 +732,7 @@ function runDetect(){
   if(!shown.length){scanMsg('Dazu habe ich keine passende Rechnung erkannt. Prüfe, ob Zahlen mit Einheiten im Text stehen (z. B. 50 km/h, 5 s), oder wähle unten den Rechner selbst.',true);return}
   const box=$('cands');
   shown.forEach(g=>{
-    const h=document.createElement('div');h.className='cg';h.textContent=g.label;box.appendChild(h);
+    const h=document.createElement('div');h.className='cg';h.textContent=g.label+(g.title?' · '+g.title:'');box.appendChild(h);
     g.list.forEach(c=>{
       if(c.info){const d=document.createElement('div');d.className='info';d.textContent=c.info;box.appendChild(d);return}
       box.appendChild(candBtn(c,!all.length));all.push(c);
@@ -627,7 +763,7 @@ async function ocrPrep(file){
   for(let i=0;i<n;i++){const v=Math.max(0,Math.min(255,(g[i]-lo)*sc));d[4*i]=d[4*i+1]=d[4*i+2]=v}
   x.putImageData(im,0,0);return c;
 }
-function ocrClean(t){return t.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').replace(/(\d)\s*m\s*\/\s*s\s*[2²]/gi,'$1 m/s²').replace(/\bm\/s2\b/g,'m/s²').replace(/\bkm\/h\b/gi,'km/h').trim()}
+function ocrClean(t){return t.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').replace(/(\d)\s*m\s*\/\s*s\s*[2²]/gi,'$1 m/s²').replace(/\bm\/s2\b/g,'m/s²').replace(/\bkm\/h\b/gi,'km/h').replace(/(?<![\d:.,])(\d{1,2}),(\d{2})(\s*Uhr\b)/g,'$1.$2$3').trim()}
 async function getSample(){if(!window.claude||!window.claude.use)return null;try{return await window.claude.use('sample')}catch(_){return null}}
 async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(_){return f}}
 /* ---- PDF (pdf.js 3.x, gzip+base64 eingebettet, erst beim ersten PDF geladen) ---- */
@@ -647,32 +783,62 @@ async function pdfLoad(){
   })();
   try{return await PDFX.ready}catch(e){PDFX.ready=null;throw e}
 }
-function pdfLines(items){
-  const rows=[];
-  items.forEach(it=>{if(!it.str&&!it.hasEOL)return;const y=it.transform[5],h=Math.abs(it.height)||10;let r=rows.find(q=>Math.abs(q.y-y)<h*.5);if(!r){r={y,p:[]};rows.push(r)}r.p.push({x:it.transform[4],s:it.str})});
+/* PDF-Textlayer -> Zeilen nach y/x. Gefiltert werden: Kopf-/Fußbereich (oberste/unterste 6 %), gedrehter Text und rechte Randspalte (rechts vom Textblock),
+   Hochzahlen/Indizes werden zu m/s², v₁. Ergebnis: Array von Zeilen. */
+function pdfLines(items,W,H){
+  W=W||595;H=H||842;
+  let it=items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],h:Math.abs(i.height)||Math.abs(i.transform[3])||10,w:i.width||0,rot:Math.abs(i.transform[1])>.01&&Math.abs(i.transform[1])>Math.abs(i.transform[0])*.5}));
+  it=it.filter(i=>!i.rot);
+  if(it.length>=4){
+    const hs={};it.forEach(i=>{const k=Math.round(i.h*2)/2;hs[k]=(hs[k]||0)+i.s.length});
+    const bh=+Object.keys(hs).sort((a,b)=>hs[b]-hs[a])[0],body=it.filter(i=>i.h>=bh*.9&&i.s.trim().length>=15),br=body.length?Math.max(...body.map(i=>i.x+i.w)):0;
+    let k=it.filter(i=>!(br&&i.x>=br+2&&/[A-Za-zÄÖÜäöüß]{3,}/.test(i.s)));
+    k=k.filter(i=>i.y<H*.94&&i.y>H*.06);
+    if(k.length>=3)it=k;
+  }
+  const bh2=it.length?it.map(i=>i.h).sort((a,b)=>a-b)[it.length>>1]:10,rows=[];
+  it.forEach(i=>{let r=rows.find(q=>Math.abs(q.y-i.y)<Math.max(i.h,bh2)*.5);if(!r){r={y:i.y,p:[]};rows.push(r)}r.p.push(i)});
   rows.sort((a,b)=>b.y-a.y);
-  return rows.map(r=>{r.p.sort((a,b)=>a.x-b.x);let s='';r.p.forEach(q=>{s+=(s&&!/\s$/.test(s)&&!/^\s/.test(q.s)&&q.s?' ':'')+q.s});return s.replace(/[ \t]+/g,' ').trim()}).filter(Boolean).join('\n');
+  return rows.map(r=>{
+    r.p.sort((a,b)=>a.x-b.x);let s='';
+    r.p.forEach(q=>{
+      let t=q.s;const d=t.trim();
+      if(s&&q.h<=bh2*.8&&/^\d$/.test(d)){
+        const up=q.y-r.y>1.5,e=s.replace(/\s+$/,'');
+        if(up&&/^[23]$/.test(d)&&/(?:m\/s|[a-z]m|\bm|\bs)$/.test(e)){s=e+(d==='2'?'²':'³');return}
+        if(!up&&/[A-Za-z]$/.test(e)){s=e+'₀₁₂₃₄₅₆₇₈₉'[+d];return}
+      }
+      s+=(s&&!/\s$/.test(s)&&!/^\s/.test(t)&&t&&!/^[.,;:!?)]/.test(t)?' ':'')+t});
+    return s.replace(/[ \t]+/g,' ').trim()}).filter(Boolean);
+}
+/* gleiche Kurzzeile (Ziffern ignoriert) am Anfang/Ende von mindestens zwei Seiten = Kopf-/Fußzeile */
+function pdfRepeats(pages){
+  if(pages.length<2)return pages;
+  const key=l=>l.toLowerCase().replace(/\d+/g,'#'),cnt={};
+  pages.forEach(p=>{new Set(p.slice(0,2).concat(p.slice(-2)).filter(l=>l.length<=70).map(key)).forEach(k=>{cnt[k]=(cnt[k]||0)+1})});
+  return pages.map(p=>p.filter((l,i)=>!((i<2||i>=p.length-2)&&cnt[key(l)]>=2)));
 }
 async function pdfToText(file){
   const lib=await pdfLoad();let doc;
   try{doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise}
   catch(e){throw new Error(e&&e.name==='PasswordException'?'pdfpw':'pdfbad')}
-  const n=Math.min(doc.numPages,20),out=[];let ocr=0;
+  const n=Math.min(doc.numPages,20),pgs=[];let ocr=0;
   for(let i=1;i<=n;i++){
     scanMsg(n>1?'Seite '+i+' von '+n+' wird gelesen …':'PDF wird gelesen …');
     const pg=await doc.getPage(i);
-    let t=pdfLines((await pg.getTextContent()).items);
+    const vp1=pg.getViewport({scale:1});let ln=pdfLines((await pg.getTextContent()).items,vp1.width,vp1.height),t=ln.join('\n');
     if(t.replace(/\s/g,'').length<25){
       ocr++;scanMsg((n>1?'Seite '+i+' von '+n+': ':'')+'Text wird per Texterkennung gelesen …');
       const vp=pg.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
       const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
       await pg.render({canvasContext:cx,viewport:vp}).promise;
       const w=await ocrWorker(p=>scanMsg((n>1?'Seite '+i+' von '+n+': ':'')+'Text wird gelesen … '+Math.round(p*100)+' %'));
-      t=ocrClean(((await w.recognize(await ocrPrep(cv))).data||{}).text||'');
+      t=ocrClean(((await w.recognize(await ocrPrep(cv))).data||{}).text||'');ln=t.split('\n');
     }
-    if(t)out.push(t);
+    if(t)pgs.push(ln);
   }
-  const txt=out.join('\n\n');
+  const pr=pdfRepeats(pgs);
+  const txt=pr.map(p=>p.join('\n')).filter(Boolean).join('\n\n');
   return {text:txt,pages:n,total:doc.numPages,ocr};
 }
 $('photo').onchange=async()=>{
@@ -2130,10 +2296,10 @@ function scanExtra(txt,best,into){
   const box=into||$('cands');if(!box)return;const top=document.createElement('div');
   const W=plWords(txt);let hit=null,hs=0;
   POOL.forEach(t=>{const P=plWords(t.text);let n=0;P.forEach(w=>{if(W.has(w))n++});const sc=n/Math.max(P.size,W.size,1);if(sc>hs){hs=sc;hit=t}});
-  if(hit&&hs>=0.6){const b=document.createElement('button');b.type='button';b.className='cb best';
+  if(hit&&hs>=0.6){const b=document.createElement('button');b.type='button';b.className='cb best cx';
     b.innerHTML=`<b>🧩 Bekannte Aufgabe: ${plEsc(hit.title)}</b><small>${hit.steps.length} Schritte. Öffnet die Rechner untereinander und den Lösungsweg.</small>`;
     b.onclick=()=>{plShow();const d=document.querySelector(`.pl-item[data-id="${hit.id}"]`);if(d){d.open=true;const s=d.querySelector('.pl-sol');if(s)s.open=true;plOpenCalc(hit,d.querySelector('.pl-msg'))}};top.appendChild(b)}
-  if(best.length>=2&&typeof mcOpen==='function'){const b=document.createElement('button');b.type='button';b.className='cb';
+  if(best.length>=2&&typeof mcOpen==='function'){const b=document.createElement('button');b.type='button';b.className='cb cx';
     const parts=best.some(c=>c.part),dep=best.some(c=>c.vals&&Object.values(c.vals).some(v=>!v));
     b.innerHTML=parts?`<b>🧮 Alle Teile untereinander öffnen</b><small>Jede Teilaufgabe bekommt einen eigenen Rechner (${best.map(c=>c.part+')').join(' ')}).${dep?' Der Wert aus dem Vorschritt bleibt leer: Du übernimmst ihn per Klick auf das Ergebnis darüber.':' Zwischenergebnisse übernimmst du per Klick.'}</small>`
       :`<b>🧮 Alle ${Math.min(best.length,3)} Rechnungen untereinander öffnen</b><small>Jede Teilaufgabe bekommt einen eigenen Rechner. Zwischenergebnisse übernimmst du per Klick.</small>`;
@@ -2161,12 +2327,12 @@ function sheetBar(){
   bar.querySelector('.sh-prev').disabled=S.cur<=0;bar.querySelector('.sh-next').disabled=S.cur>=S.groups.length-1;
   const tabs=bar.querySelector('.sh-tabs');tabs.innerHTML='';
   S.groups.forEach((x,i)=>{
-    const has=x.list.some(c=>!c.info),b=document.createElement('button');b.type='button';
+    const has=x.list.some(c=>!c.info)||!!x.theory,b=document.createElement('button');b.type='button';
     b.className='sh-tab'+(i===S.cur?' on':'')+(S.done[i]?' done':'')+(has?'':' no');
     b.textContent=x.tab+(S.done[i]?' ✓':'')+(has?'':' ?');
-    b.setAttribute('aria-label',`Aufgabe ${x.tab}`+(S.done[i]?', erledigt':'')+(has?'':', nicht erkannt, Rechner selbst wählen'));
+    b.setAttribute('aria-label',`Aufgabe ${x.tab}`+(x.title?`, ${x.title}`:'')+(S.done[i]?', erledigt':'')+(has?'':', nicht erkannt, Rechner selbst wählen'));
     if(i===S.cur)b.setAttribute('aria-current','true');
-    if(!has)b.title='nicht erkannt, Rechner selbst wählen';
+    const tt=[x.title?`Aufgabe ${x.id}: ${x.title}`:'',has?'':'nicht erkannt, Rechner selbst wählen'].filter(Boolean).join(' · ');if(tt)b.title=tt;
     b.onclick=()=>sheetGo(i,false);tabs.appendChild(b)});
 }
 function sheetGo(i,focusBar){
@@ -2175,7 +2341,7 @@ function sheetGo(i,focusBar){
   sheetBar();
   panel.innerHTML='';
   const q=document.createElement('div');q.className='sh-q';
-  q.innerHTML=(g.part?`<div class="sh-ctx"><b>Aufgabe ${shEsc(g.id)}:</b> ${shEsc(g.intro)}</div><div><b>${shEsc(g.part)})</b> ${shEsc(g.text)}</div>`:`<div><b>Aufgabe ${shEsc(g.id)}:</b> ${shEsc(g.text)}</div>`);
+  q.innerHTML=(g.part?`<div class="sh-ctx"><b>Aufgabe ${shEsc(g.id)}${g.title?' · '+shEsc(g.title):''}:</b> ${shEsc(g.intro)}</div><div><b>${shEsc(g.part)})</b> ${shEsc(g.text)}</div>`:`<div><b>Aufgabe ${shEsc(g.id)}${g.title?' · '+shEsc(g.title):''}:</b> ${shEsc(g.text)}</div>`);
   panel.appendChild(q);
   const real=g.list.filter(c=>!c.info);
   if(!real.length&&!g.list.length){const n=document.createElement('div');n.className='err sh-no';n.textContent='nicht erkannt, Rechner selbst wählen';panel.appendChild(n)}
