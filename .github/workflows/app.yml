@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 jobs:
@@ -35,6 +35,13 @@ jobs:
         with:
           name: Rechnovo-APK
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: APK als Release bereitstellen
+        run: |
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk Rechnovo.apk
+          gh release delete aktuell -y --cleanup-tag || true
+          gh release create aktuell Rechnovo.apk -t "Rechnovo (aktuell)" -n "Neueste Android-App. Auf dem Handy öffnen und installieren (unbekannte Quellen erlauben)."
+        env:
+          GH_TOKEN: ${{ github.token }}
   pages:
     if: ${{ vars.PAGES == 'on' }}
     runs-on: ubuntu-latest
