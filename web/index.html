@@ -154,6 +154,7 @@ header p{font-size:14px}
 .tips ul{margin:6px 0 4px;padding-left:20px;overflow-wrap:anywhere}.tips li{margin:4px 0}
 #scanCheck{margin-top:12px;padding:12px 14px;border-radius:8px;background:#FFF3C4;border:2px solid #F9A825;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
 #scanCheck.bad{background:#fdecea;border-color:#c62828;font-weight:600}
+.beta{background:#fff3e0;border:2px solid #ef6c00;color:#7a3a00;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:15px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1F3A5F"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rechnovo"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -164,6 +165,7 @@ header p{font-size:14px}
   <div class="card step" id="scan"><h2><span class="num">1</span> Aufgabe scannen oder einfügen <small>(optional)</small></h2>
 <p class="lead">Aufgabentext einfügen oder ein Foto machen. Rechnovo sucht den passenden Rechner aus und trägt die Zahlen ein. Bitte die Zahlen kurz kontrollieren.</p>
 <textarea id="task" rows="4" placeholder="Beispiel: Ein Auto fährt mit 50 km/h und bremst in 5 Sekunden bis zum Stillstand. Berechnen Sie die Bremsbeschleunigung."></textarea>
+<div class="beta" role="note">🧪 <b>Testversion:</b> Foto- und PDF-Erkennung sind noch in Erprobung. Es kann zu Fehlern kommen, bitte Text und Werte immer prüfen.</div>
 <div class="row"><label class="btnl" for="photo">📷 Foto / PDF</label><input type="file" id="photo" accept="image/*,application/pdf" hidden><button class="go" id="detect" type="button">🔍 Erkennen und eintragen</button><button type="button" id="tclear">Leeren</button></div>
 <div id="scanMsg" aria-live="polite"></div><div id="scanCheck" role="note" hidden></div><div id="cands"></div>
 <details class="tips" id="scanTips"><summary>So klappt der Scan</summary><ul>
