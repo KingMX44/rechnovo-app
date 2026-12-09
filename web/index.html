@@ -149,6 +149,11 @@ header p{font-size:14px}
 .sh-ctx{color:#546e7a;font-size:14px;margin-bottom:4px}
 .sh-no{margin:8px 0}
 .sh-extra .cb{margin-top:6px}
+.tips{margin-top:12px;background:#f3f7fb;border:1px solid #c9d8e8;border-radius:8px;padding:8px 12px}
+.tips summary{cursor:pointer;font-weight:700;color:#1565C0;padding:6px 0}
+.tips ul{margin:6px 0 4px;padding-left:20px;overflow-wrap:anywhere}.tips li{margin:4px 0}
+#scanCheck{margin-top:12px;padding:12px 14px;border-radius:8px;background:#FFF3C4;border:2px solid #F9A825;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+#scanCheck.bad{background:#fdecea;border-color:#c62828;font-weight:600}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1F3A5F"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rechnovo"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -160,7 +165,13 @@ header p{font-size:14px}
 <p class="lead">Aufgabentext einfügen oder ein Foto machen. Rechnovo sucht den passenden Rechner aus und trägt die Zahlen ein. Bitte die Zahlen kurz kontrollieren.</p>
 <textarea id="task" rows="4" placeholder="Beispiel: Ein Auto fährt mit 50 km/h und bremst in 5 Sekunden bis zum Stillstand. Berechnen Sie die Bremsbeschleunigung."></textarea>
 <div class="row"><label class="btnl" for="photo">📷 Foto / PDF</label><input type="file" id="photo" accept="image/*,application/pdf" hidden><button class="go" id="detect" type="button">🔍 Erkennen und eintragen</button><button type="button" id="tclear">Leeren</button></div>
-<div id="scanMsg" aria-live="polite"></div><div id="cands"></div></div>
+<div id="scanMsg" aria-live="polite"></div><div id="scanCheck" role="note" hidden></div><div id="cands"></div>
+<details class="tips" id="scanTips"><summary>So klappt der Scan</summary><ul>
+<li>Aufgaben nummerieren (1., 2. …) und Teilaufgaben mit a), b) …</li>
+<li>Jede Größe mit Zahl <b>und</b> Einheit angeben (z. B. 50 km/h, 5 s).</li>
+<li>Foto gerade, scharf, ohne Handschrift und ohne Schatten. Ein PDF ist am besten.</li>
+<li>Pro Foto nur eine Seite.</li>
+<li>Kopf- und Fußzeilen (Seitenzahl, Dateiname) stören nicht.</li></ul></details></div>
   <div class="card step"><h2><span class="num">2</span> Thema wählen</h2>
 <div class="cats" id="cats"></div><div class="subpanel"><div class="sublab" id="subLab"></div><div class="row" id="topics"></div></div></div>
   <div class="card calc step">
@@ -226,7 +237,7 @@ const fmt=(x,d=2)=>{const r=Math.round(x*10**d)/10**d;return (Object.is(r,-0)?0:
 function parse(s){s=s.trim().replace(/\s/g,'');if(s==='')return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return /^-?(\d+(\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
 
 /* Einheiten: Faktor zur Grundeinheit */
-const U={v:{'km/h':1/3.6,'m/s':1},s:{'m':1,'km':1000},t:{'s':1,'min':60,'h':3600},m:{'kg':1,'g':0.001,'t':1000},a:{'m/s²':1},F:{'N':1,'kN':1000},mu:{'(ohne)':1}};
+const U={v:{'km/h':1/3.6,'m/s':1,'km/s':1000,'cm/s':.01,'mm/s':.001,'m/min':1/60,'cm/min':1/6000,'m/h':1/3600},s:{'m':1,'km':1000},t:{'s':1,'min':60,'h':3600},m:{'kg':1,'g':0.001,'t':1000},a:{'m/s²':1,'km/s²':1000},F:{'N':1,'kN':1000,'MN':1e6},mu:{'(ohne)':1}};
 const BASE={v:'m/s',s:'m',t:'s',m:'kg',a:'m/s²',F:'N',mu:''};
 const f=(key,label,type,ex,unit,opt={})=>Object.assign({key,label,type,ex,unit},opt);
 const sub=x=>x.replace(/([FEPRUIMlpρ])_(pot|kin|Fl|nutz|ges|zu|G|N|R|A|[123])/g,'$1<sub>$2</sub>');
@@ -250,16 +261,16 @@ function clockCalc(kind,x){
   return{put,res:`Abfahrt ≈ ${clk(st)}`,ans:`Sie muss etwa um ${clk(st)} losfahren${st<0?' (am Vortag)':''}. Die Fahrt dauert ${hm(tm)}.`,extra:ex}}
 const TOPICS=[
 {name:'Umrechnen',hint:'km/h : 3,6 = m/s und m/s · 3,6 = km/h (Tafelwerk S. 45)',modes:[
- {want:'m/s (aus km/h)',formula:'m/s = km/h : 3,6',fields:[f('k','Geschwindigkeit in km/h',null,'72')],calc:x=>({put:`${fmt(x.k)} : 3,6`,res:`v = ${fmt(x.k/3.6)} m/s`})},
- {want:'km/h (aus m/s)',formula:'km/h = m/s · 3,6',fields:[f('w','Geschwindigkeit in m/s',null,'15')],calc:x=>({put:`${fmt(x.w)} · 3,6`,res:`v = ${fmt(x.w*3.6)} km/h`})}]},
+ {want:'m/s (aus km/h)',formula:'m/s = km/h : 3,6',fields:[f('k','Geschwindigkeit in km/h',null,'72')],calc:x=>({put:`${fmt(x.k)} : 3,6`,res:`v = ${fmt(x.k/3.6,x.k/3.6<0.1?6:2)} m/s`})},
+ {want:'km/h (aus m/s)',formula:'km/h = m/s · 3,6',fields:[f('w','Geschwindigkeit in m/s',null,'15')],calc:x=>({put:`${fmt(x.w)} · 3,6`,res:`v = ${fmt(x.w*3.6,x.w*3.6<0.1?6:2)} km/h`})}]},
 {name:'Gleichförmig',hint:'Gilt bei konstantem Tempo. Bei mehreren Abschnitten: Durchschnitt = ganzer Weg / ganze Zeit (Tafelwerk S. 46).',modes:[
  {want:'Weg s',formula:'s = v · t',fields:[f('v','Geschwindigkeit v','v','72','km/h'),f('t','Zeit t','t','3','min')],calc:x=>({put:`${fmt(x.v)} m/s · ${fmt(x.t)} s`,res:`s = ${fmt(x.v*x.t)} m = ${fmt(x.v*x.t/1000,3)} km`})},
  {want:'Geschwindigkeit v',formula:'v = s / t',fields:[f('s','Weg s','s','12','km'),f('t','Zeit t','t','20','min')],calc:x=>{need(x.t>0,'Die Zeit muss größer als 0 sein.');return{put:`${fmt(x.s)} m / ${fmt(x.t)} s`,res:`v = ${fmt(x.s/x.t)} m/s = ${fmt(x.s/x.t*3.6)} km/h`}}},
- {want:'Zeit t',formula:'t = s / v',base:'v = s / t',fields:[f('s','Weg s','s','1,5','km'),f('v','Geschwindigkeit v','v','54','km/h')],calc:x=>{need(x.v>0,'Das Tempo muss größer als 0 sein.');return{put:`${fmt(x.s)} m / ${fmt(x.v)} m/s`,res:`t = ${fmt(x.s/x.v)} s = ${fmt(x.s/x.v/60)} min`}}},
+ {want:'Zeit t',formula:'t = s / v',base:'v = s / t',fields:[f('s','Weg s','s','1,5','km'),f('v','Geschwindigkeit v','v','54','km/h')],calc:x=>{need(x.v>0,'Das Tempo muss größer als 0 sein.');return{put:`${fmt(x.s)} m / ${fmt(x.v)} m/s`,res:`t = ${fmt(x.s/x.v)} s = ${fmt(x.s/x.v/60)} min`+(x.s/x.v>=3600?` = ${fmt(x.s/x.v/3600)} h`:'')}}},
  {want:'Ankunftszeit (Uhrzeit)',formula:'t = s : v,  Ankunft = Start + t',fields:[f('s','Weg s','s','250','km'),f('v','Geschwindigkeit v','v','110','km/h'),f('hs','Startzeit: Stunde',null,'7'),f('ms','Startzeit: Minute',null,'0')],calc:x=>clockCalc('arr',x)},
  {want:'Abfahrtszeit (Uhrzeit)',formula:'t = s : v,  Abfahrt = Ankunft − t',fields:[f('s','Weg s','s','250','km'),f('v','Geschwindigkeit v','v','110','km/h'),f('ha','Ankunftszeit: Stunde',null,'9'),f('ma','Ankunftszeit: Minute',null,'30')],calc:x=>clockCalc('dep',x)},
  {want:'Fahrzeit aus Uhrzeiten',formula:'t = Ankunft − Start',fields:[f('hs','Startzeit: Stunde',null,'7'),f('ms','Startzeit: Minute',null,'15'),f('ha','Ankunftszeit: Stunde',null,'9'),f('ma','Ankunftszeit: Minute',null,'40')],calc:x=>clockCalc('dur',x)},
- {want:'Zeitdifferenz (t₂ − t₁)',formula:'Δt = t₂ − t₁',fields:[f('t1','Zeit t₁ (kürzere, z. B. Teil a)','t','0,29','s'),f('t2','Zeit t₂ (längere, z. B. Teil b)','t','7,2','s')],calc:x=>{need(x.t1>=0&&x.t2>=0,'Die Zeiten dürfen nicht negativ sein.');const d=x.t2-x.t1;return{put:`${fmt(x.t2)} s − ${fmt(x.t1)} s`,res:`Δt = ${fmt(Math.abs(d))} s`,note:d<0?'t₁ ist größer als t₂: Es bleibt keine Zeit übrig (Betrag gezeigt).':''}}}]},
+ {want:'Zeitdifferenz (t₂ − t₁)',formula:'Δt = t₂ − t₁',fields:[f('t1','Zeit t₁ (kürzere, z. B. Teil a)','t','0,29','s'),f('t2','Zeit t₂ (längere, z. B. Teil b)','t','7,2','s')],calc:x=>{need(x.t1>=0&&x.t2>=0,'Die Zeiten dürfen nicht negativ sein.');const d=x.t2-x.t1;return{put:`${fmt(x.t2)} s − ${fmt(x.t1)} s`,res:`Δt = ${fmt(Math.abs(d))} s`+(Math.abs(d)>=60?` = ${fmt(Math.abs(d)/60)} min`:'')+(Math.abs(d)>=3600?` = ${fmt(Math.abs(d)/3600,3)} h`:''),note:d<0?'t₁ ist größer als t₂: Es bleibt keine Zeit übrig (Betrag gezeigt).':''}}}]},
 {name:'Beschleunigung',hint:'Erst in m/s umrechnen! Ende minus Anfang. Beim Bremsen ist a negativ.',modes:[
  {want:'Beschleunigung a',formula:'a = (v Ende − v Anfang) / t',fields:[f('va','Anfangstempo','v','72','km/h'),f('ve','Endtempo','v','0','km/h'),f('t','Zeit t','t','4','s')],calc:x=>{need(x.t>0,'Die Zeit muss größer als 0 sein.');const a=(x.ve-x.va)/x.t;return{put:`(${fmt(x.ve)} − ${fmt(x.va)}) / ${fmt(x.t)}`,res:`a = ${fmt(a)} m/s²`,note:a<0?'Negativ: Es wird gebremst.':a>0?'Positiv: Es wird schneller.':'a = 0: gleichförmige Bewegung.'}}},
  {want:'Endtempo v',formula:'v Ende = v Anfang + a · t',base:'a = (v Ende − v Anfang) / t',fields:[f('va','Anfangstempo','v','0','km/h'),f('a','Beschleunigung a (Bremsen mit −)','a','2,5','m/s²',{neg:true}),f('t','Zeit t','t','8','s')],calc:x=>{const v=x.va+x.a*x.t;need(v>=-1e-9,'So lange kann nicht gebremst werden: Das Fahrzeug steht schon vorher.');return{put:`${fmt(x.va)} + (${fmt(x.a)}) · ${fmt(x.t)}`,res:`v = ${fmt(v)} m/s = ${fmt(v*3.6)} km/h`}}},
@@ -297,17 +308,19 @@ const TOPICS=[
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ART={auto:'Das Auto',bus:'Der Bus',reisebus:'Der Reisebus',wagen:'Der Wagen',motorrad:'Das Motorrad',moped:'Das Moped',zug:'Der Zug',lkw:'Der LKW',fahrrad:'Das Fahrrad',schokolade:'Die Schokolade',kiste:'Die Kiste',schrank:'Der Schrank',aufzug:'Der Aufzug',astronaut:'Der Astronaut'};
 function storyBlock(ti,k,x,c){
-  const f=fmt,nm=TOPICS[ti].name+'|'+k,S=ART[c.subj]||'Das Fahrzeug',kmh=v=>`${f(v*3.6)} km/h (= ${f(v)} m/s)`;
+  let S=ART[c.subj]||'Das Fahrzeug',GN='n';const f=fmt,nm=TOPICS[ti].name+'|'+k,kmh=v=>`${f(v*3.6)} km/h (= ${f(v)} m/s)`;
+  try{const cxo=(c.q&&typeof ctxExtract==='function')?ctxExtract(((c.intro||'')+' '+c.q).trim()):null;if(cxo&&cxo.thing){S=cxo.thing.Nom;GN=cxo.thing.g}else GN={'Der':'m','Die':'f','Das':'n'}[S.split(' ')[0]]||'n'}catch(_){GN='n'}
+  const PO=GN==='f'?'ihr':'sein',PR=GN==='m'?'er':GN==='f'?'sie':'es';
   let st='',WH=[];
   if(nm==='Beschleunigung|0'||nm==='Weg beim Beschleunigen|1'){
-    const ask=nm==='Beschleunigung|0'?'wie stark sich das Tempo pro Sekunde ändert':'wie weit es dabei kommt';
+    const ask=nm==='Beschleunigung|0'?'wie stark sich das Tempo pro Sekunde ändert':`wie weit ${PR} dabei kommt`;
     st=c.phase==='brake'?`${S} fährt ${kmh(x.va)} und bremst bis zum Stillstand. Das dauert ${f(x.t)} s. Gefragt ist, ${ask}.`
       :c.phase==='delta'?`Das Tempo steigt in ${f(x.t)} s um ${f(x.ve)} m/s. Gefragt ist, ${ask}.`
       :c.phase==='start'?`${S} steht still und wird in ${f(x.t)} s auf ${kmh(x.ve)} schneller. Gefragt ist, ${ask}.`
-      :`${S} ändert sein Tempo von ${kmh(x.va)} auf ${kmh(x.ve)} in ${f(x.t)} s. Gefragt ist, ${ask}.`}
-  else if(nm==='Gleichförmig|0')st=`${S} fährt ${f(x.t/60)} min lang mit gleichbleibend ${kmh(x.v)}. Gefragt ist, wie weit es in dieser Zeit kommt.`;
+      :`${S} ändert ${PO} Tempo von ${kmh(x.va)} auf ${kmh(x.ve)} in ${f(x.t)} s. Gefragt ist, ${ask}.`}
+  else if(nm==='Gleichförmig|0')st=`${S} fährt ${f(x.t/60)} min lang mit gleichbleibend ${kmh(x.v)}. Gefragt ist, wie weit ${PR} in dieser Zeit kommt.`;
   else if(nm==='Gleichförmig|1')st=`Ein Weg von ${f(x.s)} m wird in ${f(x.t)} s geschafft. Gefragt ist das Tempo.`;
-  else if(nm==='Komplettaufgabe|0'){const m=f(x.m,3);st=c.phase==='start'?`${S} (${m} kg) steht und kommt in ${f(x.t)} s auf ${kmh(x.ve)}. Gefragt ist die Kraft, die dafür nötig ist. Die Beschleunigung ist nur ein Zwischenschritt.`:c.phase==='brake'?`${S} (${m} kg) bremst von ${kmh(x.va)} in ${f(x.t)} s bis zum Stillstand. Gefragt ist die Bremskraft. Die Beschleunigung ist nur ein Zwischenschritt.`:`${S} (${m} kg) ändert sein Tempo von ${kmh(x.va)} auf ${kmh(x.ve)} in ${f(x.t)} s. Gefragt ist die Kraft.`}
+  else if(nm==='Komplettaufgabe|0'){const m=f(x.m,3);st=c.phase==='start'?`${S} (${m} kg) steht und kommt in ${f(x.t)} s auf ${kmh(x.ve)}. Gefragt ist die Kraft, die dafür nötig ist. Die Beschleunigung ist nur ein Zwischenschritt.`:c.phase==='brake'?`${S} (${m} kg) bremst von ${kmh(x.va)} in ${f(x.t)} s bis zum Stillstand. Gefragt ist die Bremskraft. Die Beschleunigung ist nur ein Zwischenschritt.`:`${S} (${m} kg) ändert ${PO} Tempo von ${kmh(x.va)} auf ${kmh(x.ve)} in ${f(x.t)} s. Gefragt ist die Kraft.`}
   else if(nm==='Gewichtskraft|0')st=c.sum?`Fahrzeug und alle Insassen wiegen zusammen mit. Darum werden die Massen vorher addiert: ${f(x.m,3)} kg. Gefragt ist, wie stark Erde und Mond daran ziehen.`:`${S} hat ${f(x.m,3)} kg. Gefragt ist, wie stark Erde, Mond und Raumstation ISS daran ziehen (in der ISS ist alles schwerelos).`;
   else if(nm==='Durchschnittstempo|0')st=`Du fährst zwei Abschnitte mit unterschiedlichem Tempo. ${c.asks.Avg?'Gefragt ist das Durchschnittstempo über die ganze Fahrt.':'Gefragt ist der Weg, den du insgesamt zurücklegst: beide Abschnitte zusammen.'}`;
   else if(nm==='Höchstmasse|0'){const g=x.l+x.n1*x.p1+x.n2*x.p2;st=`Die Grenze liegt bei ${f(x.mx/1000,3)} t. Geladen sind Leermasse, ${f(x.n1,0)} Personen und ${f(x.n2,0)} Tiere oder Gepäckstücke zusammen ${f(g/1000,3)} t. Gefragt ist, ob das erlaubt ist. ${g<=x.mx?'Ja, es passt, die Route muss nicht geändert werden.':'Nein, es ist zu schwer, die Route muss geändert werden.'}`}
@@ -359,16 +372,41 @@ function easy(ti,k,x,r){
 }
 
 /* ---------- Scan / Erkennen ---------- */
-const UM={'km/h':'km/h','m/s':'m/s','m/s²':'m/s²','km':'km','m':'m','meter':'m','metern':'m','kg':'kg','g':'g','gramm':'g','t':'t','tonne':'t','tonnen':'t','s':'s','sek':'s','sekunde':'s','sekunden':'s','min':'min','minute':'min','minuten':'min','h':'h','std':'h','stunde':'h','stunden':'h','n':'N','newton':'N','kn':'kN','kwh':'kWh','wh':'Wh','kw':'kW','w':'W','j':'J','kj':'kJ','v':'V','mv':'mV','kv':'kV','a':'A','ma':'mA','ω':'Ω','ohm':'Ω','kω':'kΩ','kohm':'kΩ','pa':'Pa','hpa':'hPa','kpa':'kPa','bar':'bar','n/m':'N/m','n/cm':'N/cm','nm':'Nm','cm':'cm','mm':'mm','m³':'m³','dm³':'dm³','cm³':'cm³','l':'l','liter':'l','litern':'l','cent':'ct/kWh','ct':'ct/kWh','ml':'ml','m²':'m²','dm²':'dm²','cm²':'cm²','mm²':'mm²','kg/m³':'kg/m³','g/cm³':'g/cm³','%':'%','prozent':'%','€':'€','euro':'€','dm':'dm','ct/kwh':'ct/kWh'};
-const KD={'km/h':'v','m/s':'v','m/s²':'a','km':'s','m':'s','kg':'m','g':'m','t':'m','s':'t','min':'t','h':'t','N':'F','kN':'F','kWh':'W','Wh':'W','J':'W','kJ':'W','W':'P','kW':'P','V':'volt','mV':'volt','kV':'volt','A':'I','mA':'I','Ω':'Rw','kΩ':'Rw','Pa':'p','hPa':'p','kPa':'p','bar':'p','N/m':'Dk','N/cm':'Dk','Nm':'M','cm':'l','mm':'l','m³':'V','dm³':'V','cm³':'V','l':'V','ml':'V','m²':'A','dm²':'A','cm²':'A','mm²':'A','kg/m³':'rho','g/cm³':'rho','%':'pct','ct/kWh':'ct','€':'eur','dm':'l'};
-const toNum=x=>{x=x.trim();if(/^\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,'');return parseFloat(x.replace(',','.'))};
+const UM={'cm/s':'cm/s','mm/s':'mm/s','km/s²':'km/s²','km/s':'km/s','m/min':'m/min','cm/min':'cm/min','m/h':'m/h','kilometer':'km','kilometern':'km','mn':'MN','kg/dm³':'kg/dm³','km/h':'km/h','m/s':'m/s','m/s²':'m/s²','km':'km','m':'m','meter':'m','metern':'m','kg':'kg','g':'g','gramm':'g','t':'t','tonne':'t','tonnen':'t','s':'s','sek':'s','sekunde':'s','sekunden':'s','min':'min','minute':'min','minuten':'min','h':'h','std':'h','stunde':'h','stunden':'h','n':'N','newton':'N','kn':'kN','kwh':'kWh','wh':'Wh','kw':'kW','w':'W','j':'J','kj':'kJ','v':'V','mv':'mV','kv':'kV','a':'A','ma':'mA','ω':'Ω','ohm':'Ω','kω':'kΩ','kohm':'kΩ','pa':'Pa','hpa':'hPa','kpa':'kPa','bar':'bar','n/m':'N/m','n/cm':'N/cm','nm':'Nm','cm':'cm','mm':'mm','m³':'m³','dm³':'dm³','cm³':'cm³','l':'l','liter':'l','litern':'l','cent':'ct/kWh','ct':'ct/kWh','ml':'ml','m²':'m²','dm²':'dm²','cm²':'cm²','mm²':'mm²','kg/m³':'kg/m³','g/cm³':'g/cm³','%':'%','prozent':'%','€':'€','euro':'€','dm':'dm','ct/kwh':'ct/kWh'};
+const KD={'cm/s':'v','mm/s':'v','km/s²':'a','km/s':'v','m/min':'v','cm/min':'v','m/h':'v','MN':'F','kg/dm³':'rho','km/h':'v','m/s':'v','m/s²':'a','km':'s','m':'s','kg':'m','g':'m','t':'m','s':'t','min':'t','h':'t','N':'F','kN':'F','kWh':'W','Wh':'W','J':'W','kJ':'W','W':'P','kW':'P','V':'volt','mV':'volt','kV':'volt','A':'I','mA':'I','Ω':'Rw','kΩ':'Rw','Pa':'p','hPa':'p','kPa':'p','bar':'p','N/m':'Dk','N/cm':'Dk','Nm':'M','cm':'l','mm':'l','m³':'V','dm³':'V','cm³':'V','l':'V','ml':'V','m²':'A','dm²':'A','cm²':'A','mm²':'A','kg/m³':'rho','g/cm³':'rho','%':'pct','ct/kWh':'ct','€':'eur','dm':'l'};
+const nvs=x=>(+x).toLocaleString('en-US',{maximumSignificantDigits:10,useGrouping:false});
+const toNum=x=>{x=x.trim();if(/,/.test(x))x=x.replace(/\./g,'');else if(/^\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,'');return parseFloat(x.replace(',','.'))};
+/* Schreibweisen vereinheitlichen: Zahlengruppen, Zehnerpotenzen, Stunden+Minuten, Uhrzeit-Dauern, Zeitwörter, "km je Stunde" */
+const NW0={einer:1,einem:1,ein:1,eine:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwölf:12};
+const SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','−':'-'};
+const nn=x=>String(+(+x).toPrecision(12)).replace('.',','),tn=x=>parseFloat(String(x).replace(',','.'));
+function normT(t){
+  t=t.replace(/μ/g,'µ').replace(/µ\s+(?=[mglsAVWNH])/g,'µ').replace(/m\/s\^?2(?!\d)/g,'m/s²');
+  t=t.replace(/(\d+,\d{3})((?:\s\d{1,3})+)(?!\d)(?=\s*[A-Za-zµ=])/g,(m,a,b)=>a+b.replace(/\s/g,''));
+  t=t.replace(/(?<![\d.,])(?<!^)(\d{1,3})((?:\s\d{3})+)(?![\d,])(?=\s*[A-Za-zµ=%€])/gm,(m,a,b)=>a+b.replace(/\s/g,''));
+  t=t.replace(/(\d+(?:,\d+)?)\s*[•·×*]\s*10\s*(?:\^\s*)?([⁻−-]?\s*[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[−-]\s*\d+|\d{1,2}(?![\d,.]))/g,(m,a,e)=>nn(tn(a)*10**(+e.replace(/[⁻−⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>SUPD[c]).replace(/\s/g,''))));
+  t=t.replace(/(\d+)\s*[x×]\s*(\d+(?:,\d+)?)\s*(km|m|meter)\b/g,(m,n,v,u)=>nn(n*tn(v))+' '+u);
+  t=t.replace(/\b(einer|einem|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)\s+(?=(?:stunden?|minuten?|sekunden?|tage[n]?|kilometer[n]?|meter[n]?|kilogramm|tonnen?)\b)/gi,(m,w)=>NW0[w.toLowerCase()]+' ');
+  t=t.replace(/\b(?:eine[rn]?\s+)?dreiviertel[\s-]*stunden?/gi,'45 min').replace(/\b(?:eine[rn]?\s+)?viertel[\s-]*stunden?/gi,'15 min').replace(/\b(?:eine[rn]?\s+)?halbe[nr]?\s+stunden?/gi,'30 min').replace(/\b(?:anderthalb|eineinhalb)\s+stunden?/gi,'90 min');
+  t=t.replace(/\b(ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)einhalb\s+stunden?/gi,(m,w)=>(NW0[w.toLowerCase()]*60+30)+' min');
+  t=t.replace(/(\d+(?:,\d+)?)\s*(?:stunden|stunde|std\.?|h)\s+(?:und\s+)?(\d+(?:,\d+)?)\s*(?:minuten|minute|min\b\.?)(?:\s+(?:und\s+)?(\d+(?:,\d+)?)\s*(?:sekunden|sekunde|sek\.?|s)(?![a-zäöü]))?/gi,(m,h,mi,sc)=>nn(tn(h)*60+tn(mi)+(sc?tn(sc)/60:0))+' min');
+  t=t.replace(/(\d+(?:,\d+)?)\s*(?:minuten|minute|min\b\.?)\s+(?:und\s+)?(\d+(?:,\d+)?)\s*(?:sekunden|sekunde|sek\.?|s)(?![a-zäöü\/])/gi,(m,mi,sc)=>nn(tn(mi)*60+tn(sc))+' s');
+  t=t.replace(/(?<![\d:])(\d{1,2}):(\d{2}):(\d{2})(?:,\d+)?\s*(?:h\b|std)/gi,(m,h,mi,sc)=>nn(+h*60+ +mi+ +sc/60)+' min');
+  t=t.replace(/(?<![\d:])(\d{1,3}):(\d{2}(?:,\d+)?)\s*min\b/gi,(m,mi,sc)=>nn(+mi*60+tn(sc))+' s');
+  const RT={'km/stunde':'km/h','km/std':'km/h','km/sekunde':'km/s','km/sek':'km/s','m/sekunde':'m/s','m/sek':'m/s','m/minute':'m/min','m/min':'m/min','m/stunde':'m/h','m/std':'m/h'};
+  t=t.replace(/(\d[\d.,]*)\s*(km|kilometer|m|meter)\s*(?:je|pro|in der|in einer|\/)\s*(stunde|std|sekunde|sek|minute|min)\b/gi,(m,n,u,z)=>{const k=(/^k/i.test(u)?'km':'m')+'/'+z.toLowerCase();return RT[k]?n+' '+RT[k]:m});
+  t=t.replace(/\bstündlich\s+(\d[\d.,]*)\s*(km|kilometer)\b/gi,'$1 km/h').replace(/\bpro stunde\s+(\d[\d.,]*)\s*km\b/gi,'$1 km/h');
+  t=t.replace(/\b([a-zA-Zµ]{1,2})\s*\/\s*(cm|dm|m)\s*[³3](?![A-Za-z0-9])/g,(m,a,b)=>a+'/'+b+'³');
+  if(/km\/h|m\/s|geschwindigkeit/i.test(t))t=t.replace(/(\d[\d.,]*)\s*(?:erd)?tage[n]?\b/gi,(m,n)=>nn(toNum(n)*24)+' h');
+  return t;
+}
 function quantities(text){
-  text=text.replace(/(ct|cent)\s*(pro|je)\s*kwh/gi,'ct/kWh');
-  const re=/(\d+(?:[.,]\d+)*)\s*(km\/h|m\/s²|m\/s|kg\/m³|g\/cm³|ct\/kwh|kwh|wh|kw|kj|mv|kv|ma|kω|kohm|ohm|ω|hpa|kpa|pa|bar|n\/cm|n\/m|nm|cm³|cm²|cm|mm²|mm|dm³|dm²|m³|m²|litern|liter|ml|cent|ct|kn|km|kg|minuten|minute|min|sekunden|sekunde|sek|stunden|stunde|std|tonnen|tonne|gramm|newton|metern|meter|%|prozent|€|euro|dm|[mtsghnwvajl])(?![a-zäöüß²³\/])/gi;
-  const o=[];let m;while((m=re.exec(text))){if(/^[avwj]$/i.test(m[2])&&m[2]!==m[2].toUpperCase())continue;const u=UM[m[2].toLowerCase()];if(u)o.push({n:toNum(m[1]),unit:u,kind:KD[u],pos:m.index,ln:m[0].length})}
+  text=text.replace(/(ct|cent)\s*(pro|je)\s*kwh/gi,'ct/kWh').replace(/m\/s2(?![\d])/g,'m/s²');
+  const re=/(\d+(?:[.,]\d+)*)\s*(km\/h|km\/s²|km\/s|cm\/s|mm\/s|m\/min|cm\/min|m\/h|m\/s²|m\/s|kg\/dm³|kg\/m³|g\/cm³|ct\/kwh|kwh|wh|kw|kj|mv|kv|ma|kω|kohm|ohm|ω|hpa|kpa|pa|bar|n\/cm|n\/m|nm|cm³|cm²|cm|mm²|mm|dm³|dm²|m³|m²|litern|liter|ml|cent|ct|kn|mn|kilometern|kilometer|km|kg|minuten|minute|min|sekunden|sekunde|sek|stunden|stunde|std|tonnen|tonne|gramm|newton|metern|meter|%|prozent|€|euro|dm|[mtsghnwvajl])(?![a-zäöüß²³\/])/gi;
+  const o=[];let m;while((m=re.exec(text))){if(/^[avwj]$/i.test(m[2])&&m[2]!==m[2].toUpperCase())continue;const u=UM[m[2].toLowerCase()];if(u){let n=toNum(m[1]);if(KD[u]==='a'&&/(?:^|[=\s(:])[−–-]\s?$/.test(text.slice(Math.max(0,m.index-3),m.index)))n=-n;o.push({n,unit:u,kind:KD[u],pos:m.index,ln:m[0].length})}}
   return o;
 }
-const TF={km:1000,m:1,'km/h':1/3.6,'m/s':1,s:1,min:60,h:3600,kg:1,g:.001,t:1000,N:1,kN:1000,J:1,kJ:1000,Wh:3600,kWh:3.6e6};
+const TF={'cm/s':.01,'mm/s':.001,'km/s':1000,'m/min':1/60,'cm/min':1/6000,'m/h':1/3600,MN:1e6,km:1000,m:1,'km/h':1/3.6,'m/s':1,s:1,min:60,h:3600,kg:1,g:.001,t:1000,N:1,kN:1000,J:1,kJ:1000,Wh:3600,kWh:3.6e6};
 const base=q=>q.n*(TF[q.unit]||1);
 /* Uhrzeiten im Text finden: 7 Uhr, 7:30 Uhr, 7.30 Uhr, 7 Uhr 30, 7:30, um 7.30 -> [[Stunde,Minute,Position,Ende]] */
 const UW={ein:1,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwölf:12};
@@ -399,32 +437,76 @@ function ordT(Fl,T,V){
   while((m=re.exec(Fl)))r.push({n:1,unit:m[1]==='stunde'?'h':m[1]==='minute'?'min':'s',kind:'t',pos:m.index,ln:m[0].length});
   return r.length>=2?r:T;
 }
+const RXD=/verspätung|um wie viele? (?:minuten|stunden|sekunden)|wie viele (?:minuten|stunden|sekunden)[^.?!]*\b(?:früher|später)\b|zeitunterschied|zu spät|zu früh/;
+const RXT=/nach welcher zeit|in welcher zeit|wie viele (?:sekunden|minuten|stunden)|wann erreicht|wie lange|welche zeit|wie viel zeit|zeit (benötigt|braucht)|(nach|in) wie viel(en?)? (sekunden|minuten|zeit|stunden)|fahrzeit|flugzeit|laufzeit|dauer\b|wie viel zeit/,RXW=/wie vielen metern|bremsweg|anhalteweg|reaktionsweg|wegstrecke|\bweg\b|strecke|wie weit|zurückgelegt|länge|distanz|entfernung(?! von)|umlaufbahn|wie viele (?:kilo)?meter/;
+/* Hauptkraft plus n gleiche Zusatzkräfte ("... zusätzlich zwei Booster mit je ...") */
+const FW0={ein:1,eine:1,zwei:2,beide:2,beiden:2,drei:3,vier:4,fünf:5,sechs:6};
+function forceTotal(t){
+  const m=/(\d+(?:[.,]\d+)*)\s*(kN|MN|N)\b[^]*?(?:zusätzlich|außerdem|dazu|noch)[^.]*?\b(\d+|ein|eine|zwei|beide|beiden|drei|vier|fünf|sechs)\b[^.]*?\bje\s+(\d+(?:[.,]\d+)*)\s*(kN|MN|N)\b/i.exec(t);
+  if(!m)return null;const n=FW0[m[3].toLowerCase()]||+m[3],u1=UM[m[2].toLowerCase()],u2=UM[m[5].toLowerCase()];
+  return{F1:{n:toNum(m[1]),unit:u1,kind:'F'},n,F2:{n:toNum(m[4]),unit:u2,kind:'F'},tot:toNum(m[1])*TF[u1]+n*toNum(m[4])*TF[u2]};
+}
+const adaptF=(qs,t)=>{const ft=forceTotal(t);if(!ft)return qs;let k=0;return qs.filter(q=>{if(q.kind!=='F')return true;k++;return k>2}).concat([{n:ft.tot,unit:'N',kind:'F',pos:0,ln:0}])};
 function cands(text,ctx){
-  const own=quantities(text).length>0,full=own?text:(ctx+' '+text),qs=quantities(full),L=text.toLowerCase(),Fl=full.toLowerCase();
+  const own=quantities(text).length>0,full=own?text:(ctx+' '+text),L=text.toLowerCase(),Fl=full.toLowerCase();
+  let qs=adaptF(quantities(full),full);
+  /* Teil nennt nur Weg (Zeit gesucht) oder nur Zeit (Weg gesucht): das Tempo steht in der Einleitung */
+  if(own&&ctx&&!qs.some(q=>q.kind==='v'||q.kind==='a')){const cv=quantities(ctx).filter(q=>q.kind==='v'),hs=qs.some(q=>q.kind==='s'),ht=qs.some(q=>q.kind==='t'),wy=RXW.test(L)&&!RXT.test(L);
+    if(cv.length===1&&((hs&&!ht&&RXT.test(L))||(ht&&!hs&&wy)))qs=qs.concat(cv)}
   const K=k=>qs.filter(q=>q.kind===k),V=K('v'),S=K('s'),Tm=ordT(Fl,K('t'),V),M=K('m'),Fo=K('F'),A=K('a'),out=[];
   const sj=(Fl.match(/\b(reisebus|bus|auto|wagen|motorrad|moped|zug|lkw|fahrrad|schokolade|kiste|schrank|aufzug|astronaut)\b/)||[])[1]||'';
-  const ctx0=()=>({subj:sj,phase:'',q:text.trim(),sum:/einschlie|insgesamt|gesamt|zusammen/.test(L)&&M.length>1,asks:{F:asksF,G:asksG,A:asksA,Way:asksWay,Avg:asksAvg}});
+  const ctx0=()=>({subj:sj,phase:'',q:text.trim(),intro:ctx?String(ctx):'',sum:/einschlie|insgesamt|gesamt|zusammen/.test(L)&&M.length>1,asks:{F:asksF,G:asksG,A:asksA,Way:asksWay,Avg:asksAvg}});
   const add=(tn,k,vals,desc)=>{const t=TOPICS.findIndex(x=>x.name===tn);if(!out.some(o=>o.t===t&&o.k===k)){const un=[...new Set(Object.values(vals).map(v=>v[1]).filter(Boolean))];out.push({t,k,vals,desc,ctx:Object.assign(ctx0(),{phase:dm?'delta':(start?'start':(brake?'brake':(constant?'constant':''))),units:un})})}};
   const Q=q=>[q.n,q.unit],qd=q=>`${fmt(q.n,4)} ${q.unit}`;
-  const asksA=/beschleunigung/.test(L),asksF=/\b(brems|zug|antriebs|schub|beschleunigungs)?kraft\b/.test(L)&&!/gewichtskraft/.test(L),asksG=/gewichtskraft|gewicht\b/.test(L),asksWay=/wie vielen metern|bremsweg|anhalteweg|reaktionsweg|wegstrecke|\bweg\b|strecke|wie weit|zurückgelegt/.test(L),asksSp=!V.length&&/geschwindigkeit|wie schnell/.test(L),asksAvg=/durchschnitt/.test(L),asksTime=/nach welcher zeit|in welcher zeit|wie viele sekunden|wann erreicht|wie lange|welche zeit|wie viel zeit|zeit (benötigt|braucht)|(nach|in) wie viel(en?)? (sekunden|minuten|zeit|stunden)/.test(L),asksMass=/welche masse|wie schwer|masse (hat|beträgt)/.test(L);
-  const start=/aus dem stand|ruhezustand|aus der ruhe|nach dem halt|anfähr|losfähr|startet|anfahren/.test(Fl),brake=/brems|stillstand|zum stand|zum halt|kommt .* zum/.test(Fl),constant=/konstant/.test(Fl)&&!start&&!brake;
+  const asksA=/beschleunigung/.test(L),asksF=/\b(brems|zug|antriebs|schub|beschleunigungs)?kraft\b/.test(L)&&!/gewichtskraft/.test(L),asksG=/gewichtskraft|(?<!gleich)gewicht\b/.test(L),asksWay=RXW.test(L)&&!RXT.test(L),asksSp=!V.length&&/geschwindigkeit|wie schnell/.test(L),asksAvg=/durchschnitt/.test(L),asksTime=RXT.test(L),asksMass=/welche masse|wie schwer|masse (hat|beträgt)|wie groß ist die masse|wie viel masse|welche masse in/.test(L)&&!/wie groß ist die (?:beschleunigung|kraft)/.test(L);
+  const start=/aus dem stand|ruhezustand|aus der ruhe|nach dem halt|anfähr|losfähr|startet|anfahren|vom stillstand|aus dem stillstand|vom stand/.test(Fl),brake=/brems|(?<!vom )(?<!aus dem )stillstand|zum stand|zum halt|kommt .* zum/.test(Fl)&&!/vom stillstand|aus dem stillstand/.test(Fl),constant=/konstant|gleichbleibend|gleichförmig/.test(Fl)&&!start&&!brake;
+  const accelCue=start||brake||/beschleunig|erreicht|steiger|aus der ruhe|anfahr|von 0 auf|ändert sich|nimmt .* zu|verzögert|erhöht sich|geworfen|fällt/.test(Fl)&&!constant;
   const dm=Fl.match(/um\s+(\d+(?:[.,]\d+)*)\s*(m\/s|km\/h)\s+zu/);
+  /* Vorsätze: "0,8 µm =" mit der Anweisung ohne / mit Vorsatz in Einleitung oder Teil */
+  {const vm=/(\d+(?:,\d+)?)\s*(G|M|k|c|d|m|µ|n)?(m|g|l|V|A|W|Hz|N|Pa|s|J)(?![A-Za-zäöüß²³\/])/.exec(text),ins=((ctx?ctx+' ':'')+text).toLowerCase();
+   if(vm&&/vorsatz|vorsilbe/.test(ins)&&!/\d\s*(?:km\/h|m\/s)/.test(text)){
+    const wo=/ohne (?:einheiten)?vorsatz|ohne vorsilbe|ausgeschrieben/.test(ins),mit=/mit (?:einheiten)?vorsatz|mit vorsilbe/.test(ins);
+    if(vm[2]&&!mit)return add('Vorsätze',0,{x:[toNum(vm[1]),vm[2]+vm[3]]},'Vorsatz weglassen'),out;
+    if(!vm[2]&&!wo)return add('Vorsätze',1,{x:[toNum(vm[1]),vm[3]]},'Vorsatz setzen'),out}}
   /* Vergleich zweier Geschwindigkeiten (Differenz): kein eigener Rechner, ehrlicher Hinweis */
   if(V.length===2&&!asksTime&&/um wie viel\w*[^.?!]*(?:zu schnell|schneller|langsamer|zu langsam)|differenz|geschwindigkeitsunterschied/.test(L)){
-    const km=V.find(q=>q.unit==='km/h');
-    if(km&&V.some(q=>q.unit==='m/s'))add('Umrechnen',0,{k:Q(km)},qd(km)+' in m/s umrechnen (zum Vergleichen)');
-    out.push({info:'Zwei Geschwindigkeiten vergleichen: beide in dieselbe Einheit bringen (km/h : 3,6 = m/s), dann das kleinere vom größeren abziehen.'});
+    add('Umrechnen',3,{v1:Q(V[0]),v2:Q(V[1])},'Unterschied der beiden Geschwindigkeiten');
     return out}
   /* Teil nennt nur eine Zeit, das Tempo oder die Beschleunigung steht in der Einleitung */
   if(own&&ctx&&qs.length&&qs.every(q=>q.kind==='t')&&Tm.length===1&&!/brems/.test(ctx.toLowerCase()+L)){
-    const cq=quantities(ctx),cv=cq.filter(q=>q.kind==='v'),ca=cq.filter(q=>q.kind==='a'),cL=ctx.toLowerCase();
+    const cq=adaptF(quantities(ctx),ctx),cv=cq.filter(q=>q.kind==='v'),ca=cq.filter(q=>q.kind==='a'),cL=ctx.toLowerCase();
     const spd=/geschwindigkeit|wie schnell|tempo/.test(L),grow=/wächst|nimmt .*zu\b|zuwachs|steigt|erhöht sich|wie viel schneller/.test(L),acc=/beschleunig|anfahr|aus dem stand|aus der ruhe|von 0 auf|von null auf|absprung|freier fall|fällt/.test(cL);
     if(ca.length&&(spd||grow)&&!asksWay&&!asksTime&&!asksA)add('Beschleunigung',1,{va:[0,'m/s'],a:Q(ca[0]),t:Q(Tm[0])},grow?'Zuwachs des Tempos (Δv = a · t)':'Tempo nach t (aus dem Stand, v = a · t)');
+    else if(!ca.length&&cq.filter(q=>q.kind==='F').length===1&&cq.some(q=>q.kind==='m')&&spd&&!asksA&&!asksWay&&!asksTime){const cF=cq.find(q=>q.kind==='F'),cm=cq.find(q=>q.kind==='m');add('Beschleunigung',5,{va:cv.length?Q(cv[0]):[0,'m/s'],F:Q(cF),m:Q(cm),t:Q(Tm[0])},'Endtempo aus Kraft, Masse und Zeit')}
+    else if(!ca.length&&cv.length===1&&acc&&spd&&cq.filter(q=>q.kind==='t').length===1&&!grow)add('Beschleunigung',1,{va:[0,'m/s'],a:[base(cv[0])/base(cq.find(q=>q.kind==='t')),'m/s²'],t:Q(Tm[0])},'Tempo nach t (a aus der Einleitung: v / t)');
     else if(!ca.length&&cv.length===1&&acc&&spd){
       const ti=TOPICS.findIndex(x=>x.name==='Beschleunigung');
       out.push({t:ti,k:1,vals:{va:[0,cv[0].unit],a:null,t:Q(Tm[0])},desc:'Folgeteil, a aus dem Teil davor',follow:true,dep:['a'],ctx:Object.assign(ctx0(),{units:[cv[0].unit,'s']})})}
     else if(cv.length===1&&!ca.length&&!acc&&asksWay)add('Gleichförmig',0,{v:Q(cv[0]),t:Q(Tm[0])},'Weg bei konstantem Tempo');
     if(out.length)return out}
+  /* gleiche Geschwindigkeit: Tempo oder Weg aus der Einleitung ableiten (Verhältnis, zweites Tempo, zweite Zeit) */
+  {const qa=quantities((ctx?ctx+' ':'')+text),Va=qa.filter(q=>q.kind==='v'),Sa=qa.filter(q=>q.kind==='s'),Ta=qa.filter(q=>q.kind==='t'),Aa=qa.filter(q=>q.kind==='a'),asksSpd=/geschwindigkeit|wie schnell|tempo/.test(L);
+   const kmh=(a,b)=>[base(a)/base(b)*3.6,'km/h'];let d=null;
+   if(!/uhr|pause|\brast(?:et|e|en|pause)?\b/.test(L)&&!Aa.length&&!accelCue&&!qa.some(q=>q.kind==='m'||q.kind==='F')){
+    if(asksTime&&!Va.length&&Sa.length>=2&&Ta.length===1)d=['Gleichförmig',2,{s:Q(Sa[1]),v:kmh(Sa[0],Ta[0])},'Zeit bei gleicher Geschwindigkeit (Tempo aus Weg und Zeit)'];
+    else if(asksWay&&!Va.length&&Sa.length===1&&Ta.length>=2)d=['Gleichförmig',0,{v:kmh(Sa[0],Ta[0]),t:Q(Ta[1])},'Weg bei gleicher Geschwindigkeit (Tempo aus Weg und Zeit)'];
+    else if(RXD.test(L)&&Va.length>=2&&Ta.length===1&&!Sa.length)d=['Gleichförmig',6,{t1:Q(Ta[0]),t2:[base(Va[0])*base(Ta[0])/base(Va[1]),'s']},'Zeitunterschied bei anderem Tempo (Weg aus v · t, dann t₂ = s / v₂)'];
+    else if(asksTime&&Va.length>=2&&Ta.length===1&&!Sa.length)d=['Gleichförmig',2,{s:[base(Va[0])*base(Ta[0])/1000,'km'],v:Q(Va[1])},'Zeit bei anderem Tempo (Weg aus v · t)'];
+    else if(asksSpd&&!asksTime&&!asksWay&&Va.length===1&&Ta.length===2&&!Sa.length)d=['Gleichförmig',1,{s:[base(Va[0])*base(Ta[0])/1000,'km'],t:Q(Ta[1])},'Tempo bei anderer Zeit (Weg aus v · t)'];
+    else if(asksSpd&&!asksTime&&Va.length===1&&Sa.length===2&&!Ta.length)d=['Gleichförmig',1,{s:Q(Sa[1]),t:[base(Sa[0])/base(Va[0]),'s']},'Tempo bei gleicher Zeit (Zeit aus s / v)'];
+   }
+   if(d&&RXD.test(L)&&d[1]!==6)d=null;
+   if(d){add(d[0],d[1],d[2],d[3]);return out}}
+  /* Tempoänderung mit a und t: Endtempo v₂ oder Anfangstempo v₁ gesucht */
+  {const up=/nach oben (?:geworfen|geschossen)|senkrecht nach oben|steigt/.test(Fl),dn=/nach unten (?:geworfen|geschossen)|senkrecht nach unten|\bfällt|freier fall/.test(Fl);
+   let a0=A.length?Q(A[0]):(up?[-9.81,'m/s²']:dn?[9.81,'m/s²']:null);
+   const aV1=/\bv\s*[₁1]\s*=\s*(?:$|[a-zA-Zµ°%])/.test(L)||/(?:wie schnell|welche geschwindigkeit|mit wie viel km\/h)[^.?!]*\b(?:vorher|zuvor|ursprünglich|anfangs)\b/.test(L)||/\b(?:vorher|zuvor)\b[^.?!]*wie schnell/.test(L);
+   const aV2=!aV1&&(/\bv\s*[₂2]\s*=\s*(?:$|[a-zA-Zµ°%])/.test(L)||/(?:wie schnell|welche geschwindigkeit)[^.?!]*\b(?:jetzt|nun|danach|erreicht|nach)\b/.test(L));
+   if(a0&&Tm.length&&(aV1||aV2)&&(V.length||brake)&&!asksTime&&!asksA&&!asksWay&&!asksF&&!asksMass){
+    if(brake&&a0[0]>0&&!/beschleunigt/.test(L))a0=[-a0[0],a0[1]];
+    if(aV1)add('Beschleunigung',4,{ve:V.length?Q(V[0]):[0,'m/s'],a:a0,t:Q(Tm[0])},'Anfangstempo (v₁ = v₂ − a · t)');
+    else add('Beschleunigung',1,{va:Q(V[0]),a:a0,t:Q(Tm[0])},'Endtempo (v₂ = v₁ + a · t)');
+    return out}}
   /* Uhrzeit-Aufgaben: Ankunft / Abfahrt / Fahrzeit (Füllwörter wie ca., etwa, rund stören nicht) */
   const ck=clockTimes(L);
   if(ck.length){
@@ -436,7 +518,9 @@ function cands(text,ctx){
     out.forEach(c=>{c.pre=true});
   }
   if(/bewegungsform|welche bewegung|um welche art/.test(L)){out.push({info:constant?'Gleichförmige Bewegung (v konstant, a = 0).':(brake?'Gleichmäßig beschleunigte (verzögerte) Bewegung: Beim Bremsen ist a negativ und konstant.':'Gleichmäßig beschleunigte Bewegung (a konstant).')});return out}
-  if(/umrechn|rechne.* um/.test(L)&&V.length)add('Umrechnen',V[0].unit==='km/h'?0:1,V[0].unit==='km/h'?{k:Q(V[0])}:{w:Q(V[0])},qd(V[0])+' umrechnen');
+  if(/umrechn|rechne[^.?!]*\bum\b/.test(L)&&V.length)add('Umrechnen',V[0].unit==='km/h'?0:V[0].unit==='m/s'?1:2,V[0].unit==='km/h'?{k:Q(V[0])}:{w:Q(V[0])},qd(V[0])+' umrechnen');
+  if(/zuladung|noch (?:möglich|laden|zuladen|zugeladen|transportieren)|wie viel darf noch/.test(L)&&M.length>=2){const mx=M[0],le=M[1];add('Höchstmasse',1,{mx:Q(mx),l:Q(le),p:M[2]?Q(M[2]):[0,'kg']},'Zuladung: zulässige Gesamtmasse minus Eigenmasse');return out}
+  {const ft=forceTotal(Fl);if(ft&&/gesamt\w*kraft|gesamtschub|gesamte kraft/.test(L)&&!quantities(text).length&&!/beschleunigung|geschwindigkeit/.test(L)){add('Kraft',4,{F1:Q(ft.F1),n:[ft.n],F2:Q(ft.F2)},'Gesamtkraft aus Hauptkraft und Zusatzkräften');return out}}
   if(asksG&&M.length){const kg=/einschlie|insgesamt|gesamt|zusammen/.test(L)&&M.length>1;add('Gewichtskraft',0,{m:kg?[M.reduce((a,q)=>a+base(q),0),'kg']:Q(M[0])},kg?'Gesamtmasse '+fmt(M.reduce((a,q)=>a+base(q),0))+' kg':qd(M[0]))}
   if(/reibung|rutscht|haftreib|gleitreib/.test(Fl)&&M.length){const mm=Fl.match(/(?:μ|mü|mu|reibungszahl|reibungskoeffizient)\s*(?:=|von|beträgt|ist)?\s*(0[.,]\d+)/);const mu=mm?mm[1]:(/holz/.test(Fl)?'0,6':'');const mv={m:Q(M[0])};if(mu)mv.mu=[toNum(mu)];if(Fo.length&&/bewegt|bleibt|ob |reicht/.test(L)){mv.F=Q(Fo[0]);add('Reibung',1,mv,'Bewegt es sich?')}else add('Reibung',0,mv,'Reibungskraft')}
   if(/brücke|aufzug|höchst|maximal|zulässig|trägt|tragen|darf/.test(Fl)){
@@ -445,7 +529,8 @@ function cands(text,ctx){
     const cn=[...rest.matchAll(/(\d+)\s*(personen|person|hunde|hund|tiere|koffer|passagiere|kisten|fahrgäste)/g)],wk=quantities(rest).filter(q=>q.kind==='m');
     if(mx&&cn.length&&wk.length){const v={l:lm?[toNum(lm[2]),UM[lm[3]]]:[0,'kg'],mx:[toNum(mx[2]),UM[mx[3]]],n1:[+cn[0][1]],p1:Q(wk[0]),n2:[cn[1]?+cn[1][1]:0],p2:wk[1]?Q(wk[1]):[0,'kg']};add('Höchstmasse',0,v,'Höchstmasse prüfen')}
   }
-  if(Fo.length&&!M.length&&/gewichtskraft|wiegt|gewicht/.test(L)&&/masse|wie schwer/.test(L))add('Gewichtskraft',2,{F:Q(Fo[0]),g:[/mond/.test(Fl)?1.62:/mars/.test(Fl)?3.71:/jupiter/.test(Fl)?24.79:9.81,'N/kg']},'Masse aus Gewichtskraft');
+  if(Fo.length&&(!M.length||/ladung|transportier|trag|last\b/.test(L))&&(/gewichtskraft|wiegt|gewicht/.test(L)||(/mond|mars|erde/.test(L)&&asksMass))&&/masse|wie schwer/.test(L))add('Gewichtskraft',2,{F:Q(Fo[0]),g:[/mond/.test(Fl)?1.62:/mars/.test(Fl)?3.71:/jupiter/.test(Fl)?24.79:9.81,'N/kg']},'Masse aus Gewichtskraft');
+  if(asksAvg&&/gesamt|insgesamt|ganze/.test(L)&&S.length>=3&&!V.length){out.push({info:'Mehrere Teilstrecken: Durchschnitt = ganzer Weg : ganze Zeit (Pausen zählen nicht mit). Rechne die Teile einzeln und addiere Wege und Zeiten.'});return out}
   if(V.length>=2&&Tm.length>=3&&/pause|rast|halt\b|aufenthalt/.test(Fl))add('Durchschnittstempo',1,{v1:Q(V[0]),t1:Q(Tm[0]),v2:Q(V[1]),t2:Q(Tm[1]),tp:Q(Tm[2])},'Durchschnitt mit Pause');
   else if(V.length>=2&&Tm.length>=2&&(asksAvg||asksWay)&&!brake&&!start){add('Durchschnittstempo',0,{v1:Q(V[0]),t1:Q(Tm[0]),v2:Q(V[1]),t2:Q(Tm[1])},'Gesamtweg und Durchschnitt')}
   else{
@@ -454,17 +539,19 @@ function cands(text,ctx){
     else if(asksA&&V.length&&S.length&&!Tm.length&&!Fo.length)add('Beschleunigung',3,{v:Q(V[0]),s:Q(S[0])},'a aus Weg und Endtempo');
     if(asksF&&M.length&&V.length&&Tm.length){const va=dm?[0,'m/s']:(V.length>=2?Q(V[0]):(start?[0,V[0].unit]:(brake?Q(V[0]):[0,V[0].unit]))),ve=dm?[toNum(dm[1]),dm[2]]:(V.length>=2?Q(V[1]):(start?Q(V[0]):(brake?[0,V[0].unit]:Q(V[0]))));add('Komplettaufgabe',0,{va,ve,t:Q(Tm[0]),m:Q(M[0])},'a, Weg und Kraft')}
     else if(asksF&&M.length&&A.length)add('Kraft',0,{m:Q(M[0]),a:Q(A[0])},'F = m · a');
-    else if(asksMass&&Fo.length&&A.length)add('Kraft',1,{F:Q(Fo[0]),a:Q(A[0])},'Masse');
-    else if(asksA&&Fo.length&&M.length)add('Kraft',2,{F:Q(Fo[0]),m:Q(M[0])},'Beschleunigung aus Kraft');
-    else if((V.length||dm)&&Tm.length&&!A.length&&!asksG&&!asksTime&&!(constant&&asksWay&&!asksA)){
+    else if(asksMass&&Fo.length===1&&A.length)add('Kraft',1,{F:Q(Fo[0]),a:Q(A[0])},'Masse');
+    else if(asksMass&&Fo.length&&V.length&&Tm.length&&!A.length){const va=V.length>=2?Q(V[0]):(start?[0,V[0].unit]:(brake?Q(V[0]):[0,V[0].unit])),ve=V.length>=2?Q(V[1]):(start?Q(V[0]):(brake?[0,V[0].unit]:Q(V[0])));add('Kraft',3,{F:Q(Fo[0]),va,ve,t:Q(Tm[0])},'Masse aus Kraft, Tempoänderung und Zeit')}
+    else if(asksA&&Fo.length===1&&M.length)add('Kraft',2,{F:Q(Fo[0]),m:Q(M[0])},'Beschleunigung aus Kraft');
+    else if((V.length||dm)&&Tm.length&&!A.length&&!asksG&&!asksTime&&!(constant&&asksWay&&!asksA)&&!(V.length===1&&!accelCue&&asksWay&&!asksA)){
       const va=dm?[0,'m/s']:(V.length>=2?Q(V[0]):(start?[0,V[0].unit]:(brake?Q(V[0]):[0,V[0].unit]))),ve=dm?[toNum(dm[1]),dm[2]]:(V.length>=2?Q(V[1]):(start?Q(V[0]):(brake?[0,V[0].unit]:Q(V[0])))),mv={va,ve,t:Q(Tm[0])};
       if(asksWay)add('Weg beim Beschleunigen',1,mv,'Weg beim Anfahren/Bremsen');else add('Beschleunigung',0,mv,'Beschleunigung berechnen');
     }
-    if(constant&&V.length===1&&Tm.length===1&&(asksWay||!out.length))add('Gleichförmig',0,{v:Q(V[0]),t:Q(Tm[0])},'Weg bei konstantem Tempo');
+    if((constant||(!accelCue&&asksWay&&!asksA))&&V.length===1&&Tm.length===1&&(asksWay||!out.length))add('Gleichförmig',0,{v:Q(V[0]),t:Q(Tm[0])},'Weg bei konstantem Tempo');
     if(S.length&&Tm.length&&!V.length&&(asksSp||!asksWay))add('Gleichförmig',1,{s:Q(S[0]),t:Q(Tm[0])},'Geschwindigkeit');
     const cS=own&&!S.length&&!Tm.length?quantities(ctx||'').filter(q=>q.kind==='s'):[],sw=S[0]||cS[0];
     if(asksTime&&sw&&V.length)add('Gleichförmig',2,{s:Q(sw),v:Q(V[0])},'Zeit');
   }
+  if(RXD.test(L)&&!out.some(c=>c.k===6&&TOPICS[c.t].name==='Gleichförmig'))return [{info:'Zeitunterschied: beide Zeiten einzeln berechnen, dann subtrahieren (Differenz).'}];
   const P=out.filter(c=>c.pre),O=out.filter(c=>!c.pre);if(asksTime)O.sort((a,b)=>(b.desc==='Zeit')-(a.desc==='Zeit'));const X=candsX(L,Fl,qs,ctx0,full);if(!X.length)return out;if(!out.length)return X;const hi=X.filter(c=>c.ask),lo=X.filter(c=>!hi.includes(c));return P.concat(hi,O,lo);
 }
 
@@ -481,18 +568,23 @@ function candsX(L,Fl,qs0,ctx0,full){
   const out=[];
   let plain=[];
   if(full){const nt=normX(full);qs0=quantities(nt);Fl=nt.toLowerCase();
+    if(/hälfte (?:der|von|des)/.test(Fl)){const mq=qs0.find(q=>q.kind==='m');if(mq)qs0=qs0.map(q=>q===mq?Object.assign({},q,{n:q.n/2}):q)}
     qs0.forEach(q=>{q.len=(nt.slice(q.pos).match(/^[\d.,]+\s*\S+/)||[''])[0].length;q.lang=/^[\d.,]+\s*\S+\s+lange[nrs]?\s+[A-ZÄÖÜ]/.test(nt.slice(q.pos))});
     const re=/\d+(?:[.,]\d+)?/g;let m;while((m=re.exec(nt))){const a=m.index;if(qs0.some(q=>a>=q.pos&&a<q.pos+q.len))continue;if(/^\s*(?:%|€|[a-zA-Z]{1,3}(?![a-zA-ZäöüßÄÖÜ²³])|[A-Za-z]\/)/.test(nt.slice(a+m[0].length)))continue;if(/(aufgabe|nr\.?)\s*$/i.test(nt.slice(Math.max(0,a-10),a)))continue;plain.push(toNum(m[0]))}}
   TOPICS.forEach((T,ti)=>{
     if(!T.kw||!T.kw.test(Fl))return;
     let best=null,qs=T.dropLong?qs0.filter(q=>!q.lang):qs0;
+    if(T.req&&!T.req.test(Fl))return;
+    if(T.cat==='Geometrie'&&/geschwindigkeit|wie schnell|wie lange|\bzeit\b|kraft\b/.test(L)&&!/fläche|volumen|oberfläche|umfang|inhalt|diagonale/.test(L))return;
     if(T.name==='Druck'&&!qs0.some(q=>q.kind==='F')){const mq=qs0.find(q=>q.kind==='m');if(mq)qs=qs0.concat([{n:Math.round(base(mq)*9.81*100)/100,unit:'N',kind:'F'}])}
     T.modes.forEach((m,k)=>{
       if(m.req&&!m.req.test(Fl))return;if(m.nreq&&m.nreq.test(Fl))return;
       const used=new Set(),vals={};let pi=0,real=0;
+      const one=m.single&&m.single.test(Fl)&&!/quader/.test(Fl);let f1=null;
       for(const fl of m.fields){
         const qi=qs.findIndex((q,i)=>!used.has(i)&&kindOK(fl.type,q));
-        if(qi>=0){used.add(qi);vals[fl.key]=[qs[qi].n,qs[qi].unit];real+=10}
+        if(one&&f1&&fl.type===f1.type&&fl.key!==f1.key&&vals[f1.key]){vals[fl.key]=vals[f1.key].slice();real+=10;continue}
+        if(qi>=0){used.add(qi);vals[fl.key]=[qs[qi].n,qs[qi].unit];real+=10;if(!f1&&one)f1=fl}
         else if(fl.rx&&Fl.match(fl.rx)){vals[fl.key]=[+Fl.match(fl.rx)[1]];real+=10}
         else if(fl.alt&&fl.alt.some(a=>a[0].test(Fl))){vals[fl.key]=[fl.alt.find(a=>a[0].test(Fl))[1]];real+=10}
         else if(fl.same&&vals[fl.same]){vals[fl.key]=vals[fl.same].slice();real+=2}
@@ -502,6 +594,8 @@ function candsX(L,Fl,qs0,ctx0,full){
         else if((fl.type==='eur'||!fl.type)&&!fl.rx&&pi<plain.length){vals[fl.key]=[plain[pi++],fl.type==='eur'?'€':undefined].filter(z=>z!==undefined);real+=6}
         else return;
       }
+      if(m.strict&&qs.some((q,i)=>!used.has(i)&&m.fields.some(fl=>kindOK(fl.type,q))))return;
+      if(vals.r&&/durchmesser/.test(Fl)&&!/radius/.test(Fl))vals.r=[vals.r[0]/2,vals.r[1]];
       if(m.fix)m.fix(vals);
       const sc=real+(m.ask&&m.ask.test(L)?15:0);
       if(!best||sc>best.sc)best={k,vals,sc,ask:!!(m.ask&&m.ask.test(L))};
@@ -523,7 +617,7 @@ function shStart(l,prev){
   return null;
 }
 function shParts(body){
-  const re=/(^|\n|[.?!:;]\s+|\s)(?:[—–]\s*)?([a-fA-F])(\d?)\s?([.)])(?=\s|$)/g,hits=[];let m,last=0;
+  const re=/(^|\n|[.?!:;]\s+|\s)(?:[—–]\s*)?([a-nA-N])(\d?)\s?([.)])(?=\s|$)/g,hits=[];let m,last=0;
   while((m=re.exec(body))){
     const pre=m[1],st=m.index+pre.length,en=m.index+m[0].length,line=pre===''||pre==='\n',sent=/[.?!:;]/.test(pre)||line;let ch=m[2].toLowerCase();
     if(m[3]){if(!hits.length||m[4]!==')'||!/^\s*[A-ZÄÖÜ]/.test(body.slice(en)))continue;ch=String.fromCharCode(97+last)}/* OCR: e) als a6) gelesen */
@@ -536,24 +630,27 @@ function shParts(body){
   }
   if(!hits.length)return{intro:body,parts:[]};
   const cl=s=>s.replace(/\s+/g,' ').trim();
-  return{intro:cl(body.slice(0,hits[0].st)),parts:hits.map((h,i)=>({id:h.id,text:cl(body.slice(h.en,i+1<hits.length?hits[i+1].st:body.length))}))};
+  /* Erzählsätze hinter der Frage (nicht beim letzten Teil) gehören nicht mehr zu diesem Teil */
+  const trim=(t,last)=>{if(last)return t;const ss=shSent(t);let k=-1;ss.forEach((x,i)=>{if(/\?\s*(?:\([^)]*\))?$/.test(x))k=i});return k>=0&&k<ss.length-1?ss.slice(0,k+1).join(' '):t};
+  return{intro:cl(body.slice(0,hits[0].st)),parts:hits.map((h,i)=>({id:h.id,text:trim(cl(body.slice(h.en,i+1<hits.length?hits[i+1].st:body.length)),i+1===hits.length)}))};
 }
 /* Handschrift- und OCR-Reste: Notizen am Zeilenende, Uhrzeiten mit Sekunden, kurze Fragmente ohne Satz */
-const SH_MARK=/^(?:[—–\-•*]\s*)?(?:[a-fA-F]\s?[.)]|(?:aufgabe|aufg\.?|nr\.?|übung|abschnitt|hinweis)\b|\d{1,2}\s*[.):]|A\d)/i;
+const SH_MARK=/^(?:[—–\-•*]\s*)?(?:[a-nA-N]\s?[.)]|(?:aufgabe|aufg\.?|nr\.?|übung|abschnitt|hinweis)\b|\d{1,2}\s*[.):]|A\d)/i;
 function shNoise(l){
-  l=l.replace(/\b\d{1,2}\s?:\s?\d{2}\s?:\s?\d{2}(?:\s*uhr)?/gi,' ').replace(/\b\d{1,2}[.\s]?\d{2}\s\d{2}\s*uhr\b/gi,' ').replace(/\s+/g,' ').trim();
+  l=l.replace(/\b\d{1,2}\s?:\s?\d{2}\s?:\s?\d{2}(?:\s*uhr)?(?!\s*(?:h\b|std))/gi,' ').replace(/\b\d{1,2}[.\s]?\d{2}\s\d{2}\s*uhr\b/gi,' ').replace(/\s+/g,' ').trim();
   if(!l)return '';
   const long=/[A-Za-zÄÖÜäöüß]{4,}/.test(l);
-  if(!SH_MARK.test(l)&&!long&&!/[.?!]$/.test(l)&&!/^(auf|in|von|um|bis|mit|an|nach|und|ca\.?|etwa|im|ist|das|die|der)\b/i.test(l))return '';
+  const tab=/^\d{1,2}\s+(?:_{2,}|\d[\d.,]*\s*[A-Za-zµ°%€\/²³]+)/.test(l)||/^\d[\d.,]*\s*[A-Za-zµ%\/²³]+\s*[-–]?$/.test(l);
+  if(!tab&&!SH_MARK.test(l)&&!long&&!/[.?!]$/.test(l)&&!/^(auf|in|von|um|bis|mit|an|nach|und|ca\.?|etwa|im|ist|das|die|der)\b/i.test(l))return '';
   l=l.replace(/([?.!])\s+[\d.,:]+\s*(?:m\/s|km\/h|km|m|s|sek|min|h|uhr|%)?\s*$/i,(m,t,off)=>off>=15?t:m);
   const k=Math.max(l.lastIndexOf('. '),l.lastIndexOf('? '),l.lastIndexOf('! ')),r=k>=15?l.slice(k+2):'';
-  if(r&&r.length<=16&&!/[A-Za-zÄÖÜäöüß]{4,}/.test(r)&&!/^(?:[a-fA-F]\s?[.)]|\d{1,2}\s?[.)])/.test(r)&&!/[.?!]$/.test(r))l=l.slice(0,k+1);
+  if(r&&r.length<=16&&!/[A-Za-zÄÖÜäöüß]{4,}/.test(r)&&!/\d\s*(?:km|m|s|min|h|kg|g|t|N|%|€)(?![a-zäöü])/.test(r)&&!/^(?:[a-nA-N]\s?[.)]|\d{1,2}\s?[.)])/.test(r)&&!/[.?!]$/.test(r))l=l.slice(0,k+1);
   return l;
 }
 /* Kopf-/Fußzeilen: Seitenzahl, Dateiname, Copyright; Hinweis-, Tipp- und Lösungszeilen; Überschriften; Titelzeile hinter der Nummer */
 const SH_VERB=/^(?:berechne|berechnen|ermittle|ermitteln|bestimme|bestimmen|wie|welche[rnms]?|was|wann|wo|wer|wozu|nenne|nennen|gib|geben|zeichne|rechne|rechnen|erkläre|beschreibe|begründe|vergleiche|ein|eine|einen|einem|einer|der|die|das|den|dem|des|zeige|stelle|schätze|prüfe|überprüfe|finde|löse|um|nach|bei|in|an|auf|mit|im|am)\b/i;
 const SH_NOTE=/^(?:hinweis\w*|tipps?\s*[:.!\-–]|lösung\w*\s*[:.!\-–]|anmerkung\w*|bemerkung\w*|merke\s*[:!]|ergebnisse?\s*:)/i;
-const SH_PM=/^(?:[—–\-•*]\s*)?[a-fA-F]\s?[.)]/;
+const SH_PM=/^(?:[—–\-•*]\s*)?[a-nA-N]\s?[.)]/;
 function shDrop(l){
   l=l.replace(/\bseite\s*\d+\s*(?:von|\/|of)\s*\d+/gi,' ').replace(/\S+\.(?:docx?|pdf|odt|xlsx?|pptx?|txt)\b/gi,' ').replace(/\s+/g,' ').trim();
   return /^(?:(?:seite|page|s\.)\s*\d+|(?:©|\(c\)|copyright)\b.*)$/i.test(l)?'':l;
@@ -571,7 +668,7 @@ function shHeads(lines){
   });
 }
 function splitTasks(txt){
-  let lines=txt.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(shDrop).filter(Boolean).map(shNoise).map(l=>l.replace(/^(?:\S{1,3}\s+){1,2}(?=(?:aufgabe|aufg\.)\s*\d{1,2}\s*[:.])/i,'')).filter(Boolean).map(l=>l.replace(/^[lI|](?=\s*[.)]\s)/,'1').replace(/^(\d{1,2})\s+(?=[.)](?:\s|$))/,'$1'));
+  let lines=txt.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(shDrop).filter(Boolean).map(shNoise).map(l=>l.replace(/^(?:\S{1,3}\s+){1,2}(?=(?:aufgabe|aufg\.)\s*\d{1,2}\s*[:.])/i,'')).filter(Boolean).map((l,i,ar)=>l.replace(/^[lI|](?=\s*[.)]\s)/,/^[a-n]\s?[.)]/.test(ar[i-1]||'')?'l':'1').replace(/^(\d{1,2})\s+(?=[.)](?:\s|$))/,'$1'));
   /* Untertitel/Kopf vor Aufgabe 1, die als Marginalie mitten in einer Zeile wiederkehren */
   const fi=lines.findIndex(l=>shStart(l,0));
   if(fi>0)lines.slice(0,fi).filter(f=>f.length>=8&&f.length<=45&&!/[?!]/.test(f)&&(/\s/.test(f)||f.length>=10)).forEach(f=>{
@@ -596,7 +693,7 @@ function splitTasks(txt){
   /* mitten in der Zeile verklebte Aufgaben (OCR ohne Zeilenumbruch): "... fehlen. 2. Ein Zug ..." */
   const flat=[];
   raw.forEach(t=>{
-    let body=t.body.join('\n'),id=t.id,title=t.title;
+    let body=normT(t.body.join('\n')),id=t.id,title=t.title;
     for(let guard=0;guard<30;guard++){
       const re=new RegExp('[.?!]\\s+('+((+id||0)+1)+')\\s?[.)]\\s+(?=[A-ZÄÖÜ])'),m=id!==''&&re.exec(body);
       if(!m)break;
@@ -604,7 +701,51 @@ function splitTasks(txt){
     }
     flat.push({id,title,body});
   });
-  return flat.map(t=>{const p=shParts(t.body);return{id:t.id,title:t.title,intro:p.intro.replace(/\s+/g,' ').trim(),parts:p.parts}});
+  return flat.map(t=>{
+    const p=shParts(t.body);
+    if(!p.parts.length){const q=shTable(t.body)||shAsk(t.body);if(q)return{id:t.id,title:t.title,intro:q.intro,parts:q.parts}}
+    return{id:t.id,title:t.title,intro:p.intro.replace(/\s+/g,' ').trim(),parts:p.parts}});
+}
+/* Mehrere Fragen in einer Aufgabe ohne a) b): jede Frage (Fragezeichen, Ausrufezeichen oder Befehlsverb) wird ein eigener Teil, was davor steht ist die Einleitung */
+const SH_ASK=/^(?:(?:und|außerdem|ferner|zudem|danach|dann|nun)\s+)?(?:berechne[n]?|ermittel[n]?|ermittle|bestimme[n]?|wie|welche[rnms]?|was|wann|wo|wohin|woher|um wie|nach wie|in welcher|mit welcher|bei welcher|wieviel|gib|nenne[n]?|rechne[n]?|prüfe[n]?|überprüfe[n]?|zeige[n]?)\b/i;
+const SH_ABBR=/(?:\b(?:ca|bzw|nr|dr|prof|ggf|evtl|vgl|etwa|rd|usw|Mio|Mrd|max|St|z)|\b[A-ZÄÖÜ])\.$/;
+function shSent(b){
+  const re=/[.?!]+\s+(?=[A-ZÄÖÜ„"(])/g,out=[];let m,last=0;
+  while((m=re.exec(b))){const e=m.index+m[0].length,pre=b.slice(last,m.index+1);if(m[0][0]==='.'&&m[0].length-m[0].trimEnd().length>=0&&SH_ABBR.test(pre.replace(/\s+$/,'')))continue;out.push(b.slice(last,e).trim());last=e}
+  out.push(b.slice(last).trim());return out.filter(Boolean);
+}
+const SH_CALC=/berechne|ermittel|ermittle|bestimme|wie (?:viel|viele|lange|weit|schnell|groß|hoch|schwer|oft|teuer|stark|lang|breit|tief)|welche[rnms]? (?:strecke|zeit|kraft|masse|geschwindigkeit|distanz|entfernung|länge|fläche|volumen|beschleunigung|arbeit|leistung|energie|menge|höhe|dichte|spannung|stromstärke|widerstand|gewichtskraft)|\bwann\b|um wie viel|nach welcher|in welcher|mit welcher/i;
+function shAsk(body){
+  const ss=shSent(body.replace(/\s+/g,' ').trim());if(ss.length<2)return null;
+  const isA=x=>/\?\s*(?:\([^)]*\))?$/.test(x)||SH_ASK.test(x)||/!\s*$/.test(x)&&SH_ASK.test(x);
+  const ix=ss.map((x,i)=>isA(x)&&SH_CALC.test(x)?i:-1).filter(i=>i>=0);
+  if(ix.length<2)return null;
+  const parts=[];ix.forEach((k,n)=>{parts.push({id:String.fromCharCode(97+n),text:ss.slice(k,n+1<ix.length?ix[n+1]:ss.length).join(' ')})});
+  return{intro:ss.slice(0,ix[0]).join(' '),parts};
+}
+/* Tabellen: Zeile = Teil. (A) fehlende Werte v, s, t ergänzen, (B) Geschwindigkeiten umrechnen */
+function shTable(body){
+  const L=body.split('\n').map(l=>l.trim()).filter(Boolean),first=L[0]||'';
+  const rows=[];L.forEach((l,i)=>{const m=/^(\d{1,2})\s+((?:_{2,}|\d).*)$/.exec(l);if(m&&i>0)rows.push({n:+m[1],r:m[2],i})});
+  const seq=rows.length>=3&&rows.every((r,k)=>r.n===rows[0].n+k)&&rows[0].n<=1;
+  if(seq){
+    const parts=rows.map((r,k)=>{
+      const have=new Set(quantities(r.r).filter(q=>['v','s','t'].includes(q.kind)).map(q=>q.kind));
+      const miss=['v','s','t'].filter(x=>!have.has(x)),q=quantities(r.r);
+      const fm=kd=>{const z=q.find(x=>x.kind===kd);return z?String(z.n).replace('.',',')+' '+z.unit:''};
+      let text;
+      if(miss.length===1){const m=miss[0];
+        text=m==='v'?`Ein Körper legt ${fm('s')} in ${fm('t')} zurück. Wie groß ist die Geschwindigkeit?`:m==='s'?`Ein Körper fährt ${fm('t')} lang mit ${fm('v')}. Wie weit kommt er (Weg)?`:`Ein Körper legt ${fm('s')} mit ${fm('v')} zurück. Wie lange braucht er (Zeit)?`}
+      else text='Zeile '+r.n+': '+r.r;
+      return{id:String.fromCharCode(97+k),text};
+    });
+    return{intro:first.replace(/\s+/g,' ').trim(),parts};
+  }
+  if(/umrechn|rechne[^.]*\bum\b/i.test(first)){
+    const ls=L.slice(1).filter(l=>quantities(l).filter(q=>q.kind==='v').length===1&&!/^(?:art|v\b)/i.test(l));
+    if(ls.length>=3)return{intro:first.replace(/\s+/g,' ').trim(),parts:ls.slice(0,26).map((l,k)=>{const q=quantities(l).find(x=>x.kind==='v');return{id:String.fromCharCode(97+k),text:`Rechne ${String(q.n).replace('.',',')} ${q.unit} um.`}})}
+  }
+  return null;
 }
 /* Abhängige Teile (B) nehmen Werte der Teile davor mit, unabhängige (C) teilen nur die Einleitung. Spätere Werte der gleichen Größe haben Vorrang. */
 const SH_DEP=/\b(?:solchen|solche[nm]?|diese[nmrs]?|dies|damit|daraus|danach|anschließend|nun|jetzt|ebenso|ebenfalls|davon|dafür|dabei|dann)\b/i;
@@ -652,7 +793,7 @@ function loadCand(c,quiet){
   scanCtx=c.ctx?Object.assign({t:c.t,k:c.k},c.ctx):null;
   showTopic(c.t);$('want').value=c.k;showMode();
   const dep=[];
-  mode().fields.forEach(x=>{const v=c.vals[x.key];if(v){$('i_'+x.key).value=String(Math.round(v[0]*1e6)/1e6).replace('.',',');const u=$('u_'+x.key);if(u&&v[1])u.value=v[1]}else if(x.key in c.vals)dep.push(x.label)});
+  mode().fields.forEach(x=>{const v=c.vals[x.key];if(v){$('i_'+x.key).value=nvs(v[0]).replace('.',',');const u=$('u_'+x.key);if(u&&v[1])u.value=v[1]}else if(x.key in c.vals)dep.push(x.label)});
   if(dep.length)$('out').innerHTML=`<div class="hint">${sub(dep.join(', '))} fehlt noch: Der Wert kommt aus dem Ergebnis der Teilaufgabe davor. Trage ihn ein und tippe auf Berechnen.</div>`;
   else solve();
   if(!quiet)$('title').scrollIntoView({behavior:'smooth',block:'start'});
@@ -688,9 +829,17 @@ function subjCtx(ctx,text){
     const n=toNum(m),isS=/schall|signal|hupe/i.test(str.slice(Math.max(0,off-80),off))||(/m\/s/i.test(m)&&n>=300&&n<=350);
     return (sch?isS:!isS)?m:''});
 }
-const SH_THEORY=/^\s*(?:benenn|nenn|erkläre|erklär|beschreib|begründ|erläuter)/i;
+const SH_THEORY=/^\s*(?:benenn|nenn|erkläre|erklär|beschreib|begründ|erläuter|skizzier|zeichne|fertigen sie|ergänzen sie|füllen sie|warum|weshalb|um welche[ns]? (?:art|hebel)|um was für)/i;
 const SH_DIFF=/welche zeit (?:verbleibt|bleibt)|wie viel zeit (?:verbleibt|bleibt)|differenz|zeitunterschied|um wie viel (?:früher|später)/i;
-function runDetect(){
+/* Hinweis nach jedem Scan: erkannten Text selbst prüfen (bei Problemen hervorgehoben) */
+function scanCheck(bad){
+  const el=$('scanCheck');if(!el)return;
+  if(bad===undefined)bad=!!document.querySelector('#scanMsg .err')||!document.querySelector('#cands .cb')||!!document.querySelector('#cands .sh-tab.no');
+  el.hidden=false;el.className=bad?'bad':'';
+  el.innerHTML='<b>Lies den erkannten Text oben selbst durch:</b> Stimmen Zahlen, Einheiten und Kommas? Korrigiere ihn direkt im Textfeld und tippe erneut auf Erkennen.';
+}
+function runDetect(){runDetect0();scanCheck()}
+function runDetect0(){
   const txt=$('task').value;$('cands').innerHTML='';if(typeof sheetReset==='function')sheetReset();
   if(!txt.trim()){scanMsg('Bitte erst einen Aufgabentext einfügen oder ein Foto auswählen.',true);return}
   const groups=[],tasks=splitTasks(txt).filter(t=>t.intro||t.parts.length);
@@ -710,6 +859,7 @@ function runDetect(){
         const tg=TOPICS.findIndex(x=>x.name==='Gleichförmig'),tk=TOPICS[tg].modes.findIndex(m=>m.want.startsWith('Zeitdifferenz'));
         list=[{t:tg,k:tk,vals:{t1:null,t2:null},desc:i>=2?`Folgeteil, Werte aus ${t.parts[i-2].id}) und ${t.parts[i-1].id})`:'Folgeteil, Werte aus den Teilen davor',follow:true,ctx:{subj:'',phase:'',q:p.text,sum:false,asks:{F:false,G:false,A:false,Way:false,Avg:false},units:['s']}}];
       }
+      else if(!quantities(p.text).length&&((i>=1&&/durchschnitt|insgesamt|gesamt/i.test(p.text)&&t.parts.slice(0,i).some(q=>quantities(q.text).length))||/\bin der stadt\b|restlich|\brest\b|letzten? (?:teil|strecke|abschnitt)|zweiten (?:teil|abschnitt)|\bnun noch\b|im mittel/i.test(p.text))&&!/gleiche|dieselbe/.test(p.text.toLowerCase()))list=[{info:'Dieser Teil baut auf Werten aus den Teilen davor auf (andere Strecke oder Abschnitt). Rechne die Teile davor, dann wähle den Rechner selbst.'}];
       else{
         const dep=i>0&&SH_DEP.test(p.text),real=l=>l.some(c=>!c.info);
         /* abhängiger Teil (B): Einleitung + Teile davor; unabhängiger (C): erst nur Einleitung, nur wenn das nicht reicht auch die Teile davor */
@@ -718,9 +868,10 @@ function runDetect(){
         if(i>0&&!real(list)){const f=followCands(p.text);if(f.length)list=f}
         const ds=list.find(c=>!c.info&&TOPICS[c.t].name==='Durchschnittstempo'&&c.k===0);
         if(ds&&/insgesamt|gesamt/i.test(p.text)){
-          const fm=v=>[String(Math.round(v[0]*1e6)/1e6).replace('.',','),v[1]||''],V=ds.vals;
+          const fm=v=>[nvs(v[0]).replace('.',','),v[1]||''],V=ds.vals;
           list.push({steps:[{q:'Weg im 1. Abschnitt',t:'Gleichförmig',want:'Weg s',vals:{v:fm(V.v1),t:fm(V.t1)}},{q:'Weg im 2. Abschnitt',t:'Gleichförmig',want:'Weg s',vals:{v:fm(V.v2),t:fm(V.t2)}},{q:'Durchschnitt: Gesamtweg / Gesamtzeit',t:'Gleichförmig',want:'Geschwindigkeit v',vals:{}}],desc:'Zwei Abschnitte der Einleitung einzeln rechnen'})}
       }
+      if(/\bskizze\b|abbildung|\babb\.|draufsicht|vorderansicht|seitenansicht|siehe zeichnung/i.test(p.text+' '+t.intro)&&list.some(c=>!c.info))list.unshift({info:'Hinweis: Eine Skizze oder Abbildung wird nicht gelesen. Prüfe, ob alle Maße im Text oben stehen, und trage fehlende Werte selbst ein.'});
       list.forEach(c=>{c.part=p.id;c.plabel='Teil '+p.id});
       groups.push({tn,tt:tasks.length,id:nm,title:t.title,part:p.id,label:`Aufgabe ${t.id}${p.id}`,tab:nm+p.id,intro:t.intro,text:p.text,list,theory:theory||(list.length>0&&list.every(c=>c.info))})})}
     else{const list=cands(t.intro,'');groups.push({tn,tt:tasks.length,id:nm,title:t.title,part:'',label:t.id?`Aufgabe ${t.id}`:'Aufgabe',tab:nm,intro:'',text:t.intro,list,theory:list.length>0&&list.every(c=>c.info)})}
@@ -783,6 +934,38 @@ async function pdfLoad(){
   })();
   try{return await PDFX.ready}catch(e){PDFX.ready=null;throw e}
 }
+/* Zeilen mit zwei nebeneinander stehenden Aufgabenspalten (je mit a) b) c) …): erst die ganze linke, dann die ganze rechte Spalte lesen */
+function pdfCols(rows,bh){
+  const gap=Math.max(24,bh*3),mk=/^(?:[a-m]\)|\d{1,2}[.)])(?:\s|$)/;
+  const segs=r=>{const o=[];r.p.forEach(q=>{const l=o[o.length-1];if(l&&q.x-l.e<=gap){l.p.push(q);l.e=Math.max(l.e,q.x+q.w)}else o.push({x:q.x,e:q.x+q.w,p:[q]})});return o};
+  const sg=rows.map(segs),res=[];let i=0;
+  const txt=g=>g.p.map(q=>q.s).join(' ').trim();
+  while(i<rows.length){
+    const two=k=>sg[k].length>=2&&sg[k].filter(g=>mk.test(txt(g))).length>=2;
+    if(!two(i)){res.push(rows[i]);i++;continue}
+    let j=i;while(j<rows.length&&(two(j)||sg[j].length>=1&&sg[j].every(g=>mk.test(txt(g))||sg[i].some(c=>Math.abs(c.x-g.x)<12))))j++;
+    const cs=sg[i].map(g=>g.x),cols=cs.map(()=>[]);
+    /* Überschrift der rechten Spalte steht oft eine Zeile höher */
+    let a=i;if(i>0&&sg[i-1].length===1&&/^\d{1,2}\.\s/.test(txt(sg[i-1][0]))&&cs.some(c=>Math.abs(c-sg[i-1][0].x)<12))a=i-1;
+    for(let k=a;k<j;k++)sg[k].forEach(g=>{let b=0;cs.forEach((c,n)=>{if(Math.abs(c-g.x)<Math.abs(cs[b]-g.x))b=n});cols[b].push({y:rows[k].y,p:g.p})});
+    cols.forEach(c=>c.forEach(r=>res.push(r)));i=j;
+  }
+  /* Spalten, deren Zeilen leicht versetzt stehen (jede Zeile einzeln): Läufe aus Zeilen mit Marke, die in zwei weit getrennten x-Lagen beginnen */
+  const out=[];let a=0;
+  const mkRow=r=>mk.test(r.p.map(q=>q.s).join(' ').trim());
+  while(a<res.length){
+    if(!mkRow(res[a])){out.push(res[a]);a++;continue}
+    let b=a;while(b<res.length&&mkRow(res[b]))b++;
+    const run=res.slice(a,b),xs=[...new Set(run.map(r=>Math.round(r.p[0].x/12)))].sort((u,v)=>u-v),cl=[];
+    xs.forEach(x=>{const l=cl[cl.length-1];if(l&&(x-l[l.length-1])*12<=Math.max(60,bh*6))l.push(x);else cl.push([x])});
+    if(cl.length>=2){const idx=r=>cl.findIndex(c=>c.includes(Math.round(r.p[0].x/12)));
+      const grp=cl.map((c,n)=>run.filter(r=>idx(r)===n));
+      if(grp.every(g=>g.length>=2))grp.forEach(g=>g.forEach(r=>out.push(r)));else run.forEach(r=>out.push(r))}
+    else run.forEach(r=>out.push(r));
+    a=b;
+  }
+  return out;
+}
 /* PDF-Textlayer -> Zeilen nach y/x. Gefiltert werden: Kopf-/Fußbereich (oberste/unterste 6 %), gedrehter Text und rechte Randspalte (rechts vom Textblock),
    Hochzahlen/Indizes werden zu m/s², v₁. Ergebnis: Array von Zeilen. */
 function pdfLines(items,W,H){
@@ -792,15 +975,22 @@ function pdfLines(items,W,H){
   if(it.length>=4){
     const hs={};it.forEach(i=>{const k=Math.round(i.h*2)/2;hs[k]=(hs[k]||0)+i.s.length});
     const bh=+Object.keys(hs).sort((a,b)=>hs[b]-hs[a])[0],body=it.filter(i=>i.h>=bh*.9&&i.s.trim().length>=15),br=body.length?Math.max(...body.map(i=>i.x+i.w)):0;
-    let k=it.filter(i=>!(br&&i.x>=br+2&&/[A-Za-zÄÖÜäöüß]{3,}/.test(i.s)));
+    let k=it.filter(i=>!(br&&i.x>=br+2&&/[A-Za-zÄÖÜäöüß]{3,}/.test(i.s)&&!/^\s*[\d.,]+\s*[a-zµ%²³\/]{1,5}\s*$/i.test(i.s)));
     k=k.filter(i=>i.y<H*.94&&i.y>H*.06);
     if(k.length>=3)it=k;
   }
   const bh2=it.length?it.map(i=>i.h).sort((a,b)=>a-b)[it.length>>1]:10,rows=[];
+  /* hochgestellte 2/3 (auch mit ")" dahinter): gehört an die Einheit links davon, nicht in eine eigene Zeile */
+  it=it.filter(d=>{
+    const m=/^\s*([23])\s*\)?\s*$/.exec(d.s);if(!m||d.h>bh2*.85)return true;
+    const p=it.filter(q=>q!==d&&q.h>bh2*.85&&Math.abs(q.x+q.w-d.x)<=Math.max(4,bh2*.6)&&d.y-q.y>.5&&d.y-q.y<q.h*1.1).sort((a,b)=>Math.abs(a.x+a.w-d.x)-Math.abs(b.x+b.w-d.x))[0];
+    if(!p||!/(?:m\/s|\/\w{1,2}|[a-z]m|\bm|\bs)\s*$/i.test(p.s.replace(/[.,;:)]+\s*$/,'')))return true;
+    p.s=p.s.replace(/([.,;:)]*\s*)$/,(z)=>(m[1]==='2'?'²':'³')+z);return false});
   it.forEach(i=>{let r=rows.find(q=>Math.abs(q.y-i.y)<Math.max(i.h,bh2)*.5);if(!r){r={y:i.y,p:[]};rows.push(r)}r.p.push(i)});
   rows.sort((a,b)=>b.y-a.y);
-  return rows.map(r=>{
-    r.p.sort((a,b)=>a.x-b.x);let s='';
+  rows.forEach(r=>r.p.sort((a,b)=>a.x-b.x));
+  const out=pdfCols(rows,bh2).map(r=>{
+    let s='';
     r.p.forEach(q=>{
       let t=q.s;const d=t.trim();
       if(s&&q.h<=bh2*.8&&/^\d$/.test(d)){
@@ -810,6 +1000,7 @@ function pdfLines(items,W,H){
       }
       s+=(s&&!/\s$/.test(s)&&!/^\s/.test(t)&&t&&!/^[.,;:!?)]/.test(t)?' ':'')+t});
     return s.replace(/[ \t]+/g,' ').trim()}).filter(Boolean);
+  return out;
 }
 /* gleiche Kurzzeile (Ziffern ignoriert) am Anfang/Ende von mindestens zwei Seiten = Kopf-/Fußzeile */
 function pdfRepeats(pages){
@@ -852,7 +1043,7 @@ $('photo').onchange=async()=>{
       scanMsg('PDF gelesen'+(r.pages>1?' ('+r.pages+' Seiten)':'')+'. '+(r.total>r.pages?'Hinweis: Das PDF hat '+r.total+' Seiten, gelesen wurden nur die ersten '+r.pages+'. ':'')+(r.ocr?'Prüfe den Text im Feld genau: Zahlen, Einheiten und Kommas können falsch erkannt sein. ':'')+($('cands').children.length?($('scanMsg').textContent||''):'Es wurde noch keine Rechnung erkannt. Korrigiere den Text und tippe auf „Erkennen“.'));
     }catch(e){
       const m=e&&e.message;
-      scanMsg(m==='pdfpw'?'Das PDF ist passwortgeschützt oder verschlüsselt und kann nicht gelesen werden.':m==='pdfbad'?'Das PDF ist beschädigt oder kein gültiges PDF.':m==='kein Text'?'Im PDF wurde kein Text gefunden. Tipp: Foto der Aufgabe machen oder den Text einfügen.':'Das PDF konnte nicht gelesen werden. Du kannst den Text auch einfügen oder abtippen.',true);
+      scanMsg(m==='pdfpw'?'Das PDF ist passwortgeschützt oder verschlüsselt und kann nicht gelesen werden.':m==='pdfbad'?'Das PDF ist beschädigt oder kein gültiges PDF.':m==='kein Text'?'Im PDF wurde kein Text gefunden. Tipp: Foto der Aufgabe machen oder den Text einfügen.':'Das PDF konnte nicht gelesen werden. Du kannst den Text auch einfügen oder abtippen.',true);scanCheck(true);
     }
     $('photo').value='';return;
   }
@@ -875,12 +1066,12 @@ $('photo').onchange=async()=>{
         const res=await sample('Das Bild zeigt Physik-Aufgaben auf Deutsch. Schreibe den Text vollständig und wortgetreu ab. Behalte die Nummerierung (1, 2, 3 …) und Teilaufgaben (a), b) …) bei, jede Aufgabe und Teilaufgabe beginnt in einer neuen Zeile. Zahlen und Einheiten genau übernehmen. Gib nur den abgeschriebenen Text aus, ohne Erklärung.',{images:[blob],modelTier:'quick'});
         $('task').value=(res.text||'').trim();runDetect();
         scanMsg('Foto gelesen. Bitte Text und Zahlen kurz mit der Aufgabe vergleichen. '+($('scanMsg').textContent||''));
-      }catch(_){scanMsg('Das Foto konnte nicht gelesen werden. Bitte den Text einfügen oder abtippen.',true)}
-    }else scanMsg((e&&/kein Text/.test(e.message)?'Auf dem Foto wurde kein Text gefunden. Tipp: gerade von oben, hell, scharf und nur die Aufgabe im Bild.':'Das Foto konnte nicht gelesen werden.')+' Du kannst den Text auch einfügen oder abtippen.',true);
+      }catch(_){scanMsg('Das Foto konnte nicht gelesen werden. Bitte den Text einfügen oder abtippen.',true);scanCheck(true)}
+    }else scanMsg((e&&/kein Text/.test(e.message)?'Auf dem Foto wurde kein Text gefunden. Tipp: gerade von oben, hell, scharf und nur die Aufgabe im Bild.':'Das Foto konnte nicht gelesen werden.')+' Du kannst den Text auch einfügen oder abtippen.',true);scanCheck(true);
   }
   $('photo').value='';
 };
-$('detect').onclick=runDetect;$('tclear').onclick=()=>{scanCtx=null;$('task').value='';$('cands').innerHTML='';scanMsg('')};
+$('detect').onclick=runDetect;$('tclear').onclick=()=>{scanCtx=null;$('task').value='';$('cands').innerHTML='';scanMsg('');if($('scanCheck'))$('scanCheck').hidden=true};
 
 /* Zufallsbeispiele mit realistischen Werten */
 const pick=a=>a[Math.floor(Math.random()*a.length)],ri=(a,b,st=1)=>a+st*Math.floor(Math.random()*((b-a)/st+1)),dz=x=>String(Math.round(x*100)/100).replace('.',',');
@@ -908,7 +1099,7 @@ R(8,0,()=>({v1:[pick([50,60,80,90]),'km/h'],t1:[pick([600,900,1200,1800]),'s'],v
 R(9,0,()=>{const l=ri(5,12),n1=ri(5,20),p1=ri(60,90,5),n2=ri(0,4),p2=pick([10,20,25,30,40]);const g=l+(n1*p1+n2*p2)/1000;return{l:[l,'t'],n1:[n1],p1:[p1,'kg'],n2:[n2],p2:[p2,'kg'],mx:[Math.max(Math.round(g+pick([-1,0,1,2])),l+1),'t']}});
 
 /* ---------- Erweiterung: Dichte, Druck, Energie, Hebel, Elektrik (Tafelwerk) ---------- */
-Object.assign(U,{V:{'m³':1,'dm³':.001,'l':.001,'cm³':1e-6,'ml':1e-6},rho:{'kg/m³':1,'g/cm³':1000},A:{'m²':1,'dm²':.01,'cm²':1e-4,'mm²':1e-6},p:{'Pa':1,'hPa':100,'kPa':1000,'bar':1e5},l:{'m':1,'dm':.1,'cm':.01,'mm':.001,'km':1000},W:{'J':1,'kJ':1000,'Wh':3600,'kWh':3.6e6},P:{'W':1,'kW':1000},volt:{'V':1,'mV':.001,'kV':1000},I:{'A':1,'mA':.001},Rw:{'Ω':1,'kΩ':1000},Dk:{'N/m':1,'N/cm':100},M:{'Nm':1},pct:{'%':1},ct:{'ct/kWh':1}});
+Object.assign(U,{V:{'m³':1,'dm³':.001,'l':.001,'cm³':1e-6,'ml':1e-6},rho:{'kg/m³':1,'g/cm³':1000,'kg/dm³':1000},A:{'m²':1,'dm²':.01,'cm²':1e-4,'mm²':1e-6},p:{'Pa':1,'hPa':100,'kPa':1000,'bar':1e5},l:{'m':1,'dm':.1,'cm':.01,'mm':.001,'km':1000},W:{'J':1,'kJ':1000,'Wh':3600,'kWh':3.6e6},P:{'W':1,'kW':1000},volt:{'V':1,'mV':.001,'kV':1000},I:{'A':1,'mA':.001},Rw:{'Ω':1,'kΩ':1000},Dk:{'N/m':1,'N/cm':100},M:{'Nm':1},pct:{'%':1},ct:{'ct/kWh':1}});
 Object.assign(BASE,{V:'m³',rho:'kg/m³',A:'m²',p:'Pa',l:'m',W:'J',P:'W',volt:'V',I:'A',Rw:'Ω',Dk:'N/m',M:'Nm',pct:'%',ct:'ct/kWh'});
 const G=9.81,nf=x=>fmt(x,Math.abs(x)<0.001?8:Math.abs(x)<1?5:3);
 const DICHTE=[['Wasser','1000'],['Salzwasser','1030'],['Eis','917'],['Alkohol','790'],['Benzin','720'],['Quecksilber','13550'],['Aluminium','2700'],['Eisen/Stahl','7850'],['Kupfer','8960'],['Blei','11340'],['Gold','19300'],['Eiche (Holz)','700'],['Kork','250'],['Luft','1,29']];
@@ -987,7 +1178,7 @@ TOPICS.push(
 {cat:'Arbeit und Energie',name:'Bewegungsenergie',kw:/bewegungsenergie|kinetische|energie|wucht/,hint:'Alles, was sich bewegt, hat Bewegungsenergie. Sie wächst mit der Masse und sehr stark mit dem Tempo (v wird quadriert!). Tempo immer in m/s.',words:['„Bewegungsenergie“ oder „kinetische Energie“ heißt: E = ½ · m · v².','Tempo vorher in m/s umrechnen (km/h durch 3,6).'],modes:[
  {want:'Bewegungsenergie E',formula:'E_kin = ½ · m · v²',ask:/energie/,fields:[f('m','Masse m','m','1200','kg'),f('v','Geschwindigkeit v','v','72','km/h')],
   calc:x=>({put:`0,5 · ${fmt(x.m,3)} kg · (${fmt(x.v)} m/s)²`,res:`E_kin = ${J2(.5*x.m*x.v*x.v)}`,note:'Doppeltes Tempo gibt vierfache Energie.'}),
-  ez:x=>['Ein schnelles Auto hat viel mehr Energie als ein langsames. Die Geschwindigkeit wird sogar quadriert.',[`Tempo in m/s: ${fmt(x.v)}. Quadrat: ${fmt(x.v)} · ${fmt(x.v)} = ${fmt(x.v*x.v)}.`,`Masse: ${fmt(x.m,3)} kg. Halbe Masse: ${fmt(x.m/2,3)}.`,`Mal rechnen: ${fmt(x.m/2,3)} · ${fmt(x.v*x.v)} = ${fmt(.5*x.m*x.v*x.v)} J.`],'E = ½ · m · v². Zuerst v quadrieren.'],
+  ez:x=>['Ein schnelles Fahrzeug hat viel mehr Energie als ein langsames. Die Geschwindigkeit wird sogar quadriert.',[`Tempo in m/s: ${fmt(x.v)}. Quadrat: ${fmt(x.v)} · ${fmt(x.v)} = ${fmt(x.v*x.v)}.`,`Masse: ${fmt(x.m,3)} kg. Halbe Masse: ${fmt(x.m/2,3)}.`,`Mal rechnen: ${fmt(x.m/2,3)} · ${fmt(x.v*x.v)} = ${fmt(.5*x.m*x.v*x.v)} J.`],'E = ½ · m · v². Zuerst v quadrieren.'],
   rand:()=>({m:[pick([60,80,900,1200,1500]),'kg'],v:[pick([18,36,50,72,90]),'km/h']})},
  {want:'Geschwindigkeit v',formula:'v = √(2 · E / m)',base:'E = ½ · m · v²',ask:/geschwindigkeit|tempo|wie schnell/,fields:[f('E','Bewegungsenergie E','W','100','kJ'),f('m','Masse m','m','1000','kg')],
   calc:x=>{nz(x.m>0,'Die Masse muss größer als 0 sein.');const v=Math.sqrt(2*x.E/x.m);return{put:`√(2 · ${fmt(x.E)} J / ${fmt(x.m,3)} kg)`,res:`v = ${fmt(v)} m/s = ${fmt(v*3.6)} km/h`}},
@@ -998,7 +1189,7 @@ TOPICS.push(
   calc:x=>{nz(x.t>0,'Die Zeit muss größer als 0 sein.');const p=x.W/x.t;return{put:`${fmt(x.W)} J / ${fmt(x.t)} s`,res:`P = ${fmt(p)} W = ${fmt(p/1000,3)} kW`}},
   ez:x=>['Leistung sagt, wie schnell Arbeit verrichtet wird. Dieselbe Arbeit in kürzerer Zeit bedeutet mehr Leistung.',[`Arbeit in J: ${fmt(x.W)}. Zeit in s: ${fmt(x.t)}.`,`Teile: ${fmt(x.W)} : ${fmt(x.t)} = ${fmt(x.W/x.t)} W.`],'P = W : t. 1 Watt = 1 Joule pro Sekunde.'],
   rand:()=>({W:[ri(2,40),'kJ'],t:[pick([5,10,20,25,40,60]),'s']})},
- {want:'Arbeit W (aus Leistung und Zeit)',formula:'W = P · t',base:'P = W / t',ask:/arbeit|energie/,fields:[f('P','Leistung P','P','2','kW'),f('t','Zeit t','t','30','s')],
+ {want:'Arbeit W (aus Leistung und Zeit)',formula:'W = P · t',base:'P = W / t',ask:/arbeit|energie(?![^.?!]*kwh)/,fields:[f('P','Leistung P','P','2','kW'),f('t','Zeit t','t','30','s')],
   calc:x=>({put:`${fmt(x.P)} W · ${fmt(x.t)} s`,res:`W = ${J2(x.P*x.t)}`}),
   ez:x=>['Du kennst, wie stark der Motor ist, und wie lange er läuft. Daraus folgt die Arbeit.',[`Leistung in W: ${fmt(x.P)}. Zeit in s: ${fmt(x.t)}.`,`Mal rechnen: ${fmt(x.P)} · ${fmt(x.t)} = ${fmt(x.P*x.t)} J.`],'W = P · t.'],
   rand:()=>({P:[pick([0.5,1,2,3,5]).toString().replace('.',','),'kW'],t:[pick([10,20,30,60]),'s']})},
@@ -1008,7 +1199,7 @@ TOPICS.push(
   rand:()=>({W:[ri(20,100,10),'kJ'],P:[pick([1,2,4,5]),'kW']})},
  {want:'Leistung P (aus Kraft und Tempo)',formula:'P = F · v',ask:/kraft|tempo/,fields:[f('F','Kraft F','F','800','N'),f('v','Geschwindigkeit v','v','72','km/h')],
   calc:x=>({put:`${fmt(x.F)} N · ${fmt(x.v)} m/s`,res:`P = ${fmt(x.F*x.v)} W = ${fmt(x.F*x.v/1000,3)} kW`}),
-  ez:x=>['Wer mit einer Kraft ein Tempo hält, braucht dafür Leistung (Auto gegen den Luftwiderstand).',[`Kraft: ${fmt(x.F)} N. Tempo in m/s: ${fmt(x.v)}.`,`Mal rechnen: ${fmt(x.F)} · ${fmt(x.v)} = ${fmt(x.F*x.v)} W.`],'P = F · v.'],
+  ez:x=>['Wer mit einer Kraft ein Tempo hält, braucht dafür Leistung (Fahrzeug gegen den Luftwiderstand).',[`Kraft: ${fmt(x.F)} N. Tempo in m/s: ${fmt(x.v)}.`,`Mal rechnen: ${fmt(x.F)} · ${fmt(x.v)} = ${fmt(x.F*x.v)} W.`],'P = F · v.'],
   rand:()=>({F:[pick([300,500,800,1000]),'N'],v:[pick([36,54,72,90]),'km/h']})}]},
 {cat:'Arbeit und Energie',name:'Wirkungsgrad',kw:/wirkungsgrad|nutzenergie|zugeführt|nutzbar|verlust/,hint:'Wirkungsgrad = nutzbare Energie geteilt durch zugeführte Energie. Er ist immer kleiner als 100 %, weil immer etwas als Wärme verloren geht.',words:['„Wirkungsgrad“ heißt: η = E_nutz : E_zu (· 100 %).'],modes:[
  {want:'Wirkungsgrad η',formula:'η = E_nutz / E_zu · 100 %',ask:/wirkungsgrad/,fix:v=>{if(v.En&&v.Ez&&v.En[0]*(TF[v.En[1]]||1)>v.Ez[0]*(TF[v.Ez[1]]||1)){const t=v.En;v.En=v.Ez;v.Ez=t}},fields:[f('En','Nutzenergie E_nutz','W','300','J'),f('Ez','Zugeführte Energie E_zu','W','400','J')],
@@ -1128,7 +1319,7 @@ addM('Beschleunigung',{want:'Beschleunigung a (aus Weg und Endtempo, aus dem Sta
 /* Anhalteweg */
 addM('Weg beim Beschleunigen',{want:'Anhalteweg (Reaktionsweg + Bremsweg)',formula:'s = v · t_R + v² / (2 · a)',fields:[f('v','Tempo v','v','90','km/h'),f('tr','Reaktionszeit (0 wenn keine)','t','1','s'),f('a','Bremsverzögerung (ohne Minus)','a','6','m/s²')],
  calc:x=>{need(x.a>0,'Die Bremsverzögerung muss größer als 0 sein.');const sr=x.v*x.tr,sb=x.v*x.v/(2*x.a);return{extra:[['Reaktionsweg',`s_R = v · t_R = ${fmt(x.v)} · ${fmt(x.tr)} = ${fmt(sr)} m`],['Bremsweg',`s_B = v² / (2a) = ${fmt(x.v)}² / (2 · ${fmt(x.a)}) = ${fmt(sb)} m`]],put:`${fmt(sr)} m + ${fmt(sb)} m`,res:`s = ${fmt(sr+sb)} m`,note:`Bremsdauer: t = v : a = ${fmt(x.v/x.a)} s. Faustregel aus der Fahrschule nur als Schätzung.`}},
- ez:x=>{const sr=x.v*x.tr,sb=x.v*x.v/(2*x.a);return['Bis das Auto steht, passiert zweierlei: Erst rollt es ungebremst weiter, solange der Fahrer reagiert. Dann bremst es.',[`Tempo in m/s: ${fmt(x.v)}.`,`Reaktionsweg (gleichförmig): ${fmt(x.v)} · ${fmt(x.tr)} = ${fmt(sr)} m.`,`Bremsweg: ${fmt(x.v)}² : (2 · ${fmt(x.a)}) = ${fmt(sb)} m.`,`Zusammen: ${fmt(sr+sb)} m.`],'Anhalteweg = Reaktionsweg + Bremsweg. Doppeltes Tempo: vierfacher Bremsweg.']},
+ ez:x=>{const sr=x.v*x.tr,sb=x.v*x.v/(2*x.a);return['Bis ein Fahrzeug steht, passiert zweierlei: Erst rollt es ungebremst weiter, solange noch nicht reagiert wird. Dann bremst es.',[`Tempo in m/s: ${fmt(x.v)}.`,`Reaktionsweg (gleichförmig): ${fmt(x.v)} · ${fmt(x.tr)} = ${fmt(sr)} m.`,`Bremsweg: ${fmt(x.v)}² : (2 · ${fmt(x.a)}) = ${fmt(sb)} m.`,`Zusammen: ${fmt(sr+sb)} m.`],'Anhalteweg = Reaktionsweg + Bremsweg. Doppeltes Tempo: vierfacher Bremsweg.']},
  rand:()=>({v:[pick([30,50,72,90,108,130]),'km/h'],tr:[1,'s'],a:[pick([4,5,6,8]),'m/s²']})});
 
 /* Durchschnitt mit Pause */
@@ -1144,7 +1335,7 @@ addM('Gewichtskraft',{want:'Masse m und Gewichtskraft auf anderen Himmelskörper
  rand:()=>{const m=pick([60,75,80,120]),o=pick(ORTE.slice(0,2));return{F:[dz(m*parse(o[1])),'N'],g:[o[1]]}}});
 
 /* Dichte: Masse eines Würfels / Quaders */
-addM('Dichte',{want:'Masse eines Würfels oder Quaders',ask:/masse|wiegt|schwer/,formula:'V = a · b · c;  m = ρ · V',base:'ρ = m / V',fields:[f('a','Kante a','l','5','cm'),f('b','Kante b (Würfel: = a)','l','5','cm',{same:'a'}),f('c','Kante c (Würfel: = a)','l','5','cm',{same:'a'}),f('rho','Dichte ρ','rho','2,7','g/cm³',{presets:DICHTE})],
+addM('Dichte',{want:'Masse eines Würfels oder Quaders',single:/würfel/,ask:/masse|wiegt|schwer/,formula:'V = a · b · c;  m = ρ · V',base:'ρ = m / V',fields:[f('a','Kante a','l','5','cm'),f('b','Kante b (Würfel: = a)','l','5','cm',{same:'a'}),f('c','Kante c (Würfel: = a)','l','5','cm',{same:'a'}),f('rho','Dichte ρ','rho','2,7','g/cm³',{presets:DICHTE})],
  calc:x=>{const V=x.a*x.b*x.c,m=x.rho*V;return{extra:[['Volumen',`V = ${fmt(x.a,4)} m · ${fmt(x.b,4)} m · ${fmt(x.c,4)} m = ${nf(V)} m³ = ${fmt(V*1e6)} cm³`]],put:`${fmt(x.rho)} kg/m³ · ${nf(V)} m³`,res:`m = ${fmt(m,4)} kg = ${fmt(m*1000)} g`}},
  ez:x=>{const V=x.a*x.b*x.c;return['Zuerst brauchst du das Volumen: Länge mal Breite mal Höhe. Beim Würfel sind alle Kanten gleich.',[`Volumen: ${fmt(x.a*100)} cm · ${fmt(x.b*100)} cm · ${fmt(x.c*100)} cm = ${fmt(V*1e6)} cm³.`,`Dichte in g/cm³: ${fmt(x.rho/1000,3)}.`,`Masse: ${fmt(x.rho/1000,3)} · ${fmt(V*1e6)} = ${fmt(x.rho*V*1000)} g.`],'Würfel: V = a³. Dann m = ρ · V.']},
  rand:()=>{const a=pick([2,3,4,5,10]);return{a:[a,'cm'],b:[a,'cm'],c:[pick([a,a*2]),'cm'],rho:[pick(['2,7','7,85','8,96','11,34']),'g/cm³']}}});
@@ -1199,6 +1390,67 @@ TOPICS.push({cat:'Arbeit und Energie',name:'Freier Fall und Energieerhaltung',kw
   calc:x=>{const h=x.v*x.v/(2*G);return{extra:[['Energie','m · g · h = ½ · m · v²   (m kürzt sich)']],put:`(${fmt(x.v)} m/s)² / (2 · 9,81)`,res:`h = ${fmt(h)} m`,note:`Das entspricht etwa ${fmt(h/3,0)} Stockwerken (3 m je Stockwerk).`}},
   ez:x=>{const h=x.v*x.v/(2*G);return['So viel Höhe braucht man, damit beim Fallen genau dieses Tempo entsteht.',[`Tempo in m/s: ${fmt(x.v)}. Quadrat: ${fmt(x.v*x.v)}.`,`Teile durch 2 · 9,81 = 19,62: ${fmt(x.v*x.v)} : 19,62 = ${fmt(h)} m.`],'h = v² : (2g). Doppeltes Tempo: vierfache Höhe.']},
   rand:()=>({v:[pick([30,50,72,100]),'km/h']})}]});
+
+/* Erweiterung 3: Tempo in jeder Einheit, Anfangs-/Endtempo, Masse aus Kraft und Tempoänderung, Hebel mit Massen, Massenanteil, Vorsätze */
+const vf=x=>Number(x.toPrecision(8)).toLocaleString('de-DE',{maximumFractionDigits:15});
+addM('Umrechnen',{want:'Geschwindigkeit: alle Einheiten (m/s, km/h, km/s, m/min, cm/s, cm/min, m/h)',formula:'1 km/h = 1 : 3,6 m/s;  1 m/min = 1 : 60 m/s',fields:[f('w','Geschwindigkeit','v','72','km/h')],
+ calc:x=>({extra:[['Weitere Einheiten',`${vf(x.w*60)} m/min = ${vf(x.w*3600)} m/h = ${vf(x.w*100)} cm/s = ${vf(x.w*6000)} cm/min = ${vf(x.w/1000)} km/s`]],put:`${vf(x.w)} m/s · 3,6`,res:`v = ${vf(x.w)} m/s = ${vf(x.w*3.6)} km/h`}),
+ ez:x=>['Ein Tempo lässt sich in vielen Einheiten angeben. Alles läuft über m/s als Zwischenschritt.',[`In m/s: ${vf(x.w)}.`,`Mal 3,6 gibt km/h: ${vf(x.w*3.6)}.`],'km/h : 3,6 = m/s.'],
+ rand:()=>({w:[pick([5,12,90,250]),pick(['km/h','m/s','m/min','cm/min','cm/s'])]})});
+addM('Beschleunigung',{want:'Anfangstempo v (Endtempo, a und t bekannt)',formula:'v Anfang = v Ende − a · t',base:'a = (v Ende − v Anfang) / t',ask:/vorher|anfangs|ursprünglich/,fields:[f('ve','Endtempo','v','0','km/h'),f('a','Beschleunigung a (Bremsen mit −)','a','-2','m/s²',{neg:true}),f('t','Zeit t','t','8','s')],
+ calc:x=>{const v=x.ve-x.a*x.t;need(v>=-1e-9,'Das Anfangstempo wäre negativ: Das Vorzeichen von a passt nicht zur Aufgabe.');return{put:`${fmt(x.ve)} − (${fmt(x.a)}) · ${fmt(x.t)}`,res:`v = ${fmt(v)} m/s = ${fmt(v*3.6)} km/h`}},
+ ez:x=>['Du suchst, wie schnell es vorher war. Rückwärts rechnen: Das, was a · t dazugegeben hat, wieder abziehen.',[`a · t = ${fmt(x.a)} · ${fmt(x.t)} = ${fmt(x.a*x.t)} m/s.`,`Endtempo minus a · t: ${fmt(x.ve)} − (${fmt(x.a*x.t)}) = ${fmt(x.ve-x.a*x.t)} m/s.`],'v Anfang = v Ende − a · t.'],
+ rand:()=>({ve:[20,'m/s'],a:[pick(['-2','-3','1,5','2']),'m/s²'],t:[pick([4,6,8]),'s']})});
+addM('Beschleunigung',{want:'Endtempo v (aus Kraft, Masse und Zeit)',formula:'a = F / m;  v Ende = v Anfang + a · t',fields:[f('va','Anfangstempo','v','0','km/h'),f('F','Kraft F','F','50','kN'),f('m','Masse m','m','20','t'),f('t','Zeit t','t','5','s')],
+ calc:x=>{nz(x.m>0,'Die Masse muss größer als 0 sein.');const a=x.F/x.m,v=x.va+a*x.t;return{extra:[['Beschleunigung',`a = ${fmt(x.F)} N / ${fmt(x.m,3)} kg = ${fmt(a)} m/s²`]],put:`${fmt(x.va)} + ${fmt(a)} · ${fmt(x.t)}`,res:`v = ${fmt(v)} m/s = ${fmt(v*3.6)} km/h`}},
+ ez:x=>['Erst bestimmt die Kraft, wie stark die Masse beschleunigt wird. Dann wächst das Tempo jede Sekunde um dieses a.',[`a = F : m = ${fmt(x.F)} : ${fmt(x.m,3)} = ${fmt(x.F/x.m)} m/s².`,`Zuwachs in ${fmt(x.t)} s: ${fmt(x.F/x.m*x.t)} m/s.`],'a = F : m, danach v = v₀ + a · t.'],
+ rand:()=>({va:[pick([0,5,10]),'m/s'],F:[pick([500,1200,3000]),'N'],m:[pick([100,250,600]),'kg'],t:[pick([4,8,12]),'s']})});
+addM('Kraft',{want:'Masse m (aus Kraft, Tempoänderung und Zeit)',formula:'a = (v Ende − v Anfang) / t;  m = F / a',base:'F = m · a',fields:[f('F','Kraft F','F','98','N'),f('va','Anfangstempo','v','0','km/h'),f('ve','Endtempo','v','5','km/h'),f('t','Zeit t','t','5','s')],
+ calc:x=>{nz(x.t>0,'Die Zeit muss größer als 0 sein.');const a=Math.abs(x.ve-x.va)/x.t;nz(a>0,'Das Tempo ändert sich nicht: a = 0, die Masse lässt sich so nicht berechnen.');return{extra:[['Beschleunigung',`a = |${fmt(x.ve)} − ${fmt(x.va)}| / ${fmt(x.t)} = ${fmt(a)} m/s²`]],put:`${fmt(x.F)} N / ${fmt(a)} m/s²`,res:`m = ${fmt(x.F/a)} kg`}},
+ ez:x=>['Erst rechnest du aus Tempoänderung und Zeit die Beschleunigung. Dann gilt m = F : a.',[`a = Δv : t = ${fmt(Math.abs(x.ve-x.va))} : ${fmt(x.t)} = ${fmt(Math.abs(x.ve-x.va)/x.t)} m/s².`,`m = ${fmt(x.F)} : ${fmt(Math.abs(x.ve-x.va)/x.t)} = ${fmt(x.F/(Math.abs(x.ve-x.va)/x.t))} kg.`],'m = F : a.'],
+ rand:()=>({F:[pick([60,98,200,450]),'N'],va:[0,'m/s'],ve:[pick([2,5,8]),'m/s'],t:[pick([2,4,5]),'s']})});
+addM('Hebelgesetz',{want:'Kraft F₂ (Last als Masse)',formula:'F_2 = m · g · l_1 / l_2',base:'F_1 · l_1 = F_2 · l_2  mit  F_1 = m · g',ask:/kraft/,fields:[f('m','Masse der Last m','m','50','kg'),f('l1','Lastarm l_1','l','1,2','m'),f('l2','Kraftarm l_2','l','250','mm')],
+ calc:x=>{nz(x.l2>0,'Der Kraftarm muss größer als 0 sein.');const F1=x.m*G;return{extra:[['Gewichtskraft der Last',`F_1 = ${fmt(x.m,3)} kg · 9,81 = ${fmt(F1)} N`]],put:`${fmt(F1)} N · ${fmt(x.l1)} m / ${fmt(x.l2)} m`,res:`F_2 = ${fmt(F1*x.l1/x.l2)} N`}},
+ ez:x=>['Die Last drückt mit m · 9,81 Newton. Ein langer Kraftarm spart Kraft.',[`Last: ${fmt(x.m,3)} · 9,81 = ${fmt(x.m*G)} N.`,`Mal Lastarm, durch Kraftarm: ${fmt(x.m*G*x.l1/x.l2)} N.`],'F_2 = m · g · l_1 : l_2.'],
+ rand:()=>({m:[pick([20,50,80]),'kg'],l1:[pick(['0,5','1','1,2']),'m'],l2:[pick(['2','2,5','3']),'m']})});
+addM('Hebelgesetz',{want:'Kraftarm l₂ (Last und Kraft als Masse)',formula:'l_2 = m_1 · l_1 / m_2',base:'m_1 · g · l_1 = m_2 · g · l_2  (g kürzt sich)',ask:/arm|länge|abstand|wo\b|wohin|platz/,fields:[f('m1','Masse der Last m_1','m','1000','kg'),f('l1','Lastarm l_1','l','50','cm'),f('m2','Masse der Kraft m_2','m','80','kg')],
+ calc:x=>{nz(x.m2>0,'Die Masse m₂ muss größer als 0 sein.');return{extra:[['Gleichgewicht','m₁ · l₁ = m₂ · l₂ (g steht auf beiden Seiten und kürzt sich)']],put:`${fmt(x.m1,3)} kg · ${fmt(x.l1)} m / ${fmt(x.m2,3)} kg`,res:`l_2 = ${Ln(x.m1*x.l1/x.m2)}`}},
+ ez:x=>['Beide Seiten drücken mit ihrer Masse. Die Hebelarme müssen so lang sein, dass es sich ausgleicht.',[`Links: ${fmt(x.m1,3)} · ${fmt(x.l1)} = ${fmt(x.m1*x.l1)}.`,`Rechts durch ${fmt(x.m2,3)}: ${fmt(x.m1*x.l1/x.m2)} m.`],'m_1 · l_1 = m_2 · l_2.'],
+ rand:()=>({m1:[pick([100,500,1000]),'kg'],l1:[pick(['0,5','1','2']),'m'],m2:[pick([50,80,100]),'kg']})});
+{const D=T_('Dichte');D.modes[0].nreq=/(?:dichte|ρ)[^.?!\d]{0,30}\d[\d.,]*\s*(?:kg|g)\s*\/\s*(?:m|cm|dm)/;D.modes[1].ask=/masse|wiegt|wie schwer|geladen|beladen|fasst|gefüllt|lagern|füllung/}
+addM('Dichte',{want:'Volumen eines Massenanteils (z. B. Blut: 7 % der Körpermasse)',req:/%|prozent/,ask:/volumen|liter|wie viel/,formula:'V = m · p / 100 / ρ',base:'ρ = m / V',fields:[f('m','Gesamtmasse m','m','80','kg'),f('p','Anteil p','pct','7,85','%'),f('rho','Dichte ρ','rho','1060','kg/m³',{presets:DICHTE})],
+ calc:x=>{nz(x.rho>0,'Die Dichte muss größer als 0 sein.');const mt=x.m*x.p/100,v=mt/x.rho;return{extra:[['Teilmasse',`m_Teil = ${fmt(x.m,3)} kg · ${fmt(x.p)} % = ${fmt(mt,3)} kg`]],put:`${fmt(mt,3)} kg / ${fmt(x.rho)} kg/m³`,res:`V = ${nf(v)} m³ = ${fmt(v*1000,3)} l`}},
+ ez:x=>['Erst die Masse des Anteils, dann daraus das Volumen.',[`Anteil der Masse: ${fmt(x.m,3)} · ${fmt(x.p)} : 100 = ${fmt(x.m*x.p/100,3)} kg.`,`Geteilt durch die Dichte: ${nf(x.m*x.p/100/x.rho)} m³.`],'V = (m · p : 100) : ρ.'],
+ rand:()=>({m:[pick([60,80,100]),'kg'],p:[pick(['5','7,5','12']),'%'],rho:[pick(['1000','1060','900'])]})});
+/* Vorsätze: Zehnerpotenzen vor Einheiten ( G M k c d m µ n ) */
+const VP=[['G',1e9],['M',1e6],['k',1e3],['',1],['m',1e-3],['µ',1e-6],['n',1e-9]],VU=['m','g','l','V','A','W','Hz','N','Pa','s','J'];
+U.vs={};['G','M','k','c','d','m','µ','n'].forEach(p=>VU.forEach(u=>{U.vs[p+u]={G:1e9,M:1e6,k:1e3,c:.01,d:.1,m:1e-3,µ:1e-6,n:1e-9}[p]}));VU.forEach(u=>{U.vs[u]=1});BASE.vs='';
+U.vb={};VU.forEach(u=>{U.vb[u]=1});BASE.vb='';
+const vsBase=u=>VU.slice().sort((a,b)=>b.length-a.length).find(b=>u.endsWith(b)&&(u.length===b.length||'GMkcdmµn'.includes(u.slice(0,-b.length))&&u.length-b.length===1))||u;
+TOPICS.push({cat:'Mathe',name:'Vorsätze',vq:'Vorsätze Einheiten Zehnerpotenzen',kw:/vorsatz|vorsilbe|zehnerpotenz|kilo|milli|mikro|mega|giga/,hint:'k = 1000, M = 1 000 000, G = 1 000 000 000. m = 1 : 1000, µ = 1 : 1 000 000, n = 1 : 1 000 000 000. c = 1 : 100, d = 1 : 10 (Tafelwerk).',words:['„Vorsatz“ ist der Buchstabe vor der Einheit, z. B. k in km.','„milli“ (m) heißt tausendstel, „kilo“ (k) heißt tausend.'],modes:[
+ {want:'Vorsatz weglassen (z. B. 20 kV in V)',ask:/ohne vorsatz|ohne vorsilbe|ohne einheitenvorsatz|ausgeschrieben/,formula:'Wert mit Vorsatz · Faktor des Vorsatzes = Wert ohne Vorsatz',fields:[f('x','Wert mit Vorsatz','vs','20','kV')],
+  calc:x=>{const u=x.$x||'kV',n=x['#x']!==undefined?x['#x']:x.x,b=vsBase(u),pw=Math.round(Math.log10(x.x/n)||0);return{extra:[['Vorsatz',u.length>b.length?`${u.slice(0,-b.length)} bedeutet 10${pw<0?'⁻':''}${String(Math.abs(pw)).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d])} = ${vf(x.x/n)}`:'kein Vorsatz']],put:`${vf(n)} · ${vf(x.x/n)}`,res:`${vf(n)} ${u} = ${vf(x.x)} ${b}`}},
+  ez:x=>['Der Vorsatz ist nur eine Abkürzung für einen Faktor. Ersetze ihn durch diese Zahl.',[`Faktor des Vorsatzes malnehmen: ${vf(x['#x']!==undefined?x['#x']:x.x)} · ${vf(x['#x']?x.x/x['#x']:1)}.`],'k = 1000, m = 0,001, µ = 0,000001.'],
+  rand:()=>({x:[pick(['20','0,8','12','3,5']),pick(['kV','mA','MW','cm','µm','km','mg'])]})},
+ {want:'Mit Vorsatz schreiben (z. B. 0,04 l in ml)',ask:/mit vorsatz|mit vorsilbe|schreiben sie mit/,formula:'Wert : Faktor des Vorsatzes = Wert mit Vorsatz',fields:[f('x','Wert ohne Vorsatz','vb','88000000','A')],
+  calc:x=>{const u=x.$x||'A',v=Math.abs(x.x),P=[['G',1e9],['M',1e6],['k',1e3],['',1],['m',1e-3],['µ',1e-6],['n',1e-9]];need(v>0,'Bei 0 gibt es keinen Vorsatz.');let k=P.findIndex(p=>v/p[1]>=1);if(k<0)k=P.length-1;const al=P.filter(p=>v/p[1]>=0.1&&v/p[1]<10000);const lst=(al.length?al:[P[k]]).map(p=>`${vf(x.x/p[1])} ${p[0]}${u}`);return{put:`${vf(x.x)} : ${vf(P[k][1])}`,res:`${vf(x.x)} ${u} = ${lst.join(' = ')}`}},
+  ez:x=>['Such den Vorsatz, bei dem eine handliche Zahl herauskommt: Teile durch seinen Faktor.',[`Zahl durch den Faktor teilen: ${vf(x.x)} : 1000 = ${vf(x.x/1000)} (für k).`],'k = 1000, M = 1 000 000, m = 0,001, µ = 0,000001.'],
+  rand:()=>({x:[pick(['0,04','2000','0,0002','15000']),pick(['l','W','g','V'])]})}]});
+
+addM('Umrechnen',{want:'Unterschied zweier Geschwindigkeiten (z. B. wie viel zu schnell)',formula:'Δv = v_1 − v_2  (beide in derselben Einheit)',fields:[f('v1','Geschwindigkeit 1','v','151,2','km/h'),f('v2','Geschwindigkeit 2','v','120','km/h')],
+ calc:x=>{const d=x.v1-x.v2;return{extra:[['In m/s',`v₁ = ${vf(x.v1)} m/s, v₂ = ${vf(x.v2)} m/s`]],put:`${vf(x.v1)} m/s − ${vf(x.v2)} m/s`,res:`Δv = ${vf(Math.abs(d))} m/s = ${vf(Math.abs(d)*3.6)} km/h`,note:d<0?'v₂ ist größer als v₁ (Betrag gezeigt).':''}},
+ ez:x=>['Zwei Tempos vergleichst du nur in derselben Einheit. Dann ziehst du das kleinere vom größeren ab.',[`Beide in m/s: ${vf(x.v1)} und ${vf(x.v2)}.`,`Unterschied: ${vf(Math.abs(x.v1-x.v2))} m/s = ${vf(Math.abs(x.v1-x.v2)*3.6)} km/h.`],'Erst gleiche Einheit, dann minus.'],
+ rand:()=>({v1:[pick([42,30,25]),'m/s'],v2:[pick([90,100,120]),'km/h']})});
+addM('Höchstmasse',{want:'Zuladung: wie viel darf noch dazu?',formula:'Zuladung = zulässige Gesamtmasse − Eigenmasse − Fahrer / Besatzung',fields:[f('mx','zulässige Gesamtmasse','m','2,6','t'),f('l','Eigenmasse (leer)','m','900','kg'),f('p','Fahrer / Besatzung (0 wenn keiner)','m','85','kg')],
+ calc:x=>{const z=x.mx-x.l-x.p;nz(z>=0,'Das Fahrzeug ist schon zu schwer: Eigenmasse und Fahrer überschreiten die zulässige Gesamtmasse.');return{put:`${fmt(x.mx,3)} kg − ${fmt(x.l,3)} kg − ${fmt(x.p,3)} kg`,res:`Zuladung = ${fmt(z,3)} kg = ${fmt(z/1000,4)} t`}},
+ ez:x=>['Von der erlaubten Gesamtmasse gehen das leere Fahrzeug und der Fahrer ab. Der Rest darf noch geladen werden.',[`Alles in kg: ${fmt(x.mx,3)}, ${fmt(x.l,3)}, ${fmt(x.p,3)}.`,`Rest: ${fmt(x.mx-x.l-x.p,3)} kg.`],'Zuladung = erlaubt − leer − Fahrer.'],
+ rand:()=>({mx:[pick(['2,6','3,5','7,5']),'t'],l:[pick([900,1200,2000]),'kg'],p:[pick([0,75,90]),'kg']})});
+T_('Hebelgesetz').modes.slice(-2).forEach(m=>{m.strict=true});
+
+addM('Kraft',{want:'Gesamtkraft (Hauptkraft plus gleiche Zusatzkräfte)',formula:'F gesamt = F_1 + n · F_2',fields:[f('F1','Hauptkraft F_1','F','5040','kN'),f('n','Anzahl der Zusatzkräfte',null,'2'),f('F2','Zusatzkraft F_2 (je Stück)','F','11,8','MN')],
+ calc:x=>{nz(x.n>=0&&Number.isInteger(x.n),'Die Anzahl muss eine ganze Zahl sein (0, 1, 2 …).');const t=x.F1+x.n*x.F2;return{extra:[['Zusatzkräfte',`${fmt(x.n,0)} · ${fmt(x.F2)} N = ${fmt(x.n*x.F2)} N`]],put:`${fmt(x.F1)} N + ${fmt(x.n*x.F2)} N`,res:`F = ${fmt(t)} N = ${fmt(t/1000,3)} kN = ${fmt(t/1e6,4)} MN`}},
+ ez:x=>['Alle Kräfte in dieselbe Richtung addieren sich. Erst alles in N, dann zusammenzählen.',[`Zusatzkräfte: ${fmt(x.n,0)} · ${fmt(x.F2)} = ${fmt(x.n*x.F2)} N.`,`Plus Hauptkraft: ${fmt(x.F1+x.n*x.F2)} N.`],'F gesamt = F₁ + n · F₂.'],
+ rand:()=>({F1:[pick([500,1000,5040]),'kN'],n:[pick([1,2,3])],F2:[pick(['2','5','11,8']),'MN']})});
 
 /* ---------- Mathe und Geometrie ---------- */
 U.eur={'€':1,'ct':.01};BASE.eur='€';U.n={'':1};
@@ -1330,6 +1582,8 @@ TOPICS.push(
   rand:()=>({l:[dz(ri(30,80)/10),'m'],b:[dz(ri(25,60)/10),'m'],h:[pick(['2,4','2,5','2,6','2,75','3']),'m'],ab:[dz(pick([0,2,3.5,4,5.2])),'m²']})}]}
 );
 
+TOPICS.find(t=>t.name==='Körper').modes[0].single=/würfel/;
+TOPICS.find(t=>t.name==='Prozentrechnung').req=/prozent|%|rabatt|skonto|mehrwertsteuer|mwst|aufschlag|preis|€|euro|kosten|zinsen/;
 let topic=0;
 function mode(){return TOPICS[topic].modes[$('want').value|0]}
 function showTopic(i){
@@ -1361,7 +1615,7 @@ function solve(){
       need(x.neg||n>=0,`„${x.label}“ darf nicht negativ sein.`);
       const unit=x.type&&x.type!=='mu'?$('u_'+x.key).value:'';
       const factor=unit?U[x.type][unit]:1;
-      vals[x.key]=unit&&unit==='km/h'?n/3.6:n*factor;rawv[x.key]=n;
+      vals[x.key]=unit&&unit==='km/h'?n/3.6:n*factor;rawv[x.key]=n;if(unit){vals['$'+x.key]=unit;vals['#'+x.key]=n}
       given.push(`${x.label}: ${fmt(n,4)} ${unit}`);
       if(unit&&factor!==1)conv.push(`${fmt(n,4)} ${unit} = ${nf(vals[x.key])} ${BASE[x.type]}`);
     }
@@ -1371,7 +1625,7 @@ function solve(){
     const li=(a,b,c='')=>`<li class="${c}"><b>${a}</b> ${b}</li>`;
     let n=0;const L=(a,b,c='')=>li(++n+'. '+a,b,c);
     const ans=r.ans||`${m.want}: ${r.res.replace(/^[^=]+=\s*/,'')}.`;
-    let easyHtml='';const kk=$('want').value|0;window.LV=['','',''];try{LV[0]=explainMid(topic,kk,vals,r,m,given,conv)}catch(_){}try{LV[1]=easy(topic,kk,vals,r)}catch(_){}try{LV[2]=sub(explainBaby(topic,kk,vals,r,m))}catch(_){}
+    let easyHtml='';const kk=$('want').value|0;window.LV=['','',''];try{LV[0]=explainMid(topic,kk,vals,r,m,given,conv)}catch(_){}try{LV[1]=easy(topic,kk,vals,r)}catch(_){}try{LV[2]=sub(explainBaby(topic,kk,vals,r,m))}catch(_){}try{const tx=ctxText(topic,kk);if(tx){const cx=ctxBuild(tx,topic,kk,given,m);if(cx){const o=ctxApply(LV,cx,tx,topic);LV[0]=o[0];LV[1]=o[1];LV[2]=o[2]}}}catch(_){}
     easyHtml='<div class="lvl" role="group" aria-label="Erklärung wählen"><span>Erklärung:</span><button type="button" data-l="0">📘 Normal</button><button type="button" data-l="1" id="easyBtn">💡 Einfach</button><button type="button" data-l="2">🧸 Ganz einfach</button></div><div id="easyBox" class="easy" hidden></div>';
     const ln=(k,t)=>`<div class="l"><span class="k">${k}</span> ${t}</div>`;
     const paper='<div class="paper"><h3>✎ Rechenweg zum Nachvollziehen und Abschreiben</h3>'
@@ -1541,6 +1795,7 @@ const DEEP={
 'Körper':['Volumen: Prismen und Zylinder G · h, spitze Körper (Pyramide, Kegel) G · h / 3, Kugel 4/3 · π · r³. 1 dm³ = 1 l, 1 m³ = 1000 l.','cm³ in Liter falsch umgerechnet; bei Kegel und Pyramide das Drittel vergessen; Durchmesser statt Radius.','Wie viel Wasser passt ins Aquarium? Das ist das Volumen: Länge mal Breite mal Höhe.'],
 'Satz des Pythagoras':['Im rechtwinkligen Dreieck gilt a² + b² = c², c ist die Hypotenuse (gegenüber dem rechten Winkel). Gesucht c: Wurzel aus der Summe. Gesucht eine Kathete: Wurzel aus der Differenz.','Wurzel vergessen; bei der Kathete addiert statt subtrahiert; die falsche Seite als c genommen.','Eine Leiter an der Wand bildet mit Wand und Boden ein Dreieck mit rechtem Winkel. Damit kannst du ausrechnen, wie hoch sie reicht.'],
 'Raumberechnung':['Bodenfläche l · b, Wandfläche = Umfang · Höhe = 2 · (l + b) · h, abzüglich Fenster und Türen. Raumvolumen l · b · h. Bei Material (Farbe, Tapete) danach mit dem Bedarf pro m² weiterrechnen.','Nur zwei statt vier Wände gerechnet; Fenster und Türen nicht abgezogen; Fläche und Volumen verwechselt.','Du streichst dein Zimmer: Klapp die vier Wände in Gedanken auf, dann hast du ein langes Rechteck.'],
+'Vorsätze':['Ein Vorsatz ist eine Abkürzung für einen Faktor: k = 1000, M = 1 000 000, G = 1 Milliarde, m = ein Tausendstel, µ = ein Millionstel, n = ein Milliardstel. Ohne Vorsatz malnimmst du den Faktor, mit Vorsatz teilst du durch ihn.','Richtung verwechselt (kilo macht die Zahl vor der Einheit kleiner, nicht größer); Nullen falsch gezählt; mm mit m verwechselt.','Ein Kilogramm sind tausend Gramm: Das „k“ steht für „tausend“, so wie bei 1 km = 1000 m.'],
 };
 const GLOSS={v:'Geschwindigkeit (v): wie schnell etwas ist. In m/s heißt: so viele Meter in einer Sekunde.',t:'Zeit (t): wie lange etwas dauert, in Sekunden (s).',s:'Weg (s): wie weit etwas kommt, in Metern (m).',l:'Länge: eine Strecke, zum Beispiel in Metern (m) oder Zentimetern (cm).',m:'Masse (m): wie viel Stoff in etwas steckt, in Kilogramm (kg). Umgangssprachlich „Gewicht“.',a:'Beschleunigung (a): wie viel schneller etwas jede Sekunde wird, in m/s².',F:'Kraft (F): wie stark etwas drückt oder zieht, in Newton (N). 1 N ist ungefähr das Gewicht einer Tafel Schokolade.',W:'Arbeit oder Energie (W, E): Kraft über einen Weg, in Joule (J).',P:'Leistung (P): wie schnell Arbeit erledigt wird, in Watt (W).',p:'Druck (p): wie stark etwas auf eine Fläche drückt, in Pascal (Pa).',A:'Fläche (A): wie groß eine Oberfläche ist, zum Beispiel in m² oder cm².',V:'Volumen (V): wie viel Platz etwas braucht, zum Beispiel in Litern oder m³.',rho:'Dichte (ρ, sprich „rho“): wie schwer ein Stoff für seine Größe ist, in kg/m³.',volt:'Spannung (U): der „Antrieb“ für den Strom, in Volt (V). Eine Steckdose hat 230 V.',I:'Stromstärke (I): wie viel Strom fließt, in Ampere (A).',Rw:'Widerstand (R): wie stark ein Bauteil den Strom bremst, in Ohm (Ω).',Dk:'Federkonstante (D): wie hart eine Feder ist, in N/m.',M:'Drehmoment (M): wie stark eine Kraft etwas dreht, in Newtonmeter (Nm).',pct:'Prozent (%): „von hundert“. 25 % ist ein Viertel.',ct:'Preis pro kWh: was eine Kilowattstunde Strom kostet, in Cent.',eur:'Euro-Betrag (€).',gf:'Ortsfaktor (g): wie stark ein Planet zieht. Erde 9,81, Mond 1,62.',mu:'Reibungszahl (μ, sprich „mü“): wie rau oder glatt zwei Flächen aufeinander sind. Steht im Tafelwerk.'};
 function calcKeys(put){return put.replace(new RegExp('\\s*('+UNITRX+')(?![A-Za-z²³/])','g'),'').replace(/·/g,'×').replace(/\s\/\s/g,' ÷ ').replace(/\s:\s/g,' ÷ ').replace(/\s+/g,' ').trim()}
@@ -2247,7 +2502,7 @@ function plSolution(task){
       +`<div class="pl-l"><span class="pl-k">Formel:</span> ${sub(o.m.base?o.m.base+'  →  '+o.m.formula:o.m.formula)}</div>`
       +`<div class="pl-l"><span class="pl-k">Gegeben:</span> ${o.src.join(';  ')}</div>`
       +`<div class="pl-l"><span class="pl-k">Einsetzen:</span> ${sub(plEsc(o.r.put))}</div>`
-      +`<div class="pl-l pl-r"><span class="pl-k">Ergebnis:</span> <b>${sub(plEsc(o.r.res))}</b></div></div>`).join('')
+      +`<div class="pl-l pl-r"><span class="pl-k">Ergebnis:</span> <b>${sub(plEsc(o.r.res))}</b></div>${typeof ctxPoolHtml==='function'?ctxPoolHtml(task,o):''}</div>`).join('')
       +`<div class="pl-ans"><b>Antwort:</b> <span class="pl-at">${plEsc(plAnswer(task,out))}</span></div>`
   }catch(e){return `<div class="err">Fehler im Lösungsweg: ${plEsc(e.message)}</div>`}}
 function plOpenCalc(task,msg){
@@ -2303,7 +2558,7 @@ function scanExtra(txt,best,into){
     const parts=best.some(c=>c.part),dep=best.some(c=>c.vals&&Object.values(c.vals).some(v=>!v));
     b.innerHTML=parts?`<b>🧮 Alle Teile untereinander öffnen</b><small>Jede Teilaufgabe bekommt einen eigenen Rechner (${best.map(c=>c.part+')').join(' ')}).${dep?' Der Wert aus dem Vorschritt bleibt leer: Du übernimmst ihn per Klick auf das Ergebnis darüber.':' Zwischenergebnisse übernimmst du per Klick.'}</small>`
       :`<b>🧮 Alle ${Math.min(best.length,3)} Rechnungen untereinander öffnen</b><small>Jede Teilaufgabe bekommt einen eigenen Rechner. Zwischenergebnisse übernimmst du per Klick.</small>`;
-    b.onclick=()=>mcOpen(best.map((c,i)=>({q:c.part?'Teil '+c.part+')':'Teil '+(i+1),t:TOPICS[c.t].name,want:TOPICS[c.t].modes[c.k].want,vals:Object.fromEntries(Object.entries(c.vals).map(([k,v])=>[k,v?[String(Math.round(v[0]*1e6)/1e6).replace('.',','),v[1]||'']:null]))})),{title:'Aufgabe aus dem Scan',text:txt});top.appendChild(b)}
+    b.onclick=()=>mcOpen(best.map((c,i)=>({q:c.part?'Teil '+c.part+')':'Teil '+(i+1),t:TOPICS[c.t].name,want:TOPICS[c.t].modes[c.k].want,vals:Object.fromEntries(Object.entries(c.vals).map(([k,v])=>[k,v?[nvs(v[0]).replace('.',','),v[1]||'']:null]))})),{title:'Aufgabe aus dem Scan',text:txt});top.appendChild(b)}
   if(top.children.length)box.prepend(top)}
 /* 16-sheet – Aufgabenblatt: Tabs 1 · 2a · 2b …, Vorherige / Nächste, ✓ nach Berechnen (scan-parser) */
 let SHEET=null;
@@ -2365,6 +2620,265 @@ function sheetGo(i,focusBar){
     const o=$('out');if(!o||o.querySelector('.err')||!o.textContent.trim())return;SHEET.done[SHEET.cur]=true;sheetBar()});
   const t=document.getElementById('tclear');if(t)t.addEventListener('click',sheetReset);
 })();
+/* 17-context – Aufgabenkontext: erkennt Gegenstand, Person und Handlung im Aufgabentext und macht daraus die Einleitung der drei Erklärstufen. */
+/* Grundsatz: lieber Fallback (alter Text) als falsches Deutsch. Gilt nur für Singular; unsichere Artikel/Genus => kein Kontext. */
+const CX_NAMES=new Set('Anna Ben Paul Lena Lukas Mia Tim Tom Max Lea Jonas Finn Emma Sophie Leon Noah Luca Hannah Felix Jan Nina Sarah Julia Karl Peter Hans Maria Klaus Petra Uwe Ute Anja Jana Tobias Markus Stefan Sven Eva Emil Ida Theo Ali Aylin Mehmet Fatma Murat Yusuf Elif Kemal Kai Lisa Laura Lars Nils Leonie Jule Jonathan David Daniel Simon Sebastian Michael Thomas Andreas Heike Sabine Monika Ursula Birgit Gabi Fritz Otto Erika Rita Hugo Franz Johann Olga Ivan Ahmed Omar Sara Selin Tina Uli Bernd Rolf Willi Lotte Greta Mara Pia Amelie Marie Jakob Moritz Niklas Philipp Robin Dennis Kevin Marco Oliver Patrick Jürgen Dieter Frieda Clara Ella Mats Elias Henri Lilly Zoe Ayse Hakan Jonas Linus Ole Pit'.split(' '));
+/* Genus-Wörterbuch über Wortendungen (Zusammensetzungen: das Grundwort steht hinten) */
+const CX_M=('zug kran käfer igel bus lkw pkw wagen ball stein koffer eimer tank behälter würfel quader zylinder kegel berg turm baum ast vogel hund fisch hase löwe apfel lift aufzug fahrstuhl schrank tisch stuhl kasten karton sack rucksack balken träger hebel hammer motor akku ofen herd kocher föhn toaster mixer boiler tauchsieder ventilator generator stab draht ring block klotz stopper schlitten anhänger traktor bagger roller hubschrauber ballon drachen fallschirm pilot taucher astronaut stern mond planet satellit pool teich bach fluss damm spiegel kolben computer fernseher monitor stuhl sessel ziegel schlauch topf kessel eisbär bär elefant affe ziegelstein lastwagen bremsweg wasserhahn staubsauger lautsprecher rasenmäher radfahrer läufer schwimmer springer fahrer arbeiter schüler maler'.split(' '));
+const CX_F=('lok bahn straßenbahn rakete waage kiste lampe pumpe feder schnecke leiter brücke maschine batterie glühbirne heizung wanne tonne flasche dose rolle stange platte wiese terrasse straße landebahn mutter tochter schwester kammer katze ente biene ameise spinne fliege kuh kugel birne uhr tür tasche tüte schachtel decke treppe rampe seilbahn fähre yacht jacht limousine drohne rutsche schaukel wippe fallschirmspringerin'.split(' '));
+const CX_N=('auto schiff boot flugzeug fahrzeug fahrrad rad motorrad moped paket päckchen beet buch sparbuch konto haus dach seil kabel gewicht stück brett blech becken aquarium zimmer zelt tier kind pferd huhn ei glas wasser öl eis holz eisen kupfer gold silber gerät werkzeug lineal messer ruder segel floß floss tor tuch rohr ventil gefäß fass bett sofa regal fenster gerüst podest objekt modell kraftwerk netz handy notebook laptop radio licht lämpchen thermometer barometer luftschiff raumschiff skateboard schwimmbecken gewitter fenster feuer gitter wetter kraut blatt heft lenkrad pedal schaf kaninchen eichhörnchen mädchen häuschen'.split(' '));
+const CX_SUF_N=/(chen|lein|ment|um|zeug|boot|schiff|buch|haus|paket|beet|seil|brett|becken|tier|kind|pferd|gerät|werk|modell|gefäß|blech|rad|auto)$/;
+const CX_SUF_M=/(er|el|en|ling|or|us|ig|ich|ant|eur|ismus|ist|ent|ar|är)$/;
+const CX_SUF_F=/(in|ung|heit|keit|schaft|ion|tät|ik|ur|ie|anz|enz)$/;
+const CX_STOP_EXACT=new Set('Gewicht Stück Masse Teil Seite Zahl Wert Ergebnis Rechnung Prozent Lösung Mal Art Weise Grund Nähe Fall Hälfte Drittel Viertel Rest Bild Skizze Tabelle Formel Gleichung Aufgabe Abschnitt Anfang Ende Mitte Berechne Wie Welche Welcher Welches Was Wer Wann Wo Wieviel Mit Bei Nach Von Zu Auf In An Im Am Zum Zur Beim Vom Um Für Gegen Dann Danach Zuerst Erst Nun Hier Dort Ein Eine Der Die Das Dem Den Des Gib Gebe Nenne Rechne Bestimme Ermittle Prüfe Zeichne'.split(' '));
+const CX_STOP_SUF=/(zeit|weg|strecke|geschwindigkeit|tempo|kraft|masse|länge|höhe|tiefe|breite|dauer|leistung|energie|arbeit|stärke|spannung|widerstand|druck|dichte|betrag|menge|preis|kosten|einheit|ergebnis|antwort|frage|aufgabe|beschleunigung|entfernung|distanz|summe|differenz|größe|fläche|volumen|inhalt|anteil|rate|zins|zinsen|stunde|minute|sekunde|meter|kilometer|gramm|kilogramm|liter|euro|cent|woche|monat|jahr|prozent|satz|kapital|guthaben|zahl|wert)$/i;
+const CX_STOP_LOW=new Set(['tag','uhr','ziel','start','weg']);
+const CX_PREP=new Set('auf über an in im am entlang durch bei beim von vom zu zum zur nach aus unter neben vor hinter zwischen mit ohne für gegen um bis seit während wegen'.split(' '));
+const CX_PLACE=/(straße|autobahn|landebahn|brücke|strecke|terrasse|rampe|gleis|fluss|kanal|see|meer|stadt|dorf|ufer|wiese|weg|bahn|piste|hang|berg|turm|dach|tisch|boden|waage|wand|decke|ecke|hof|garten|platz|raum|keller|ofen)$/;
+const CX_VERBS=new Set('fährt rollt fliegt fällt bremst landet startet springt schwimmt läuft sinkt steigt schwebt gleitet rast kriecht krabbelt radelt wandert geht überquert durchquert umrundet hebt trägt zieht schiebt drückt pumpt kocht heizt erhitzt lädt verbraucht kostet wiegt steht liegt hängt bewegt fließt strömt taucht beschleunigt kauft zahlt spart verkauft bekommt braucht benötigt legt füllt leert fliegt saust rutscht klettert treibt zählt segelt rudert pendelt arbeitet leuchtet brennt trocknet wächst'.split(' '));
+const CX_SITV={bremst:'beim Bremsen',überquert:'beim Überqueren',durchquert:'beim Durchqueren',landet:'bei der Landung',fällt:'beim Fallen',startet:'beim Start',springt:'beim Springen',fliegt:'im Flug',rollt:'beim Rollen',hebt:'beim Heben',kocht:'beim Kochen',lädt:'beim Laden',beschleunigt:'beim Beschleunigen',sinkt:'beim Sinken',steigt:'beim Steigen',rutscht:'beim Rutschen'};
+const CX_SITN={gewitter:['n','Gewitter'],landung:['f','Landung'],bremsung:['f','Bremsung'],vollbremsung:['f','Vollbremsung'],start:['m','Start'],sprung:['m','Sprung'],absprung:['m','Absprung'],sturz:['m','Sturz'],echo:['n','Echo'],überquerung:['f','Überquerung'],bremsvorgang:['m','Bremsvorgang']};
+const CX_UNITTOK=/^(km\/h|m\/s|m\/s²|kg|g|t|m|cm|mm|km|s|min|h|l|ml|N|J|kJ|W|kW|V|A|mA|Ω|kΩ|Pa|bar|kWh|Wh|€|ct|%|°C|m²|cm²|m³|cm³|g\/cm³|kg\/m³|N\/m|N\/cm|Nm)$/;
+const CX_UNIT_END=new Set(['m','cm','mm','km','s','min','h','kg','g','t','l','N','J','W','kW','V','A','Ω','€','%']);
+const CX_ARTS={der:['m'],die:['f','pl'],das:['n'],den:['m','pl'],dem:['m','n'],des:['m','n']};
+const CX_ART_BASE=['ein','kein','mein','dein','sein','ihr','unser','euer'];
+function cxArt(w){
+  w=w.toLowerCase();
+  if(CX_ARTS[w])return{def:true,g:CX_ARTS[w],a:w};
+  for(const b of CX_ART_BASE){
+    if(w.slice(0,b.length)!==b)continue;const e=w.slice(b.length);
+    if(e==='')return{g:['m','n'],a:w};
+    if(e==='e')return{g:['f','pl'],a:w};
+    if(e==='en')return{g:['m','pl'],a:w};
+    if(e==='em')return{g:['m','n'],a:w};
+    if(e==='er')return{g:['f','pl'],a:w};   /* Dativ/Genitiv Feminin oder Genitiv Plural */
+    if(e==='es')return{g:['m','n'],a:w}}
+  return null}
+function cxLex(n){
+  const l=n.toLowerCase().replace(/ß/g,'ß');let best=null,bl=0;
+  const t=(L,g)=>L.forEach(h=>{if(h.length>=3&&l.endsWith(h)&&h.length>bl){best=g;bl=h.length}});
+  t(CX_M,'m');t(CX_F,'f');t(CX_N,'n');
+  if(best)return best;
+  if(CX_SUF_N.test(l))return 'n';
+  if(CX_SUF_F.test(l))return 'f';
+  if(CX_SUF_M.test(l))return 'm';
+  if(/e$/.test(l))return 'f';
+  return null}
+function cxCap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function cxForms(noun,g,alias){
+  const D={m:['der','den','dem'],f:['die','die','der'],n:['das','das','dem']}[g];
+  let nA=noun,nD=noun;
+  if(g==='m'){if(/e$/.test(noun)&&!/^(Käse|Name|Buchstabe)$/.test(noun)){nA=nD=noun+'n'}else if(/(ant|ist|oge)$/.test(noun)){nA=nD=noun+'en'}}
+  const al=alias?' '+alias:'';
+  return{nom:`${D[0]} ${noun}${al}`,akk:`${D[1]} ${nA}${al}`,dat:`${D[2]} ${nD}${al}`,g,noun}}
+function cxTokens(text){
+  return text.replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map(raw=>{
+    const m=/^([„"(\[]*)(.*?)([.,;:!?)\]“"]*)$/.exec(raw);
+    return{raw,w:m[2],p:m[3],pre:m[1]}});
+}
+const cxIsCap=w=>/^[A-ZÄÖÜ]/.test(w);
+const cxIsWord=w=>/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß-]*$/.test(w);
+const CX_NOTPL=new Set(['neben','zwischen','wegen','gegen','unten','oben','entlang','außen','innen','hinten','vorn','gestern','heute','morgen']);
+function cxGender(art,noun,nx){
+  const lex=cxLex(noun),a=art.a,G=art.g.join('');
+  if(a==='das')return 'n';
+  if(a==='der')return lex==='f'||lex==='m'?lex:null;
+  if(G==='fpl'){
+    if(lex!=='f')return null;
+    if(/(ungen|innen|heiten|keiten|schaften|ionen)$/i.test(noun))return null;
+    const w=nx?nx.w:'';
+    if(/^[a-zäöüß]+en$/.test(w)&&!CX_PREP.has(w)&&!CX_NOTPL.has(w))return null;
+    return 'f'}
+  if(G==='mpl')return lex==='m'?'m':null;
+  if(G==='mn')return lex==='m'||lex==='n'?lex:null;
+  return null}
+const cxOk=n=>cxIsWord(n)&&n.length>=3&&!CX_STOP_EXACT.has(n)&&!CX_STOP_SUF.test(n)&&!CX_STOP_LOW.has(n.toLowerCase())&&!(/^[A-ZÄÖÜ]{2,}$/.test(n)&&!['LKW','PKW'].includes(n));
+const cxPart=x=>x.pre+x.w+x.p.replace(/[.,;:!?]+$/,'');
+/* Haupt-Extraktion: liefert {person, thing:{nom,akk,dat,Nom,g,noun}, act, sit, head} oder null */
+function ctxExtract(text){
+  if(!text||typeof text!=='string')return null;
+  const T=cxTokens(text);if(T.length<3)return null;
+  let thing=null,person=null,personEnd=-1,pPos=-1,tPos=-1,thingEnd=-1,alt=null;
+  for(let i=0;i<T.length;i++){
+    const t=T[i],w=t.w,art=cxArt(w);
+    if(!art&&cxIsCap(w)&&cxIsWord(w)&&!(i>0&&cxArt(T[i-1].w))){
+      /* Name mit Apposition: "Ole, der Igel," */
+      const n1=T[i+1],n2=T[i+2];
+      if(t.p===','&&n1&&/^(der|die|das)$/i.test(n1.w)&&n2&&cxIsCap(n2.w)&&cxOk(n2.w)&&!thing&&(CX_NAMES.has(w)||(!CX_STOP_EXACT.has(w)&&cxLex(w)===null))){
+        const g={der:'m',die:'f',das:'n'}[n1.w.toLowerCase()];
+        if(cxLex(n2.w)===g){
+          thing={...cxForms(n2.w,g,''),nom:w,akk:w,dat:w,alias:true,ap:w+', '+cxForms(n2.w,g,'').nom+','};
+          person=w;pPos=tPos=i;personEnd=thingEnd=i+2;i+=2;continue}}
+      if(!person&&CX_NAMES.has(w)){person=w;pPos=i;personEnd=i;continue}
+      if(!person&&/^(Herr|Frau)$/.test(w)&&T[i+1]&&cxIsCap(T[i+1].w)&&cxIsWord(T[i+1].w)){person=w+' '+T[i+1].w;pPos=i;personEnd=i+1;i++;continue}
+      continue}
+    if(!art)continue;
+    /* Artikel + (Adjektive/Zahlen/Einheiten) + Nomen */
+    let j=i+1,n=0;
+    while(j<T.length&&n<4&&!cxIsCap(T[j].w)&&(/^\d/.test(T[j].w)||CX_UNITTOK.test(T[j].w)||/^[a-zäöüß]{4,}(e|er|en|em|es)$/.test(T[j].w))&&!T[j].p){j++;n++}
+    if(j>=T.length||!cxIsCap(T[j].w)||!cxOk(T[j].w))continue;
+    let noun=T[j].w,gen=false;
+    if(/^(des|eines|meines|seines|ihres|unseres|deines)$/i.test(art.a)){
+      if(!/(es|s)$/.test(noun))continue;
+      noun=noun.replace(/es$/,'').replace(/s$/,'');gen=true;
+      if(cxLex(noun)===null||!cxOk(noun))continue}
+    const g=cxGender(art,noun,T[j+1]);
+    if(!g)continue;
+    const prev=i>0?T[i-1]:null,prep=(prev&&CX_PREP.has(prev.w.toLowerCase()))||CX_PLACE.test(noun.toLowerCase());
+    if(!prep){
+      if(!thing){
+        thing=cxForms(noun,g,'');tPos=i;thingEnd=j;
+        const nm=T[j+1];if(nm&&CX_NAMES.has(nm.w)&&!T[j].p&&!gen){thing=cxForms(noun,g,nm.w);thingEnd=j+1}}}
+    else if(!alt&&!CX_PLACE.test(noun.toLowerCase()))alt={noun,g,pos:i,end:j};
+    i=j}
+  if(!thing&&alt){thing=cxForms(alt.noun,alt.g,'');tPos=alt.pos;thingEnd=alt.end}
+  if(!thing&&!person)return null;
+  if(thing)thing.Nom=cxCap(thing.nom);
+  /* Handlung: Verb kurz nach dem Subjekt, dahinter wörtlich bis Satzzeichen oder Bindewort */
+  let act='',verb='';
+  const useP=person&&(!thing||pPos<tPos||thing.alias);
+  const subjEnd=useP?personEnd:thingEnd,subjName=useP?(thing&&thing.alias?thing.ap:person):(thing?thing.Nom:'');
+  if(subjName){
+    let k=subjEnd+1;
+    for(let s=0;s<4&&k<T.length;s++,k++){
+      const v=T[k].w;
+      if(T[k].pre.includes('(')){while(k<T.length&&!T[k].p.includes(')'))k++;continue}
+      if(CX_UNITTOK.test(v)||/^\d/.test(v)){continue}
+      if(cxIsCap(v))break;
+      if(CX_VERBS.has(v)){verb=v;break}
+      if(T[k].p&&T[k].p!==',')break}
+    if(verb&&k<T.length){
+      const parts=[],STOPW=/^(aber|wenn|weil|während|dann|bis|wobei|wie|wo|nachdem|sodass|damit|sie|er|es)$/i;
+      let q=k+1,complete=true;
+      for(;q<T.length;q++){
+        const x=T[q],nx=T[q+1];
+        if(STOPW.test(x.w)||(/^(und|oder)$/i.test(x.w)&&nx&&/^[a-zäöüß]/.test(nx.w)))break;
+        if(parts.length>=12){complete=false;break}
+        parts.push(x);
+        if(x.p&&/[.,;:!?]/.test(x.p))break}
+      const last=parts[parts.length-1],sep=last&&/^(ab|an|los|auf|aus|ein|weg|hoch|vorbei|zurück|fest|mit|zu|um)$/.test(last.w)&&/[.,;:!?]/.test(last.p||'');
+      const phrase=parts.map(cxPart).join(' ');
+      const INTR=new Set('fährt rollt fliegt fällt bremst landet startet springt schwimmt läuft sinkt steigt schwebt gleitet rast kriecht krabbelt radelt wandert geht saust rutscht klettert treibt'.split(' '));
+      const bal=(phrase.match(/\(/g)||[]).length===(phrase.match(/\)/g)||[]).length;
+      const lastW=last?last.w:'';
+      const dangling=/^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|mit|in|auf|über|an|von|zu|nach|aus|bei|für|um|durch|und|oder|als|zwischen)$/i.test(lastW);
+      if(complete&&!sep&&!dangling&&bal&&!/[<>{}]/.test(phrase)&&(phrase||INTR.has(verb)))act=(verb+(phrase?' '+phrase:'')).trim();
+      else if(INTR.has(verb)&&!sep&&!(parts.length&&!complete))act=verb}}
+  /* Situation */
+  let sit='';
+  const low=text.toLowerCase(),mm=low.match(/\b(gewitter|vollbremsung|bremsvorgang|bremsung|landung|absprung|sprung|sturz|echo|überquerung|start)\b/);
+  if(mm){const s=CX_SITN[mm[1]];sit=s[0]==='f'?'bei der '+s[1]:'beim '+s[1]}
+  else if(verb&&CX_SITV[verb])sit=CX_SITV[verb];
+  else if(/\bbrems(t|en|e)\b/.test(low))sit='beim Bremsen';
+  else if(/überquer/.test(low))sit='beim Überqueren';
+  let head='';
+  if(act)head=subjName+' '+act+'.';
+  else if(thing&&!thing.alias)head='Es geht um '+thing.akk+'.';
+  const actor=!!(verb&&thing&&!useP&&/^(hebt|trägt|zieht|schiebt|drückt|pumpt|lädt|füllt|leert)$/.test(verb));
+  return{person:person||null,thing,act,sit,verb,head,actor}}
+/* Rolle des Gegenstands je Thema: [Normal, Einfach, Ganz einfach]; {nom} {Nom} {akk} {dat} */
+const CX_ROLE={
+'Umrechnen':['Bei {dat} wird eine Angabe in eine andere Einheit umgeschrieben. Der Wert bleibt derselbe, nur die Schreibweise ändert sich.','Bei {dat} schreibst du eine Angabe in einer anderen Einheit auf. Gemeint ist dasselbe.','Stell dir {akk} vor. Die Angabe bleibt dieselbe Sache, du sagst sie nur in einer anderen Einheit.'],
+'Gleichförmig':['Bei {dat} bleibt das Tempo konstant (a = 0). Darum gilt s = v · t.','Bei {dat} bleibt das Tempo immer gleich. Dann ist der Weg einfach Tempo mal Zeit.','Stell dir {akk} mit gleichbleibendem Tempo vor: In jeder Sekunde kommt dasselbe Stück dazu.'],
+'Beschleunigung':['Bei {dat} ändert sich das Tempo gleichmäßig. Die Beschleunigung a gibt an, um wie viel pro Sekunde.','Bei {dat} wird das Tempo größer oder kleiner. Die Beschleunigung sagt, um wie viel pro Sekunde.','Stell dir {akk} vor: Das Tempo ändert sich Sekunde für Sekunde. Du suchst, um wie viel.'],
+'Weg beim Beschleunigen':['Während sich bei {dat} das Tempo ändert, legt {nom} dabei einen Weg zurück: Durchschnittstempo mal Zeit.','Während sich das Tempo ändert, kommt {nom} ein Stück weit. Das Stück rechnest du mit dem Durchschnittstempo.','Stell dir {akk} vor, wie {nom} langsamer oder schneller wird. Du suchst, wie weit {nom} dabei kommt.'],
+'Kraft':['Damit sich bei {dat} das Tempo ändert, muss eine Kraft wirken: F = m · a.','Wenn sich bei {dat} das Tempo ändert, wirkt eine Kraft. Sie hängt von Masse und Beschleunigung ab.','Stell dir vor, du schiebst {akk} an: Je schwerer {nom} ist und je stärker sich das Tempo ändern soll, desto mehr Kraft brauchst du.'],
+'Gewichtskraft':['Die Erde zieht an {dat}. Diese Zugkraft ist die Gewichtskraft F_G = m · g.','Die Erde zieht an {dat} nach unten. Diese Kraft heißt Gewichtskraft: Masse mal 9,81.','Stell dir {akk} auf einer Waage vor: Die Erde zieht nach unten. Dieses Ziehen ist die Gewichtskraft.'],
+'Reibung':['Zwischen {dat} und dem Untergrund wirkt Reibung: F_R = μ · F_N.','Wenn {nom} über den Boden rutscht, bremst die Reibung. Sie hängt vom Gewicht und vom Untergrund ab.','Stell dir vor, du schiebst {akk} über den Boden: Der Boden hält mit seiner Reibung dagegen.'],
+'Komplettaufgabe':['Bei {dat} rechnest du in Schritten: erst die Beschleunigung, dann den Weg, dann die Kraft.','Bei {dat} rechnest du nacheinander: erst a, dann den Weg, dann die Kraft.','Stell dir {akk} vor und gehe in drei Schritten vor: Tempoänderung, Weg und Kraft.'],
+'Durchschnittstempo':['Für {akk} zählt die gesamte Fahrt: Gesamtweg geteilt durch Gesamtzeit.','Bei {dat} rechnest du den ganzen Weg und die ganze Zeit zusammen, dann teilst du.','Stell dir die ganze Reise von {dat} vor. Alle Wege zusammen, alle Zeiten zusammen, dann geteilt.'],
+'Höchstmasse':['Bei {dat} werden alle Massen addiert und mit dem zulässigen Höchstwert verglichen.','Bei {dat} zählst du alle Massen zusammen und schaust, ob die Grenze reicht.','Stell dir {akk} mit allem, was dazukommt, vor. Alles zählen, dann mit der Grenze vergleichen.'],
+'Dichte':['Aus Masse und Volumen von {dat} folgt die Dichte des Stoffs: ρ = m / V.','Die Dichte sagt, wie schwer der Stoff von {dat} für seine Größe ist.','Stell dir {akk} vor: Die Dichte sagt, wie fest der Stoff darin gepackt ist.'],
+'Druck':['Die Gewichtskraft von {dat} verteilt sich auf die Auflagefläche: p = F / A. Je kleiner die Fläche, desto größer der Druck.','Je kleiner die Fläche ist, auf der {nom} aufliegt, desto größer ist der Druck.','Stell dir {akk} vor, wie {nom} auf einer kleinen Fläche steht oder liegt. Kleine Fläche heißt starker Druck.'],
+'Schweredruck':['Der Druck, der auf {akk} wirkt, wächst mit der Tiefe: p = ρ · g · h.','Je tiefer unter Wasser, desto größer der Druck auf {akk}.','Stell dir {akk} tief im Wasser vor: Je tiefer, desto mehr Wasser drückt von oben.'],
+'Auftrieb':['Das Wasser drückt {akk} von unten nach oben. Dieser Auftrieb entspricht der Gewichtskraft des verdrängten Wassers.','Das Wasser schiebt {akk} nach oben. Das ist der Auftrieb.','Stell dir {akk} im Wasser vor: Das Wasser hilft ein Stück beim Tragen.'],
+'Arbeit':['Wird {nom} mit einer Kraft über einen Weg bewegt, wird Arbeit verrichtet: W = F · s.','Zieht oder schiebst du {akk} mit einer Kraft ein Stück weit, leistest du Arbeit.','Stell dir vor, du bewegst {akk} ein Stück weit. Je mehr Kraft und je weiter, desto mehr Arbeit.'],
+'Hubarbeit und Lageenergie':['Wird {nom} nach oben gehoben, wird Hubarbeit verrichtet: W = m · g · h. Sie steckt danach als Lageenergie in {dat}.','Hebst du {akk} nach oben, brauchst du Kraft. Die Arbeit steckt danach als Lageenergie darin.','Stell dir vor, du hebst {akk} hoch. Oben steckt die Mühe als Energie darin.'],
+'Bewegungsenergie':['Weil sich {nom} bewegt, steckt in {dat} Bewegungsenergie: E = ½ · m · v².','Wenn {nom} sich bewegt, steckt Energie darin. Doppeltes Tempo heißt vierfache Energie.','Stell dir {akk} in Bewegung vor: Je schneller, desto mehr Energie steckt darin.'],
+'Leistung':['Die Leistung gibt an, wie schnell die Arbeit an {dat} erledigt wird: P = W / t.','Die Leistung sagt, wie schnell die Arbeit an {dat} geschieht.','Stell dir vor, die Arbeit an {dat} wird schnell oder langsam erledigt. Das schnellere Arbeiten hat die größere Leistung.'],
+'Wirkungsgrad':['Bei {dat} geht ein Teil der Energie als Wärme verloren. Der Wirkungsgrad ist Nutzen durch Aufwand.','Bei {dat} wird nicht alle Energie genutzt. Der Wirkungsgrad sagt, wie viel davon ankommt.','Stell dir {akk} vor: Ein Teil der Energie wird zu Wärme, der Rest ist nützlich.'],
+'Hebelgesetz':['Bei {dat} ist Gleichgewicht, wenn das linke und das rechte Drehmoment gleich sind: F₁ · l₁ = F₂ · l₂.','Bei {dat} ist alles im Gleichgewicht, wenn Kraft mal Hebelarm auf beiden Seiten gleich ist.','Stell dir eine Wippe mit {dat} vor: Weiter außen wirkt dieselbe Kraft stärker.'],
+'Drehmoment':['Bei {dat} bestimmt die Kraft mit ihrem Hebelarm die Drehwirkung: M = F · r.','Bei {dat} dreht die Kraft umso stärker, je länger der Hebelarm ist.','Stell dir vor, du drehst mit einer langen Stange an {dat}. Eine lange Stange dreht leichter.'],
+'Feder (Hooke)':['Bei {dat} gilt das Hookesche Gesetz: F = D · s.','Bei {dat} dehnt sich die Feder proportional zur Kraft.','Stell dir {akk} an einer Feder vor: Mehr Kraft dehnt die Feder weiter.'],
+'Ohmsches Gesetz':['Bei {dat} treibt die Spannung einen Strom durch den Widerstand: U = R · I.','Bei {dat} treibt die Spannung den Strom durch einen Widerstand.','Stell dir {akk} im Stromkreis vor: Die Spannung drückt den Strom, der Widerstand bremst ihn.'],
+'Schaltungen':['Bei {dat} sind mehrere Widerstände in Reihe oder parallel geschaltet.','Bei {dat} hängen mehrere Widerstände zusammen, in Reihe oder nebeneinander.','Stell dir {akk} mit mehreren Bauteilen vor, die hintereinander oder nebeneinander hängen.'],
+'Elektrische Leistung':['Für {akk} gilt P = U · I: Spannung mal Stromstärke.','Für {akk} rechnest du die Leistung aus Spannung mal Strom.','Stell dir {akk} an der Steckdose vor: Spannung mal Strom ist die Leistung.'],
+'Energie und Stromkosten':['Bei {dat} rechnest du die Energie W = P · t und daraus die Kosten.','Bei {dat} rechnest du: Leistung mal Zeit gibt die Energie, die Energie mal Preis gibt die Kosten.','Stell dir vor, {nom} läuft eine Zeit lang. Je länger, desto mehr Strom, und der kostet Geld.'],
+'Freier Fall und Energieerhaltung':['Fällt {nom} aus einer Höhe, wird Lageenergie zu Bewegungsenergie: v = √(2 · g · h).','Fällt {nom} von oben herab, wird die Höhe in Tempo umgewandelt.','Stell dir vor, {nom} fällt von oben herab: Oben viel Höhe, unten viel Tempo.'],
+'Dreisatz':['Bei {dat} rechnest du zuerst auf eine Einheit, dann auf die gesuchte Menge.','Bei {dat} rechnest du erst für 1 Stück, dann für die gesuchte Menge.','Stell dir {akk} vor: Erst für eins ausrechnen, dann für alle.'],
+'Prozentrechnung':['Bei {dat} rechnest du mit Prozenten: G ist das Ganze (100 %), W der Anteil.','Bei {dat} rechnest du mit Prozent: Das Ganze sind 100 %.','Stell dir {akk} vor: Prozent heißt von hundert.'],
+'Zinsrechnung':['Bei {dat} geht es um Kapital, Zinssatz und Zinsen: Z = K · p / 100.','Bei {dat} bringt das Geld Zinsen. Zinsen sind Prozentrechnung mit dem Kapital als Ganzem.','Stell dir {akk} vor: Das Geld darauf bekommt Zinsen wie eine kleine Miete.'],
+'Gleichungen':['Bei {dat} suchst du eine unbekannte Zahl x, indem du auf beiden Seiten dasselbe rechnest.','Bei {dat} suchst du x. Du machst auf beiden Seiten dasselbe.','Stell dir {akk} vor und eine Waage: Beide Seiten müssen gleich bleiben.'],
+'Flächen':['Bei {dat} wird eine Fläche (und der Umfang) aus den Längen berechnet.','Bei {dat} rechnest du aus den Längen die Fläche.','Stell dir {akk} von oben vor: Wie viele Kästchen passen hinein?'],
+'Körper':['Bei {dat} wird das Volumen (und die Oberfläche) aus den Maßen berechnet.','Bei {dat} rechnest du aus den Maßen, wie viel hineinpasst.','Stell dir {akk} vor: Wie viel Platz ist darin?'],
+'Satz des Pythagoras':['Bei {dat} bilden drei Seiten ein rechtwinkliges Dreieck: a² + b² = c².','Bei {dat} gibt es ein rechtwinkliges Dreieck. Aus zwei Seiten rechnest du die dritte.','Stell dir {akk} mit einem rechten Winkel vor: Zwei Seiten kennst du, die dritte suchst du.'],
+'Raumberechnung':['Bei {dat} werden Boden-, Wandfläche und Volumen aus den Maßen berechnet.','Bei {dat} rechnest du aus den Maßen Flächen und Volumen.','Stell dir {akk} als Raum mit vier Wänden vor.']
+};
+/* Gegenstand ist der Handelnde (Kran hebt, Pumpe pumpt): die Rolle bezieht sich dann auf die bewegte Last, nicht auf den Gegenstand selbst */
+const CX_ROLE_ACT={
+'Hubarbeit und Lageenergie':['Hebt {nom} eine Last nach oben, wird Hubarbeit verrichtet: W = m · g · h. Sie steckt danach als Lageenergie in der Last.','Hebt {nom} die Last nach oben, ist das Arbeit. Sie steckt danach als Energie in der Last.','Stell dir {akk} vor, wie {nom} eine Last hochhebt. Oben steckt die Mühe als Energie in der Last.'],
+'Arbeit':['Bewegt {nom} die Last mit einer Kraft über einen Weg, wird Arbeit verrichtet: W = F · s.','Bewegt {nom} die Last mit einer Kraft ein Stück weit, wird Arbeit geleistet.','Stell dir {akk} vor, wie {nom} eine Last ein Stück weit bewegt. Je mehr Kraft und je weiter, desto mehr Arbeit.'],
+'Leistung':['Die Leistung gibt an, wie schnell {nom} die Arbeit erledigt: P = W / t.','Die Leistung sagt, wie schnell {nom} die Arbeit schafft.','Stell dir {akk} vor, wie {nom} schnell oder langsam arbeitet. Schnelleres Arbeiten heißt mehr Leistung.'],
+'Gewichtskraft':['Die Erde zieht an der Last, die {nom} bewegt. Diese Zugkraft ist die Gewichtskraft F_G = m · g.','Die Erde zieht die Last nach unten, die {nom} bewegt. Diese Kraft heißt Gewichtskraft: Masse mal 9,81.','Stell dir {akk} mit seiner Last vor: Die Erde zieht die Last nach unten. Dieses Ziehen ist die Gewichtskraft.']};
+const CX_VEHICLE=/\b(Auto|Autos|Bus|Tempomat|Autobahn|Fahrer)\b/g,CX_VEH2=/\b(Auto|Autos|Bus|Tempomat|Gaspedal|Tacho|Autobahn|Fahrer)\b/g;
+const CX_FILL=(t,c)=>t.replace(/\{(nom|Nom|akk|dat)\}/g,(_,k)=>c.thing[k]);
+/* Kontext für die laufende Aufgabe: Text aus Scan/Blatt (scanCtx) oder Pool. Ohne Text => null (alles bleibt wie bisher). */
+function ctxText(ti,k){
+  if(typeof scanCtx!=='undefined'&&scanCtx&&scanCtx.t===ti&&scanCtx.k===k)return((scanCtx.intro||'')+' '+(scanCtx.q||'')).trim();
+  return (typeof CX_POOLTEXT==='string'?CX_POOLTEXT:'')}
+let CX_POOLTEXT='';
+/* Baut die drei Einleitungen. text: Aufgabentext, given: Zeilen "Größe: Wert Einheit" aus solve() */
+function ctxBuild(text,ti,k,given,m){
+  try{
+    const c=ctxExtract(text);if(!c)return null;
+    const T=TOPICS[ti],role=CX_ROLE[T.name];
+    const g=(given||[]).map(s=>String(s).replace(/\s*\([^)]*\)/g,'').replace(/:\s*/,' = ').replace(/\s+$/,'')).join('; ');
+    const want=String(m.want||'').replace(/\s*\([^)]*\)/g,'').replace(/[?.]$/,'');
+    const rl=c.actor?CX_ROLE_ACT[T.name]:role;
+    const r=c.thing&&rl?rl.map(t=>CX_FILL(t,c)):['','',''];
+    const head=c.head?esc(c.head):'';
+    const sit=c.sit?` Schau auf den Moment ${esc(c.sit)}.`:'';
+    const gp=g?`Gegeben: ${esc(g)}.`:'';
+    const wp=want?` Gesucht: ${esc(want)}.`:'';
+    const out={c,
+      mid:`<h4>📍 Deine Aufgabe konkret</h4><p>${[head,r[0],gp+wp].filter(Boolean).join(' ')}</p>`,
+      easy:`<h4>🎯 Zu deiner Aufgabe</h4><p>${[head,r[1],gp+wp].filter(Boolean).join(' ')}</p>`,
+      baby:[r[2]?esc(r[2]):'',head,sit.trim(),gp].filter(Boolean).join(' ')};
+    return out}catch(_){return null}}
+/* Setzt die Einleitungen in die fertigen Erklärstufen ein. Danach nie "Auto/Bus/…", wenn es nicht im Aufgabentext steht. */
+function ctxApply(lv,cx,text,ti){
+  if(!cx)return lv;
+  const lower=(text||'').toLowerCase();
+  const cleanP=h=>{
+    /* Absatz/Listenpunkte mit Fahrzeug-Wörtern, die nicht im Aufgabentext stehen, entfernen */
+    return String(h).replace(/<(p|li)([^>]*)>([\s\S]*?)<\/\1>/g,(a,tag,at,body)=>{
+      const s=body.replace(/<[^>]*>/g,'');
+      const bad=[...s.matchAll(CX_VEHICLE)].some(mm=>!lower.includes(mm[0].toLowerCase()));
+      return bad?'':a})};
+  const o=[lv[0],lv[1],lv[2]];
+  try{
+    o[0]=cx.mid+cleanP(lv[0]);
+    let e=lv[1];
+    e=e.replace(/Das Fahrzeug wird/g,cx.c.thing?cx.c.thing.Nom+' wird':'Das Fahrzeug wird');
+    o[1]=cx.easy+cleanP(e);
+    o[2]=lv[2].replace(/(<h4>🧸 Stell dir vor …<\/h4>)<p>([\s\S]*?)<\/p>/,(a,h,old)=>{
+      const keep=[...old.replace(/<[^>]*>/g,'').matchAll(CX_VEH2)].every(mm=>lower.includes(mm[0].toLowerCase()))?old:'';
+      return h+'<p>'+sub(cx.baby)+'</p>'+(keep?'<p>'+keep+'</p>':'')});
+    o[2]=cleanP(o[2]);
+    o[0]=sub(o[0]);o[1]=sub(o[1])
+  }catch(_){return lv}
+  return o}
+/* Pool: Erklärstufen zu einem Lösungsschritt (Text der Aufgabe + Schritt-Frage); leer, wenn nichts Sicheres erkannt wurde */
+function ctxPoolHtml(task,o){
+  try{
+    const ti=TOPICS.findIndex(t=>t.name===o.s.t),k=o.m?TOPICS[ti].modes.indexOf(o.m):-1;if(ti<0||k<0)return '';
+    const tx=task.text+' '+o.s.q,given=o.src.map(z=>z.replace(/<[^>]*>/g,''));
+    const cx=ctxBuild(tx,ti,k,given,o.m);if(!cx)return '';
+    const lv=['','',''];
+    try{lv[0]=explainMid(ti,k,o.vals,o.r,o.m,given,[])}catch(_){}try{lv[1]=easy(ti,k,o.vals,o.r)}catch(_){}try{lv[2]=sub(explainBaby(ti,k,o.vals,o.r,o.m))}catch(_){}
+    const z=ctxApply(lv,cx,tx,ti),N=['📘 Normal','💡 Einfach','🧸 Ganz einfach'];
+    return '<div class="pl-ex">'+z.map((h,i)=>h?`<details class="easy l${i}"><summary>${N[i]} erklärt</summary>${h}</details>`:'').join('')+'</div>'
+  }catch(_){return ''}}
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
 </html>
