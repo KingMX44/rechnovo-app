@@ -708,7 +708,7 @@ function ordT(Fl,T,V){
   return r.length>=2?r:T;
 }
 const RXD=/verspätung|um wie viele? (?:minuten|stunden|sekunden)|wie viele (?:minuten|stunden|sekunden)[^.?!]*\b(?:früher|später)\b|zeitunterschied|zu spät|zu früh/;
-const RXT=/nach welcher zeit|in welcher zeit|wie viele (?:sekunden|minuten|stunden)|wann erreicht|wie lange|welche zeit|wie viel zeit|zeit (benötigt|braucht)|(nach|in) wie viel(en?)? (sekunden|minuten|zeit|stunden)|fahrzeit|flugzeit|laufzeit|dauer\b|wie viel zeit/,RXW=/wie vielen metern|bremsweg|anhalteweg|reaktionsweg|wegstrecke|\bweg\b|strecke|wie weit|zurückgelegt|länge|distanz|entfernung(?! von)|umlaufbahn|wie viele (?:kilo)?meter/;
+const RXT=/gesucht\w*:?\s+(?:ist |sind |wird )?(?:die |der |das )?(?:zeit|dauer|fahrzeit)|(?:berechne|bestimme|ermittle)\w* (?:die |der )?(?:zeit|dauer|fahrzeit)|nach welcher zeit|in welcher zeit|wie viele (?:sekunden|minuten|stunden)|wann erreicht|wie lange|welche zeit|wie viel zeit|zeit (benötigt|braucht)|(nach|in) wie viel(en?)? (sekunden|minuten|zeit|stunden)|fahrzeit|flugzeit|laufzeit|dauer\b|wie viel zeit/,RXW=/wie vielen metern|bremsweg|anhalteweg|reaktionsweg|wegstrecke|\bweg\b|strecke|wie weit|zurückgelegt|länge|distanz|entfernung(?! von)|umlaufbahn|wie viele (?:kilo)?meter/;
 /* Hauptkraft plus n gleiche Zusatzkräfte ("... zusätzlich zwei Booster mit je ...") */
 const FW0={ein:1,eine:1,zwei:2,beide:2,beiden:2,drei:3,vier:4,fünf:5,sechs:6};
 function forceTotal(t){
@@ -731,9 +731,9 @@ const mk=(tn,k,vals,desc)=>({t:TOPICS.findIndex(x=>x.name===tn),k,vals,desc,ctx:
    if(/\bzug\b|\blkw\b|güterzug/.test(tl)&&/bahnsteig|brücke|tunnel/.test(tl)&&/sekunde|zeit|dauer|wie lange/.test(tl)&&Sa.length===2&&Va.length===1&&!Ta.length)return [mk('Gleichförmig',2,{s:[base(Sa[0])+base(Sa[1]),'m'],v:[Va[0].n,Va[0].unit]},'Zeit: Weg = Zuglänge + Länge von Bahnsteig, Brücke oder Tunnel')];
    /* zusammengesetzte Bewegung: aus dem Stand beschleunigen, danach mit dem erreichten Tempo konstant weiter */
    {const Aa=Qa.filter(q=>q.kind==='a');
-    if(Aa.length===1&&Ta.length===2&&/aus dem stand|startet|fährt an|anfahr|losfahr|anfangs in ruhe/.test(tl)&&/beschleunig/.test(tl)&&/danach|anschließend|\bdann\b/.test(tl)&&/konstant|gleichbleibend|gleichmäßig|mit diesem tempo|mit dieser geschwindigkeit/.test(tl)&&/gesamt|insgesamt|zurückgelegt|weg|strecke|wie weit/.test(tl)&&!Va.length){
+    if(Aa.length===1&&Ta.length===2&&/aus (?:dem )?stand|aus der ruhe|\bstart(?:et)?\b|fährt an|anfahr|losfahr|anfangs in ruhe/.test(tl)&&/beschleunig/.test(tl)&&/danach|anschließend|\bdann\b/.test(tl)&&/konstant|gleichbleibend|gleichmäßig|mit diesem tempo|mit dieser geschwindigkeit/.test(tl)&&/gesamt|insgesamt|zurückgelegt|weg|strecke|wie weit/.test(tl)&&!Va.length){
      const a=Aa[0].n*(Aa[0].unit==='km/s²'?1000:1),t1=base(Ta[0]),t2=base(Ta[1]),s1=a*t1*t1/2,v=a*t1,s2=v*t2,F=x=>fmt(x);
-     return [{info:`Zusammengesetzte Bewegung, zwei Phasen. Phase 1 (Beschleunigen aus dem Stand): s₁ = ½ · a · t² = ½ · ${F(a)} m/s² · (${F(t1)} s)² = ${F(s1)} m; Endtempo v = a · t = ${F(a)} · ${F(t1)} = ${F(v)} m/s. Phase 2 (konstant): s₂ = v · t = ${F(v)} m/s · ${F(t2)} s = ${F(s2)} m. Gesamtweg: s = ${F(s1)} m + ${F(s2)} m = ${F(s1+s2)} m.`}]}}
+     return [mk('Anfahren und gleichförmig weiterfahren',0,{a:[a,'m/s²'],'t₁':[t1,'s'],'t₂':[t2,'s']},'Zwei Phasen: Anfahren, dann konstant weiter')]}}
    /* Hin- und Rückweg: Durchschnitt = Gesamtweg : Gesamtzeit */
    const leg2=/zuerst|danach|anschließend|\bdann\b|im ersten|im zweiten|erste[nrs]? (?:teil|abschnitt|etappe)/.test(tl)&&Sa.length===2&&Ta.length===2&&Sa.every(q=>q.unit==='km'||q.unit==='m');
    if((/hin\W|zurück|rückweg|rückfahrt/.test(tl)||leg2)&&/durchschnitt|mittlere|insgesamt/.test(tl)&&!/pause|rast/.test(tl.replace(/pausen zählen nicht|ohne pause\w*|ohne zwischenstopp\w*/g,''))){
@@ -2008,6 +2008,9 @@ const MM=[['Wasser H₂O','18'],['Kohlenstoffdioxid CO₂','44'],['Sauerstoff O�
 const pickM=()=>pick(MM.slice(0,11).filter((_,i)=>i!==3));
 const RXZT=[[new RegExp(NUM+'\\s*-?\\s*(?:tagen|tage|tag)\\b'),'Tage'],[new RegExp(NUM+'\\s*-?\\s*(?:monaten|monate|monat)\\b'),'Monate'],[new RegExp(NUM+'\\s*-?\\s*(?:jahren|jahre|jahr)\\b'),'Jahre']];
 const RXF=[[new RegExp(NUM+'\\s*-?\\s*(?:herz|puls|atem)?(?:schläge[n]?|schlag|züge[n]?|zug|mal)?\\s*(?:pro|je|\\/|in der|in einer)\\s*(?:min|minute)\\b'),'1/min'],[new RegExp('(?:herzfrequenz|pulsfrequenz|puls|atemfrequenz|frequenz)\\D{0,22}?'+NUM),'1/min']];
+U.jr={'Jahre':1,'Jahr':1};BASE.jr='Jahre';
+const RXJ=[[new RegExp(NUM+'\\s*-?\\s*(?:jahren|jahre|jahr)\\b'),'Jahre']];
+const FJ=(key,label,ex,cue,unit='Jahre')=>f(key,label,'jr',ex,unit,{rxs:RXJ});
 const FZ=(key,label,ex,cue,unit='Tage')=>f(key,label,'zt',ex,unit,{rxs:RXZT});
 const pctF=(key,label,ex,rxs)=>f(key,label,'pct',ex,'%',rxs?{rxs}:{});
 TOPICS.push(
@@ -2287,21 +2290,21 @@ TOPICS.push(
   ez:x=>['Alle Deckungsbeiträge zusammen bezahlen erst die Fixkosten. Was darüber hinausgeht, ist Gewinn.',[`Deckungsbeitrag je Stück: ${nf(x.p-x.kv)} €.`,`Insgesamt: ${nf(x.p-x.kv)} · ${nf(x.x)} = ${nf((x.p-x.kv)*x.x)} €.`,`Minus Fixkosten: ${nf((x.p-x.kv)*x.x)} − ${nf(x.Kf)} = ${eu((x.p-x.kv)*x.x-x.Kf)}.`],'G = (p − kv) · x − Kf.'],
   rand:()=>({p:[pick([12,20,35]),'€'],kv:[pick([4,7,10]),'€'],Kf:[pick([2000,4000,9000]),'€'],x:[pick([500,1000,2000])]})}]},
 {cat:'Wirtschaft',name:'Lineare Abschreibung',vq:'Lineare Abschreibung berechnen Anschaffungskosten Nutzungsdauer',kw:/abschreib|afa|nutzungsdauer|restwert|anschaffungskosten/,hint:'Lineare Abschreibung verteilt den Wertverlust gleichmäßig: jährliche Abschreibung = (Anschaffungskosten − Restwert) : Nutzungsdauer in Jahren.',words:['„Anschaffungskosten“ = Kaufpreis.','„Restwert“ = Wert am Ende der Nutzung.'],modes:[
- {want:'Jährliche Abschreibung',formula:'AfA = (AK − Restwert) / Nutzungsdauer',ask:/abschreibung|afa|jährlich|pro jahr|wie viel .*jahr/,bonus:7,fields:[f('AK','Anschaffungskosten AK','eur','12000','€',{cue:/anschaffung|kauf|angeschafft|kostet|ak\b/}),f('R','Restwert','eur','2000','€',{cue:/rest|schrott|restwert/,hard:true}),FZ('ND','Nutzungsdauer','5',null,'Jahre')],
-  calc:x=>{need(x.ND>0,'Die Nutzungsdauer muss größer als 0 sein.');need(x.AK>=x.R,'Der Restwert kann nicht größer sein als die Anschaffungskosten.');const nd=x.ND/360;return{extra:[['Wertverlust',`AK − Restwert = ${nf(x.AK)} € − ${nf(x.R)} € = ${eu(x.AK-x.R)}`]],put:`${nf(x.AK-x.R)} € / ${nf(nd)} Jahre`,res:`AfA = ${eu((x.AK-x.R)/nd)} pro Jahr`}},
-  ez:x=>['Das Gerät verliert bis zum Ende seiner Nutzung an Wert. Diesen Verlust verteilst du gleichmäßig auf alle Jahre.',[`Wertverlust gesamt: ${nf(x.AK)} − ${nf(x.R)} = ${nf(x.AK-x.R)} €.`,`Nutzungsdauer: ${nf(x.ND/360)} Jahre.`,`Teile: ${nf(x.AK-x.R)} : ${nf(x.ND/360)} = ${eu((x.AK-x.R)/(x.ND/360))}.`],'AfA = (AK − Restwert) : Nutzungsdauer.'],
+ {want:'Jährliche Abschreibung',formula:'AfA = (AK − Restwert) / Nutzungsdauer',ask:/abschreibung|afa|jährlich|pro jahr|wie viel .*jahr/,bonus:7,fields:[f('AK','Anschaffungskosten AK','eur','12000','€',{cue:/anschaffung|kauf|angeschafft|kostet|ak\b/}),f('R','Restwert','eur','2000','€',{cue:/rest|schrott|restwert/,hard:true}),FJ('ND','Nutzungsdauer','5',null,'Jahre')],
+  calc:x=>{need(x.ND>0,'Die Nutzungsdauer muss größer als 0 sein.');need(x.AK>=x.R,'Der Restwert kann nicht größer sein als die Anschaffungskosten.');const nd=x.ND;return{extra:[['Wertverlust',`AK − Restwert = ${nf(x.AK)} € − ${nf(x.R)} € = ${eu(x.AK-x.R)}`]],put:`${nf(x.AK-x.R)} € / ${nf(nd)} Jahre`,res:`AfA = ${eu((x.AK-x.R)/nd)} pro Jahr`}},
+  ez:x=>['Das Gerät verliert bis zum Ende seiner Nutzung an Wert. Diesen Verlust verteilst du gleichmäßig auf alle Jahre.',[`Wertverlust gesamt: ${nf(x.AK)} − ${nf(x.R)} = ${nf(x.AK-x.R)} €.`,`Nutzungsdauer: ${nf(x.ND)} Jahre.`,`Teile: ${nf(x.AK-x.R)} : ${nf(x.ND)} = ${eu((x.AK-x.R)/(x.ND))}.`],'AfA = (AK − Restwert) : Nutzungsdauer.'],
   rand:()=>({AK:[pick([6000,12000,24000,50000]),'€'],R:[pick([0,1000,2000]),'€'],ND:[pick([3,4,5,8,10]),'Jahre']})},
  {want:'Nutzungsdauer',formula:'ND = (AK − Restwert) / AfA',base:'AfA = (AK − Restwert) / ND',ask:/nutzungsdauer|wie lange|wie viele jahre|abgeschrieben/,bonus:6,fields:[f('AK','Anschaffungskosten AK','eur','12000','€',{cue:/anschaffung|kauf|angeschafft|kostet|ak\b/}),f('R','Restwert','eur','2000','€',{cue:/rest|schrott|restwert/,hard:true}),f('A','Abschreibung je Jahr','eur','2000','€',{cue:/abschreibung|afa|jährlich|pro jahr/,hard:true})],
   calc:x=>{need(x.A>0,'Die Abschreibung muss größer als 0 sein.');return{put:`(${nf(x.AK)} € − ${nf(x.R)} €) / ${nf(x.A)} €`,res:`ND = ${nf((x.AK-x.R)/x.A)} Jahre`}},
   ez:x=>['Wie oft passt die jährliche Abschreibung in den gesamten Wertverlust?',[`Wertverlust: ${nf(x.AK)} − ${nf(x.R)} = ${nf(x.AK-x.R)} €.`,`Teile: ${nf(x.AK-x.R)} : ${nf(x.A)} = ${nf((x.AK-x.R)/x.A)} Jahre.`],'ND = (AK − Restwert) : AfA.'],
   rand:()=>({AK:[pick([6000,12000,24000]),'€'],R:[pick([0,1000,2000]),'€'],A:[pick([1000,1500,2000]),'€']})},
- {want:'Anschaffungskosten AK',formula:'AK = AfA · ND + Restwert',base:'AfA = (AK − Restwert) / ND',ask:/anschaffungskosten|kaufpreis|angeschafft|wie viel .*gekostet|ursprünglich/,bonus:6,fields:[f('A','Abschreibung je Jahr','eur','2000','€',{cue:/abschreibung|afa|jährlich|pro jahr/}),FZ('ND','Nutzungsdauer','5',null,'Jahre'),f('R','Restwert','eur','2000','€',{cue:/rest|schrott|restwert/,hard:true})],
-  calc:x=>({put:`${nf(x.A)} € · ${nf(x.ND/360)} Jahre + ${nf(x.R)} €`,res:`AK = ${eu(x.A*x.ND/360+x.R)}`}),
-  ez:x=>['Über alle Jahre wird der Wertverlust abgeschrieben. Dazu kommt der Restwert, der übrig bleibt.',[`Gesamte Abschreibung: ${nf(x.A)} · ${nf(x.ND/360)} = ${nf(x.A*x.ND/360)} €.`,`Plus Restwert: ${nf(x.A*x.ND/360)} + ${nf(x.R)} = ${eu(x.A*x.ND/360+x.R)}.`],'AK = AfA · ND + Restwert.'],
+ {want:'Anschaffungskosten AK',formula:'AK = AfA · ND + Restwert',base:'AfA = (AK − Restwert) / ND',ask:/anschaffungskosten|kaufpreis|angeschafft|wie viel .*gekostet|ursprünglich/,bonus:6,fields:[f('A','Abschreibung je Jahr','eur','2000','€',{cue:/abschreibung|afa|jährlich|pro jahr/}),FJ('ND','Nutzungsdauer','5',null,'Jahre'),f('R','Restwert','eur','2000','€',{cue:/rest|schrott|restwert/,hard:true})],
+  calc:x=>({put:`${nf(x.A)} € · ${nf(x.ND)} Jahre + ${nf(x.R)} €`,res:`AK = ${eu(x.A*x.ND+x.R)}`}),
+  ez:x=>['Über alle Jahre wird der Wertverlust abgeschrieben. Dazu kommt der Restwert, der übrig bleibt.',[`Gesamte Abschreibung: ${nf(x.A)} · ${nf(x.ND)} = ${nf(x.A*x.ND)} €.`,`Plus Restwert: ${nf(x.A*x.ND)} + ${nf(x.R)} = ${eu(x.A*x.ND+x.R)}.`],'AK = AfA · ND + Restwert.'],
   rand:()=>({A:[pick([1000,2000,3000]),'€'],ND:[pick([3,5,8]),'Jahre'],R:[pick([0,1000,2000]),'€']})},
- {want:'Restwert nach der Nutzungsdauer',formula:'Restwert = AK − AfA · ND',base:'AfA = (AK − Restwert) / ND',ask:/restwert|buchwert|schrottwert|wert nach|noch wert/,bonus:6,fields:[f('AK','Anschaffungskosten AK','eur','12000','€',{cue:/anschaffung|kauf|angeschafft|kostet|ak\b/}),f('A','Abschreibung je Jahr','eur','2000','€',{cue:/abschreibung|afa|jährlich|pro jahr/}),FZ('ND','Nutzungsdauer / vergangene Jahre','5',null,'Jahre')],
-  calc:x=>{const r=x.AK-x.A*x.ND/360;need(r>=-1e-9,'Es kann nicht mehr abgeschrieben werden als die Anschaffungskosten.');return{put:`${nf(x.AK)} € − ${nf(x.A)} € · ${nf(x.ND/360)} Jahre`,res:`Restwert = ${eu(r)}`}},
-  ez:x=>['Jedes Jahr verliert das Gerät einen festen Betrag an Wert. Nach mehreren Jahren ziehst du alles ab.',[`Abschreibung gesamt: ${nf(x.A)} · ${nf(x.ND/360)} = ${nf(x.A*x.ND/360)} €.`,`Rest: ${nf(x.AK)} − ${nf(x.A*x.ND/360)} = ${eu(x.AK-x.A*x.ND/360)}.`],'Restwert = AK − AfA · ND.'],
+ {want:'Restwert nach der Nutzungsdauer',formula:'Restwert = AK − AfA · ND',base:'AfA = (AK − Restwert) / ND',ask:/restwert|buchwert|schrottwert|wert nach|noch wert/,bonus:6,fields:[f('AK','Anschaffungskosten AK','eur','12000','€',{cue:/anschaffung|kauf|angeschafft|kostet|ak\b/}),f('A','Abschreibung je Jahr','eur','2000','€',{cue:/abschreibung|afa|jährlich|pro jahr/}),FJ('ND','Nutzungsdauer / vergangene Jahre','5',null,'Jahre')],
+  calc:x=>{const r=x.AK-x.A*x.ND;need(r>=-1e-9,'Es kann nicht mehr abgeschrieben werden als die Anschaffungskosten.');return{put:`${nf(x.AK)} € − ${nf(x.A)} € · ${nf(x.ND)} Jahre`,res:`Restwert = ${eu(r)}`}},
+  ez:x=>['Jedes Jahr verliert das Gerät einen festen Betrag an Wert. Nach mehreren Jahren ziehst du alles ab.',[`Abschreibung gesamt: ${nf(x.A)} · ${nf(x.ND)} = ${nf(x.A*x.ND)} €.`,`Rest: ${nf(x.AK)} − ${nf(x.A*x.ND)} = ${eu(x.AK-x.A*x.ND)}.`],'Restwert = AK − AfA · ND.'],
   rand:()=>({AK:[pick([12000,24000,50000]),'€'],A:[pick([1000,2000,3000]),'€'],ND:[pick([2,3,4]),'Jahre']})}]},
 
 /* ================= INFORMATIK ================= */
@@ -4903,6 +4906,13 @@ FK({cat:'Atom- und Kernphysik',name:'Energiedosis',vq:'Energiedosis Gray Strahlu
   kw:/energiedosis|dosis|gray|\bgy\b|strahlenbelastung|absorbiert/,
   hint:'Die Energiedosis D gibt an, wie viel Strahlungsenergie E pro Kilogramm Körpermasse m aufgenommen wird: D = E / m. Einheit: Gray (1 Gy = 1 J/kg).',
   f:'D = E/m',v:{D:{l:'Energiedosis D',t:'gy',ex:['0,01','Gy'],ask:/dosis/},E:{l:'absorbierte Energie E',t:'W',ex:['0,7','J'],ask:/energie/},m:{l:'Masse m',t:'m',ex:['70','kg'],ask:/masse/}}});
+FK({cat:'Bewegung und Kraft',name:'Anfahren und gleichförmig weiterfahren',vq:'Anfahren beschleunigen danach konstant Gesamtstrecke',
+  kw:/aus dem stand|aus der ruhe|anfahr|losfahr|startet|fährt an/,
+  hint:'Zwei Phasen: Erst wird aus dem Stand beschleunigt (s₁ = ½ · a · t₁², Endtempo v = a · t₁), danach fährt das Fahrzeug mit diesem Tempo konstant weiter (s₂ = v · t₂). Der Gesamtweg ist s₁ + s₂.',
+  words:['„aus dem Stand“: Das Anfangstempo ist 0.'],
+  f:'s = 0,5*a*t₁^2 + a*t₁*t₂',disp:{},modes:['s','a'],
+  v:{s:{l:'Gesamtweg s',t:'s',ex:['39','m'],ask:/gesamt|insgesamt|zurückgelegt|strecke|weg|wie weit/},a:{l:'Beschleunigung a',t:'a',ex:['2','m/s²'],ask:/beschleunigung/},'t₁':{l:'Beschleunigungszeit t₁',t:'t',ex:['3','s'],cue:/beschleunig|anfahr|aus dem stand|startet/,cuea:/beschleunig|anfahr/},'t₂':{l:'Zeit mit konstantem Tempo t₂',t:'t',ex:['5','s'],cue:/danach|konstant|anschließend|dann|gleichbleibend/,cuea:/konstant|gleichbleibend|weiter/}},
+  note:'Erst das Endtempo v = a · t₁ bestimmen, dann s₁ und s₂ getrennt ausrechnen.'});
 /* Platzhalter „kommt bald“: grau in der Themenliste, bis das Thema gebaut ist. Wird ein Thema gebaut, verschwindet der Platzhalter von selbst (gleicher Name). */
 Object.assign(COMING,{
  'Bewegung und Kraft':['Schiefe Ebene','Waagerechter Wurf','Kräfte zerlegen (Vektoren)','Elastischer Stoß','Trägheitsmoment und Drehimpuls','Keplersche Gesetze','Raketengleichung'],
