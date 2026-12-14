@@ -21,7 +21,7 @@ jobs:
           mkdir app && cd app
           npm init -y >/dev/null
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          mkdir www && cp ../web/* www/
+          mkdir www && cp ../web/*.* www/
           npx cap init Rechnovo de.rechnovo.app --web-dir www
           npx cap add android
           npx cap sync android
