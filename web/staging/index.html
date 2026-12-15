@@ -389,11 +389,12 @@ label.btnl[for=photo]{white-space:nowrap}
 .tw-sub{margin-top:-4px}.tw-sub[hidden]{display:none}.tw-grp{margin:14px 0 4px;color:var(--text2);font-size:.95rem}
 .tw-warn{font-size:.8rem;color:var(--bad);cursor:help}
 </style>
-</head>
-<body><div style="position:sticky;top:0;z-index:99;background:#b45309;color:#fff;text-align:center;font:700 13px/1.4 sans-serif;padding:5px 8px">TESTSTAND (Staging, 15.12.2026, neue Icons) – nicht die offizielle Version</div>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#244E78"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rechnovo"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body><div style="position:sticky;top:0;z-index:99;background:#b45309;color:#fff;text-align:center;font:700 13px/1.4 sans-serif;padding:5px 8px">TESTSTAND (Staging, 15.12.2026, Version 0.1.3 mit mehr Begriffen) – nicht die offizielle Version</div>
+
 <a class="skip" href="#main">Zum Inhalt</a>
 <div class="app">
-<header class="top"><a class="brand" href="#start" id="brand" aria-label="Rechnovo Start"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 82 V34 C22 25.2 29.2 18 38 18 H54 C64.5 18 72 25.5 72 36 V40 C72 49.2 64.8 56 55.5 56 H38 L56.5 74" fill="none" stroke="var(--primary)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M56.5 74 H67 V82 H79" fill="none" stroke="var(--accent)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rechnovo</span><small class="ver">v0.1.1</small></a>
+<header class="top"><a class="brand" href="#start" id="brand" aria-label="Rechnovo Start"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 82 V34 C22 25.2 29.2 18 38 18 H54 C64.5 18 72 25.5 72 36 V40 C72 49.2 64.8 56 55.5 56 H38 L56.5 74" fill="none" stroke="var(--primary)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M56.5 74 H67 V82 H79" fill="none" stroke="var(--accent)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rechnovo</span><small class="ver">v0.1.3</small></a>
 <div class="search"><input type="search" id="q" placeholder="Suchen" autocomplete="off" aria-label="Thema oder Formel suchen"><div id="qRes" class="qres" hidden></div></div>
 <button type="button" id="gearBtn" class="icon" aria-label="Einstellungen" title="Einstellungen">⚙</button><button type="button" id="themeBtn" class="icon" aria-label="Hell oder dunkel umschalten" title="Hell/Dunkel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></header>
 <nav class="nav" id="nav" aria-label="Bereiche">
@@ -417,7 +418,7 @@ label.btnl[for=photo]{white-space:nowrap}
 <li>Foto gerade, scharf, ohne Handschrift und ohne Schatten. Ein PDF ist am besten.</li>
 <li>Pro Foto nur eine Seite.</li>
 <li>Kopf- und Fußzeilen (Seitenzahl, Dateiname) stören nicht.</li></ul></details></div>
-<a class="apk" id="apkLink" href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener"><span aria-hidden="true">⤓</span> Android-App herunterladen (APK, Version 0.1.1)</a>
+<a class="apk" id="apkLink" href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener"><span aria-hidden="true">⤓</span> Android-App herunterladen (APK, Version 0.1.3)</a>
 </section>
 <section id="loesen" class="view" hidden><div id="sheetSlot" class="card" hidden><button type="button" class="ghost" id="sheetBack">◀ Zurück zum Scanner</button></div>
 <div class="vhead"><h2>Aufgaben lösen</h2><p>Wähle ein Fach und ein Thema. Rechnovo zeigt dir den Rechenweg.</p></div>
@@ -483,7 +484,7 @@ label.btnl[for=photo]{white-space:nowrap}
 <div class="card"><h3>Darstellung</h3><div class="seg" id="themeSeg" role="radiogroup" aria-label="Farbschema"><button type="button" data-v="auto">Wie Gerät</button><button type="button" data-v="light">Hell</button><button type="button" data-v="dark">Dunkel</button></div></div>
 <div class="card"><h3>Lernhilfen</h3><label class="sw"><input type="checkbox" id="glOn" checked> Erklär-Fenster für Fachbegriffe (Maus darüber oder antippen)</label></div>
 <div class="card"><h3>Daten auf diesem Gerät</h3><label class="sw"><input type="checkbox" id="histOn" checked> Verlauf speichern</label><p class="hint">Verlauf, eigene Aufgaben und gemerkte Fehlermeldungen bleiben nur auf diesem Gerät. Nichts wird hochgeladen.</p></div>
-<div class="card"><h3>Über Rechnovo</h3><p><b>Rechnovo Version 0.1.1</b> (Testversion). Inhalte und Funktionen werden laufend erweitert und geprüft.</p><p class="apkp"><a href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener">Android-App herunterladen (APK)</a>. Beim Installieren fragt Android, ob Apps aus dieser Quelle erlaubt sind.</p><p>Der Foto-, PDF- und Aufgabenscanner ist noch in der Testphase. Kontrolliere immer den erkannten Text und rechne Ergebnisse gegen.</p><div class="row"><button type="button" class="ghost bugBtn" data-w="Allgemein">Fehler melden</button></div><div id="bugList"></div></div>
+<div class="card"><h3>Über Rechnovo</h3><p><b>Rechnovo Version 0.1.3</b> (Testversion). Inhalte und Funktionen werden laufend erweitert und geprüft.</p><p class="apkp"><a href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener">Android-App herunterladen (APK)</a>. Beim Installieren fragt Android, ob Apps aus dieser Quelle erlaubt sind.</p><p>Der Foto-, PDF- und Aufgabenscanner ist noch in der Testphase. Kontrolliere immer den erkannten Text und rechne Ergebnisse gegen.</p><div class="row"><button type="button" class="ghost bugBtn" data-w="Allgemein">Fehler melden</button></div><div id="bugList"></div></div>
 <div class="card" id="quellen"><h3>Quellen und Lizenzen</h3><ul class="plain">
 <li>Formeln und Tabellenwerte: eigene Zusammenstellung, Zahlenwerte nach frei zugänglichen Referenzen (u. a. NIST, PTB, CODATA, BIPM, Wikipedia). Alle Texte sind selbst formuliert.</li>
 <li>Werte mit dem Hinweis „Richtwert“ sind Näherungen und hängen von Zusammensetzung oder Bedingungen ab.</li>
@@ -491,7 +492,7 @@ label.btnl[for=photo]{white-space:nowrap}
 <li>Texterkennung: Tesseract.js (Apache 2.0). PDF-Lesen: pdf.js (Apache 2.0).</li></ul></div></section>
 </main>
 <div id="bugDlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="bugH"><div class="dlgc card"><h3 id="bugH">Fehler melden</h3><p class="hint">Beschreibe kurz, was nicht stimmt. Die Angaben zur Aufgabe hängt Rechnovo selbst an.</p><textarea id="bugTxt" rows="3" placeholder="z. B. Das Ergebnis müsste 12,5 m/s sein."></textarea><details><summary>Das wird mitgeschickt</summary><pre id="bugCtx"></pre></details><div class="row"><button type="button" class="go" id="bugMail">Per E-Mail senden</button><button type="button" class="go" id="bugShare">Teilen (z. B. WhatsApp)</button><button type="button" id="bugCopy" class="ghost">Kopieren</button><button type="button" id="bugKeep" class="ghost">Auf dem Gerät merken</button><button type="button" id="bugX" class="ghost">Abbrechen</button></div><div id="bugMsg" aria-live="polite" class="hint"></div></div></div>
-<p class="verfoot">Rechnovo · Version 0.1.1 (Testversion)</p>
+<p class="verfoot">Rechnovo · Version 0.1.3 (Testversion)</p>
 <div id="glTip" class="gltips" aria-live="polite"></div>
 </div>
 
@@ -5106,8 +5107,8 @@ function twCalc(f){
  return{out:outs[0],ins}}
 function twCalcHtml(f,c,id){
  const rows=c.ins.map((v,i)=>{const d=v[0]==='π'?String(Math.PI):v[0]==='g'&&v[3]==='c'?'9,81':'';
-  return `<label class="tw-in"><span><b>${twE(v[0])}</b> ${twE(v[1])}${v[2]?' in '+twE(v[2]):''}</span><input type="text" inputmode="decimal" data-s="${twE(v[0])}" value="${d.replace('.',',')}" placeholder="Wert"></label>`}).join('');
- return `<div class="tw-calc card" data-f="${id}"><div class="tw-ct">Rechner</div>${rows}<div class="tw-out"><b>${twE(c.out[0])}</b> ${twE(c.out[1])} = <span class="tw-res" data-v="">–</span> ${twE(c.out[2])}</div></div>`}
+  return `<label class="tw-in"><span><b>${twSym(v[0])}</b> ${twE(v[1])}${v[2]?' in '+twE(v[2]):''}</span><input type="text" inputmode="decimal" data-s="${twE(v[0])}" value="${d.replace('.',',')}" placeholder="Wert"></label>`}).join('');
+ return `<div class="tw-calc card" data-f="${id}"><div class="tw-ct">Rechner</div>${rows}<div class="tw-out"><b>${twSym(c.out[0])}</b> ${twE(c.out[1])} = <span class="tw-res" data-v="">–</span> ${twE(c.out[2])}</div></div>`}
 function twCalcWire(box,f,c){
  const res=box.querySelector('.tw-res'),inp=[...box.querySelectorAll('input')];
  const run=()=>{const env={};let miss=false;inp.forEach(i=>{const s=i.value.trim().replace(/\./g,i.value.includes(',')?'':'.').replace(',','.');
@@ -5116,11 +5117,21 @@ function twCalcWire(box,f,c){
   const r=twEval(f.a,env);if(!isFinite(r)){res.textContent='nicht berechenbar';res.dataset.v='';res.className='tw-res err';return}
   res.dataset.v=String(r);res.textContent=twNum(r);res.className='tw-res'};
  inp.forEach(i=>i.addEventListener('input',run));run()}
+/* Schreibweise aus der Cue-Datenbank lesbar machen (x_bar → x̄, A_1 → A₁ als Tiefstellung) und interne Notizen entfernen */
+const TWGR={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',eta:'η',theta:'θ',lambda:'λ',mu:'μ',rho:'ρ',sigma:'σ',omega:'ω',phi:'φ',pi:'π',tau:'τ'};
+function twSym(t){let h=twE(t);
+  h=h.replace(/\b([A-Za-z])_bar\b/g,'$1̄');
+  h=h.replace(/\b(alpha|beta|gamma|Delta|delta|eta|theta|lambda|mu|rho|sigma|omega|phi|tau)\b/g,m=>TWGR[m]);
+  h=h.replace(/([A-Za-zα-ωΔ])_\{([^}]+)\}/g,'$1<sub>$2</sub>').replace(/([A-Za-zα-ωΔ])_\(([^()]+)\)/g,'$1<sub>$2</sub>');
+  h=h.replace(/([A-Za-zα-ωΔ̄]+)_([A-Za-z0-9äöüÄÖÜ]+)/g,'$1<sub>$2</sub>');
+  return h}
+const TWX=/\b(AST|Pilot|Draft|Drafts|Schema|Unit-Schema|scale_to_si|Datenbank|Parser|JSON|item_id)\b/;
+function twClean(t){if(!t)return t;const s=String(t).split(/(?<=[.;])\s+/).filter(x=>!TWX.test(x));return s.join(' ').trim()}
 function twItemHtml(it,idx){
  const fs=(it.f||[]).map((f,k)=>{const c=twCalc(f);
-  const vars=f.v.length?`<ul class="tw-vars">${f.v.map(v=>`<li><b>${twE(v[0])}</b> – ${twE(v[1])}${v[2]?' ('+twE(v[2])+')':''}</li>`).join('')}</ul>`:'';
-  return `<div class="tw-f"><span class="formula">${twE(f.p)}</span>${vars}${f.g?`<p class="hint">Gilt, wenn: ${twE(f.g)}</p>`:''}${c?twCalcHtml(f,c,idx+'-'+k):''}</div>`}).join('');
- return `<details class="tw-item card" data-i="${idx}"><summary><span class="tw-t">${twE(it.n)}</span><span class="tw-tag">${twE(TW.subjects[it.s])} · ${twE(it.t)}</span></summary><p class="tw-d">${twE(it.d)}</p>${fs}</details>`}
+  const vars=f.v.length?`<ul class="tw-vars">${f.v.map(v=>`<li><b>${twSym(v[0])}</b> – ${twSym(twClean(v[1]))}${v[2]?' ('+twSym(v[2])+')':''}</li>`).join('')}</ul>`:'';
+  return `<div class="tw-f"><span class="formula">${twSym(f.p)}</span>${vars}${twClean(f.g)?`<p class="hint">Gilt, wenn: ${twSym(twClean(f.g))}</p>`:''}${c?twCalcHtml(f,c,idx+'-'+k):''}</div>`}).join('');
+ return `<details class="tw-item card" data-i="${idx}"><summary><span class="tw-t">${twE(it.n)}</span><span class="tw-tag">${twE(TW.subjects[it.s])} · ${twE(it.t)}</span></summary><p class="tw-d">${twSym(twClean(it.d))}</p>${fs}</details>`}
 function twTable(head,rows,cls){return `${head.length>2?`<p class="swipe" aria-hidden="true">↔ Tabelle seitlich wischen</p>`:``}<div class="tw-scroll"><table class="tw-tab ${cls||''}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function twBoilHtml(){
  const B=TW.boil,f=twNum;
@@ -5187,7 +5198,7 @@ function twSolveMount(el,sub){
  function render(){
   const q=qi.value,g={};all.filter(x=>twMatch(x.it,q)).forEach(x=>(g[x.it.t]=g[x.it.t]||[]).push(x));
   const keys=Object.keys(g);
-  body.innerHTML=keys.length?keys.map(t=>`<h3 class="tw-grp">${twE(t)}</h3>`+g[t].map(x=>`<details class="tw-item card" open data-i="${x.i}"><summary><span class="tw-t">${twE(x.it.n)}</span></summary><p class="tw-d">${twE(x.it.d)}</p>${x.fs.map(([f,k,c])=>`<div class="tw-f"><span class="formula">${twE(f.p)}</span>${twCalcHtml(f,c,x.i+'-'+k)}</div>`).join('')}</details>`).join('')).join(''):'<p class="hint">Dazu gibt es hier noch keine Formel mit Rechner. Versuche ein anderes Wort.</p>';
+  body.innerHTML=keys.length?keys.map(t=>`<h3 class="tw-grp">${twE(t)}</h3>`+g[t].map(x=>`<details class="tw-item card" open data-i="${x.i}"><summary><span class="tw-t">${twE(x.it.n)}</span></summary><p class="tw-d">${twE(x.it.d)}</p>${x.fs.map(([f,k,c])=>`<div class="tw-f"><span class="formula">${twSym(f.p)}</span>${twCalcHtml(f,c,x.i+'-'+k)}</div>`).join('')}</details>`).join('')).join(''):'<p class="hint">Dazu gibt es hier noch keine Formel mit Rechner. Versuche ein anderes Wort.</p>';
   body.querySelectorAll('.tw-calc').forEach(b=>{const [i,k]=b.dataset.f.split('-').map(Number),f=TW.items[i].f[k];twCalcWire(b,f,twCalc(f))})}
  let tm;qi.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,120)});
  render()}
@@ -5497,6 +5508,466 @@ add('Übertragungszeit','Die Zeit, um eine Datenmenge zu senden: Datenmenge gete
 add('Kompression','Daten werden so umgeschrieben, dass sie weniger Speicher brauchen.',['komprimieren','komprimiert'],'',['Dateiformat']);
 add('Logikgatter','Ein Baustein, der aus Eingangswerten 0 und 1 einen Ausgang berechnet, zum Beispiel UND, ODER, NICHT.',['Gatter'],'',['Bit']);
 })();
+/* Fachbegriffe aus Tafelwerk und Rechnern (eigene Formulierungen, 15.12.2026). Wortformen erkennt 23-tooltips.js selbst, daher nur Grundformen. */
+(function(){
+const add=(k,d,a,s,r)=>{if(GL[k]){if(a)GL[k].a=[...new Set((GL[k].a||[]).concat(a))];if(r)GL[k].r=[...new Set((GL[k].r||[]).concat(r))];return}GL[k]={d,a:a||[],s:s||'',r:r||[]}};
+/* ===== Mathe: Rechenverben und Grundrechenarten ===== */
+add('addieren','Zahlen zusammenzählen. Das Ergebnis heißt Summe, die Zahlen davor heißen Summanden.',['Addition','Addierung'],'+',['Summe','Summand','subtrahieren']);
+add('subtrahieren','Eine Zahl von einer anderen abziehen. Das Ergebnis heißt Differenz.',['Subtraktion','abziehen'],'−',['Differenz','Minuend','Subtrahend','addieren']);
+add('multiplizieren','Eine Zahl mehrfach zu sich selbst zählen, also „malnehmen“. 4 · 3 heißt, 4 genau dreimal zusammenzuzählen. Das Ergebnis ist das Produkt.',['Multiplikation','malnehmen'],'·',['Produkt','Faktor','dividieren']);
+add('dividieren','Eine Zahl in gleich große Teile aufteilen oder fragen, wie oft eine Zahl in eine andere passt. Das Ergebnis heißt Quotient, die Umkehrung ist das Multiplizieren.',['Division','teilen','geteilt'],':',['Quotient','Dividend','Divisor','multiplizieren']);
+add('kürzen','Zähler und Nenner eines Bruchs durch dieselbe Zahl teilen. Der Wert des Bruchs bleibt gleich, die Zahlen werden nur kleiner.',['Kürzung'],'',['Bruch','erweitern','Teiler']);
+add('erweitern','Zähler und Nenner eines Bruchs mit derselben Zahl malnehmen. Der Wert bleibt gleich, so bekommt man zum Beispiel einen gemeinsamen Nenner.',['Erweiterung'],'',['Bruch','kürzen','Hauptnenner']);
+add('umformen','Eine Gleichung oder einen Term so verändern, dass er anders aussieht, aber dasselbe bedeutet. Meist stellt man so eine gesuchte Größe frei.',['Umformung','umgeformt'],'',['Äquivalenzumformung','Umstellen','Gleichung']);
+add('Runden','Eine Zahl auf weniger Stellen kürzen und dabei die nächstliegende Zahl nehmen. Ab 5 in der nächsten Stelle wird aufgerundet, darunter abgerundet.',['runden','aufrunden','abrunden','Rundung','gerundet'],'',['Näherung','Dezimalstelle','Schätzen']);
+add('Umstellen','Eine Formel so umformen, dass die gesuchte Größe allein auf einer Seite steht.',['umstellen','Umstellung','nach … umstellen'],'',['umformen','Äquivalenzumformung','Gleichung']);
+add('Umrechnen','Eine Größe in eine andere Einheit übertragen, ohne ihren Wert zu ändern, zum Beispiel Meter in Kilometer.',['umrechnen','Umrechnung'],'',['Einheit','Vorsilbe','Grundeinheit']);
+add('Schätzen','Mit grob gerundeten Zahlen im Kopf eine ungefähre Antwort finden, um das genaue Ergebnis auf Sinn zu prüfen.',['schätzen','Schätzung','Überschlag'],'',['Runden','Näherung','Größenordnung']);
+add('Näherung','Ein Wert, der nahe am genauen Wert liegt, aber nicht ganz stimmt. Er ist einfacher zu berechnen.',['Näherungswert','näherungsweise'],'≈',['Runden','Schätzen']);
+add('Median',null,['Zentralwert'],'',[]);
+add('Mittelwert',null,['arithmetisches Mittel','arithmetische Mittel','Durchschnitt','Durchschnittswert','mittlerer Wert'],'',['Summe','Median','Standardabweichung']);
+add('geometrisches Mittel','Die n-te Wurzel aus dem Produkt von n Zahlen. Es passt zu Wachstumsfaktoren, weil es den gleichbleibenden Faktor liefert, der dasselbe Gesamtwachstum ergibt.',['geometrische Mittel'],'',['Mittelwert','Wurzel','Wachstumsfaktor']);
+add('gewichtetes Mittel','Ein Mittelwert, bei dem manche Werte mehr zählen als andere. Jeder Wert wird mit seinem Gewicht malgenommen, die Summe wird durch die Gewichtssumme geteilt.',['gewichteter Mittelwert','gewichtete Mittel'],'',['Mittelwert','Anteil','Häufigkeit']);
+add('Modus','Der Wert, der in einer Datenreihe am häufigsten vorkommt.',['Modalwert'],'',['Häufigkeit','Median','Mittelwert']);
+add('Spannweite','Der Abstand zwischen dem größten und dem kleinsten Wert einer Datenreihe. Sie zeigt, wie weit die Werte auseinanderliegen.',[],'R = x_max − x_min',['Datenreihe','Streuung','Differenz']);
+add('Streuung','Beschreibt, wie weit die einzelnen Werte einer Datenreihe um die Mitte verteilt sind.',['streuen'],'',['Spannweite','Standardabweichung','Varianz']);
+add('Varianz','Der Mittelwert der quadrierten Abstände aller Werte zum Mittelwert. Sie ist das Quadrat der Standardabweichung.',[],'s²',['Standardabweichung','Streuung','quadrieren']);
+add('Standardabweichung','Ein Maß dafür, wie stark Werte typischerweise vom Mittelwert abweichen. Man bildet sie als Wurzel aus der Varianz.',['Stichprobenstandardabweichung','Abweichung'],'s',['Varianz','Mittelwert','Streuung']);
+add('Quartil','Eine der drei Grenzen, die die geordnete Datenreihe in vier gleich große Teile schneiden. Das mittlere Quartil ist der Median.',['Quartile','Quartil-Konvention'],'Q₁, Q₃',['Median','Interquartilsabstand','Datenreihe']);
+add('Interquartilsabstand','Der Abstand zwischen dem oberen und dem unteren Quartil. Darin liegt die mittlere Hälfte der Daten.',[],'IQR = Q₃ − Q₁',['Quartil','Spannweite','Streuung']);
+add('Stichprobe','Eine kleine Auswahl aus einer größeren Gesamtheit, an der man Eigenschaften der Gesamtheit abschätzt.',['Stichproben','Stichprobenumfang','Stichprobenwert','Stichprobenmittelwert'],'n',['Statistik','Mittelwert','Häufigkeit']);
+add('Statistik','Das Sammeln, Ordnen und Auswerten von Daten, zum Beispiel mit Mittelwert, Median und Streuung.',['statistisch'],'',['Datenreihe','Stichprobe','Mittelwert']);
+add('Kombinatorik','Das Zählen von Möglichkeiten: Wie viele Anordnungen oder Auswahlen gibt es?',['Kombination','Kombinationen'],'',['Fakultät','Produktregel','Wahrscheinlichkeit']);
+add('Produktregel','Wenn ein Vorgang aus mehreren Schritten besteht, malnimmt man die Anzahl der Möglichkeiten jedes Schritts, um alle Gesamtmöglichkeiten zu erhalten.',['Zählprinzip'],'',['Kombinatorik','Produkt','Fakultät']);
+add('Fakultät','Das Produkt aller natürlichen Zahlen von 1 bis n. Sie gibt an, auf wie viele Arten man n verschiedene Dinge anordnen kann.',['Permutation','Fakultäten'],'n!',['Kombinatorik','natürliche Zahl','Produkt']);
+add('Gegenereignis','Das, was passiert, wenn ein Ereignis nicht eintritt. Seine Wahrscheinlichkeit ist 1 minus der Wahrscheinlichkeit des Ereignisses.',['Gegenwahrscheinlichkeit'],'P(Ā) = 1 − P(A)',['Ereignis','Wahrscheinlichkeit','Differenz']);
+add('Wahrscheinlichkeitsrechnung','Der Teil der Mathematik, der berechnet, wie wahrscheinlich Ereignisse bei Zufall sind.',[],'',['Wahrscheinlichkeit','Ereignis','Kombinatorik']);
+add('bedingte Wahrscheinlichkeit','Die Wahrscheinlichkeit eines Ereignisses, wenn man schon weiß, dass ein anderes eingetreten ist.',['Bedingte Wahrscheinlichkeit'],'P(A|B)',['Wahrscheinlichkeit','Ereignis','Unabhängigkeit']);
+add('Unabhängigkeit','Zwei Ereignisse sind unabhängig, wenn das Eintreten des einen die Wahrscheinlichkeit des anderen nicht verändert. Dann multipliziert man die Wahrscheinlichkeiten.',['unabhängig'],'',['Ereignis','Wahrscheinlichkeit','Schnittwahrscheinlichkeit']);
+add('Schnittwahrscheinlichkeit','Die Wahrscheinlichkeit, dass zwei Ereignisse beide eintreten.',[],'P(A ∩ B)',['Wahrscheinlichkeit','Unabhängigkeit','Ereignis']);
+add('Ableitung','Gibt an, wie stark sich eine Funktion an einer Stelle ändert. Grafisch ist sie die Steigung der Tangente an den Graphen.',['ableiten','Ableitungsregel','Ableitungsregeln','Differentialrechnung'],"f′(x)",['Steigung','Differenzenquotient','Funktion']);
+add('Differenzenquotient','Der Quotient aus der Änderung des Funktionswerts und der Änderung von x. Er gibt die mittlere Steigung zwischen zwei Punkten an.',[],'Δy / Δx',['Steigung','Ableitung','Quotient']);
+add('Potenzregel','Beim Ableiten von xⁿ senkt man die Hochzahl um 1 und nimmt die alte Hochzahl als Faktor davor.',[],'(xⁿ)′ = n · xⁿ⁻¹',['Ableitung','Exponent','Potenz']);
+add('Integral','Die Fläche zwischen dem Graphen einer Funktion und der x-Achse in einem Bereich. Flächen unter der Achse zählen negativ.',['Integralrechnung','integrieren','integrierbar','Flächenbilanz'],'∫',['Stammfunktion','Funktion','Intervall']);
+add('Stammfunktion','Eine Funktion, deren Ableitung die gegebene Funktion ergibt. Man braucht sie, um ein Integral auszurechnen.',['Stammfunktionen'],'F(x)',['Integral','Ableitung','Funktion']);
+add('Exponentialfunktion','Eine Funktion, bei der die Variable im Exponenten steht. Sie wächst oder fällt um einen festen Faktor pro Schritt.',['Exponentialfunktionen','exponentiell','Exponentialgleichung','Exponentialgleichungen'],'y = a · bˣ',['Wachstumsfaktor','Logarithmus','Exponent']);
+add('Logarithmus','Die Umkehrung des Potenzierens: Er gibt an, mit welcher Hochzahl man die Basis potenzieren muss, um eine Zahl zu erhalten. log₁₀(1000) = 3.',['Logarithmen','logarithmisch','Logarithmusargument','Logarithmuswert'],'log',['Exponent','Basis','Potenz']);
+add('dekadischer Logarithmus','Der Logarithmus zur Basis 10. Er sagt, wie viele Zehnerpotenzen eine Zahl hat. Auf dem Taschenrechner steht er als log.',['negativer dekadischer Logarithmus','Zehnerlogarithmus'],'lg',['Logarithmus','Zehnerpotenz','pH-Wert']);
+add('natürlicher Logarithmus','Der Logarithmus zur Basis e = 2,718. Er tritt bei Wachstum und Zerfall auf, auf dem Taschenrechner steht er als ln.',['natürliche Logarithmus'],'ln',['Logarithmus','Exponentialfunktion','Basis']);
+add('Wachstumsfaktor','Der Faktor, mit dem man einen Wert malnimmt, um den nächsten Zeitschritt zu erhalten. Bei 5 % Wachstum ist er 1,05.',['Wachstumsfaktoren','Änderungsfaktor','Änderungsfaktoren','Zerfallsfaktor'],'q',['Prozent','Exponentialfunktion','Wachstumsrate']);
+add('lineares Wachstum','Ein Wachstum, bei dem in jedem Schritt immer derselbe Betrag dazukommt. Der Graph ist eine Gerade.',['linearer Wachstum','linear'],'',['Lineare Funktion','Steigung','exponentielles Wachstum']);
+add('exponentielles Wachstum','Ein Wachstum, bei dem der Wert in jedem Schritt mit demselben Faktor malgenommen wird. Es wird immer schneller.',['Wachstumsmodell','Zerfallsmodell'],'',['Wachstumsfaktor','Exponentialfunktion','Zinseszins']);
+add('Folge','Eine geordnete Liste von Zahlen, bei der jede Zahl eine feste Position hat.',['Zahlenfolge','Zahlenliste','Folgenglied','Glied','Glieder'],'aₙ',['arithmetische Folge','geometrische Folge','Index']);
+add('Index','Eine kleine Zahl am Formelzeichen, die angibt, welches Glied oder welchen Zustand man meint, zum Beispiel v₀ für den Anfangswert.',['Indizes','Positionsindex'],'',['Folge','Formelzeichen']);
+add('arithmetische Folge','Eine Folge, bei der von Glied zu Glied immer dieselbe Zahl addiert wird.',['arithmetische Folgen'],'aₙ = a₁ + (n − 1) · d',['Folge','addieren','lineares Wachstum']);
+add('geometrische Folge','Eine Folge, bei der jedes Glied durch Malnehmen mit demselben Faktor aus dem vorigen entsteht.',['geometrische Folgen'],'aₙ = a₁ · qⁿ⁻¹',['Folge','multiplizieren','exponentielles Wachstum']);
+add('Vektor','Eine Größe mit Betrag und Richtung, zum Beispiel eine Kraft. Man zeichnet sie als Pfeil und schreibt sie mit Komponenten.',['Vektoren','vektoriell'],'v⃗',['Komponente','Betrag','Kraft']);
+add('Komponente','Ein Teil eines Vektors in einer Richtung, zum Beispiel der waagerechte oder senkrechte Anteil einer Kraft.',['Komponenten','Kraftkomponente'],'',['Vektor','Sinus','Kosinus']);
+add('Intervall','Ein zusammenhängender Bereich von Zahlen zwischen zwei Grenzen.',['Intervallanfang','Intervallende','Zeitintervall'],'[a; b]',['Funktion','Definitionsbereich']);
+add('Definitionsbereich','Alle Zahlen, die man in eine Funktion oder Formel einsetzen darf, ohne dass etwas Unmögliches passiert, etwa durch 0 zu teilen.',['Definitionsbedingung','Definitionsbedingungen'],'D',['Funktion','Intervall','Wertebereich']);
+add('Wertebereich','Alle Ergebnisse, die eine Funktion annehmen kann.',['Wertemenge'],'W',['Funktion','Definitionsbereich']);
+add('Wertetabelle','Eine Tabelle, die zu ausgewählten x-Werten die passenden y-Werte einer Funktion auflistet.',[],'',['Funktion','Graph','Koordinatensystem']);
+add('Abszisse','Die waagerechte Achse eines Koordinatensystems, meist die x-Achse.',['x-Achse'],'x',['Koordinatensystem','Ordinate']);
+add('Ordinate','Die senkrechte Achse eines Koordinatensystems, meist die y-Achse.',['y-Achse'],'y',['Koordinatensystem','Abszisse']);
+add('Ursprung','Der Punkt, an dem sich beide Achsen eines Koordinatensystems schneiden, mit den Koordinaten (0 | 0).',['Nullpunkt'],'O',['Koordinatensystem','Abszisse']);
+add('Schnittpunkt','Der Punkt, an dem sich zwei Linien oder Graphen treffen. Dort haben beide dieselben Koordinaten.',['Schnittpunkte'],'',['Gleichungssystem','Graph','Gerade']);
+add('Steigungsdreieck','Ein kleines rechtwinkliges Dreieck an einer Geraden. Senkrechte Seite durch waagerechte Seite ergibt die Steigung.',[],'m = Δy / Δx',['Steigung','Gerade','Quotient']);
+add('Scheitelpunktform','Eine Schreibweise der Parabel, an der man den Scheitelpunkt direkt ablesen kann.',[],'y = a(x − d)² + e',['Parabel','Scheitelpunkt','quadratische Gleichung']);
+add('Normalform','Die Standardschreibweise einer quadratischen Gleichung: alles steht links nach Potenzen geordnet, rechts steht 0, und x² hat den Faktor 1.',[],'x² + px + q = 0',['quadratische Gleichung','p-q-Formel','Polynom']);
+add('quadratische Ergänzung','Ein Verfahren, bei dem man eine Gleichung so ergänzt, dass links ein Binom im Quadrat entsteht, um sie lösen zu können.',['Ergänzung'],'',['binomische Formel','quadratische Gleichung','Scheitelpunktform']);
+add('Linearfaktor','Ein Klammerausdruck (x − x₀), der durch eine Nullstelle entsteht. Ein Polynom lässt sich als Produkt solcher Faktoren schreiben.',['Linearfaktoren'],'',['Nullstelle','Polynom','Faktor']);
+add('Zahlengerade','Eine Gerade, auf der jede Zahl einen festen Platz hat. Rechts liegen größere, links kleinere Zahlen.',[],'',['reelle Zahl','Betrag','Vorzeichen']);
+add('Gegenzahl','Die Zahl mit demselben Betrag, aber umgekehrtem Vorzeichen. Zusammen ergeben beide null.',[],'−a',['Vorzeichen','Betrag','Kehrwert']);
+add('Vorzeichenregel','Zwei gleiche Vorzeichen ergeben beim Malnehmen und Teilen Plus, zwei verschiedene ergeben Minus.',['Vorzeichenregeln','Vorzeichenkonvention'],'',['Vorzeichen','multiplizieren','dividieren']);
+add('Dezimalstelle','Eine Ziffer rechts vom Komma. Die erste Stelle zählt Zehntel, die zweite Hundertstel und so weiter.',['Dezimalstellen','Nachkommastelle','Nachkommastellen','Ziffer','Ziffern'],'',['Dezimalzahl','Stellenwert','Runden']);
+add('Rechenregel','Eine feste Vereinbarung, in welcher Reihenfolge und auf welche Art gerechnet wird, damit das Ergebnis eindeutig ist.',['Rechenregeln','Reihenfolge'],'',['Punkt vor Strich','Klammer','Distributivgesetz']);
+add('Distributivgesetz','Man darf eine Summe mit einer Zahl malnehmen, indem man jeden Summanden einzeln malnimmt. Das ist die Grundlage fürs Ausmultiplizieren und Ausklammern.',['Verteilungsgesetz'],'a(b + c) = ab + ac',['ausmultiplizieren','ausklammern','Summand']);
+add('Kommutativgesetz','Bei Addition und Multiplikation darf man die Zahlen vertauschen, ohne dass sich das Ergebnis ändert.',['Vertauschungsgesetz'],'a + b = b + a',['addieren','multiplizieren','Assoziativgesetz']);
+add('Assoziativgesetz','Bei Addition und Multiplikation darf man beliebig zusammenfassen, welche Zahlen zuerst gerechnet werden.',['Verbindungsgesetz'],'(a + b) + c = a + (b + c)',['Klammer','Kommutativgesetz','addieren']);
+add('Hauptnenner','Der gemeinsame Nenner mehrerer Brüche, am besten der kleinste mögliche. So lassen sich die Brüche addieren oder vergleichen.',['gemeinsamer Nenner','gemeinsamen Nenner','gleichnamig','ungleichnamig'],'',['Bruch','erweitern','kgV']);
+add('Primfaktorzerlegung','Eine Zahl als Produkt von Primzahlen schreiben. Daraus lassen sich ggT und kgV bestimmen.',['Primfaktoren','zerlegen'],'',['Primzahl','ggT','kgV']);
+add('ggT','Die größte Zahl, durch die zwei Zahlen ohne Rest teilbar sind. Man braucht ihn zum Kürzen von Brüchen.',['größter gemeinsamer Teiler'],'',['Teiler','kürzen','kgV']);
+add('kgV','Die kleinste Zahl, die ein Vielfaches von zwei Zahlen ist. Sie dient als gemeinsamer Nenner.',['kleinstes gemeinsames Vielfaches'],'',['Vielfaches','Hauptnenner','ggT']);
+add('Teilbarkeit','Eine Zahl ist durch eine andere teilbar, wenn beim Dividieren kein Rest bleibt.',['teilbar'],'',['Teiler','Rest','dividieren']);
+add('Proportionalitätsfaktor','Die feste Zahl, mit der man eine Größe malnimmt, um die andere zu erhalten. Bei y = k · x ist es k.',['Proportionalitätskonstante'],'k',['Proportional','Quotient','Steigung']);
+add('Promille','Ein Tausendstel. 5 ‰ bedeuten 5 von 1000, also 0,5 %.',['Promillewert'],'‰',['Prozent','Anteil','Bruch']);
+add('Prozentpunkt','Der Unterschied zwischen zwei Prozentwerten. Von 3 % auf 5 % sind es 2 Prozentpunkte.',['Prozentpunkte'],'',['Prozent','Differenz','Prozentsatz']);
+add('Prozentrechnung','Das Rechnen mit Anteilen von hundert. Dabei hängen Grundwert, Prozentsatz und Prozentwert zusammen.',['Prozentzahl'],'',['Grundwert','Prozentsatz','Prozentwert']);
+add('Maßstabszahl','Die Zahl, die angibt, wie oft Längen in der Wirklichkeit größer sind als auf der Karte oder Zeichnung. Bei 1 : 500 ist sie 500.',['Maßstabzahl'],'',['Maßstab','Ähnlichkeit','Verhältnis']);
+add('Größenordnung','Die Zehnerpotenz, die zu einer Zahl passt. Sie sagt, ob etwas in Tausendern, Millionen oder Tausendsteln liegt.',['Größenordnungen'],'',['Zehnerpotenz','Schätzen','Vorsilbe']);
+add('wissenschaftliche Schreibweise','Eine Zahl als Produkt aus einer Zahl zwischen 1 und 10 und einer Zehnerpotenz, zum Beispiel 3,0 · 10⁸.',['Exponentialschreibweise','Gleitkommazahl'],'a · 10ⁿ',['Zehnerpotenz','Exponent','Größenordnung']);
+add('Zahlenwert','Die Zahl, die vor der Einheit steht. Bei 5 m ist der Zahlenwert 5.',['Wert','Werte'],'',['Einheit','Größe','Messgröße']);
+add('Dimension','Die Art einer Größe, etwa Länge, Zeit oder Masse. Nur Größen mit gleicher Dimension darf man addieren.',['Größenart','dimensionslos'],'',['Größe','Einheit','Formelzeichen']);
+add('Kante','Die Linie, an der zwei Flächen eines Körpers zusammenstoßen.',['Kanten','Kantenlänge','Kantenrichtungen'],'a',['Würfel','Quader','Seitenfläche']);
+add('Seitenfläche','Eine der ebenen Flächen, die einen Körper begrenzen.',['Seitenflächen','Teilfläche','Wandfläche'],'',['Oberfläche','Kante','Mantelfläche']);
+add('Raumdiagonale','Die Strecke durch das Innere eines Quaders von einer Ecke zur gegenüberliegenden.',['Raumdiagonalen'],'d = √(a² + b² + c²)',['Diagonale','Quader','Satz des Pythagoras']);
+add('Kreisbogen','Ein Stück der Kreislinie zwischen zwei Punkten. Seine Länge hängt vom Mittelpunktswinkel ab.',['Bogenlänge','Bogen'],'b',['Kreisumfang','Winkel','Bogenmaß']);
+add('Kreissektor','Ein Ausschnitt der Kreisfläche, begrenzt von zwei Radien und einem Kreisbogen, wie ein Tortenstück.',['Sektor','Kreisausschnitt'],'',['Kreisfläche','Kreisbogen','Radius']);
+add('Sehne','Eine Strecke, die zwei Punkte auf der Kreislinie verbindet. Geht sie durch den Mittelpunkt, ist sie ein Durchmesser.',['Sehnen'],'',['Kreis','Durchmesser','Radius']);
+add('Tangente','Eine Gerade, die einen Kreis oder Graphen in genau einem Punkt berührt. Am Kreis steht sie senkrecht zum Radius.',['Tangenten'],'',['Kreis','Ableitung','Steigung']);
+add('Raute','Ein Viereck mit vier gleich langen Seiten, dessen Diagonalen senkrecht aufeinander stehen.',['Rhombus'],'A = e · f / 2',['Viereck','Diagonale','Parallelogramm']);
+add('Drachenviereck','Ein Viereck mit zwei Paaren gleich langer benachbarter Seiten. Die Diagonalen stehen senkrecht aufeinander.',['Drachen'],'A = e · f / 2',['Viereck','Raute','Diagonale']);
+add('Innenwinkel','Ein Winkel im Inneren einer Figur, zwischen zwei benachbarten Seiten. Im Dreieck betragen alle drei zusammen 180°.',['Innenwinkelsumme'],'',['Winkel','Winkelsumme','Dreieck']);
+add('Außenwinkel','Der Winkel zwischen einer Seite und der Verlängerung der nächsten Seite. Er ergänzt den Innenwinkel auf 180°.',['Außenwinkelsumme'],'',['Innenwinkel','Winkel']);
+add('Scheitelwinkel','Zwei gleich große Winkel, die sich gegenüberliegen, wenn sich zwei Geraden schneiden.',[],'',['Winkel','Nebenwinkel','Gerade']);
+add('Nebenwinkel','Zwei Winkel nebeneinander an einer Geraden, die zusammen 180° ergeben.',[],'',['Winkel','Scheitelwinkel','Gerade']);
+add('Stufenwinkel','Gleich große Winkel, die entstehen, wenn eine Gerade zwei Parallelen schneidet und die Winkel auf derselben Seite liegen.',['Wechselwinkel'],'',['Winkel','Parallele','Scheitelwinkel']);
+add('Parallele','Eine Gerade, die zu einer anderen immer denselben Abstand hat und sie nie schneidet.',['parallel','Parallelen'],'∥',['Gerade','Abstand','Parallelogramm']);
+add('senkrecht','Zwei Linien stehen senkrecht zueinander, wenn sie einen rechten Winkel bilden.',['Senkrechte','orthogonal','Lot'],'⊥',['Rechter Winkel','Gerade','Normalkraft']);
+add('Winkelhalbierende','Eine Linie, die einen Winkel in zwei gleich große Teile teilt.',['Winkelhalbierenden'],'',['Winkel','Mittelsenkrechte']);
+add('Mittelsenkrechte','Eine Gerade, die eine Strecke in der Mitte rechtwinklig schneidet. Jeder Punkt auf ihr ist von beiden Enden gleich weit entfernt.',['Mittelsenkrechten'],'',['Strecke','senkrecht','Mittelpunkt']);
+add('Abstand','Die kürzeste Entfernung zwischen zwei Punkten oder zwischen einem Punkt und einer Geraden.',['Entfernung','Abstände'],'d, s',['Strecke','Länge','Weg']);
+add('Höhe','Der senkrechte Abstand von einer Grundseite oder Grundfläche zur gegenüberliegenden Spitze oder Seite.',['Höhen'],'h',['Grundseite','Grundfläche','Dreiecksfläche']);
+add('Grundseite','Die Seite einer Figur, auf die man die Höhe bezieht, zum Beispiel beim Dreieck oder Parallelogramm.',['Grundseiten'],'g',['Höhe','Dreiecksfläche','Parallelogramm']);
+/* ===== Physik: Bewegung und Kräfte ===== */
+add('gleichförmige Bewegung','Eine Bewegung mit gleichbleibender Geschwindigkeit. In gleichen Zeiten legt der Körper gleich lange Wege zurück.',['gleichförmige','Gleichförmige Bewegung','gleichförmig'],'s = v · t',['Geschwindigkeit','Weg','Orts-Zeit-Diagramm']);
+add('gleichmäßig beschleunigte Bewegung','Eine Bewegung, bei der sich die Geschwindigkeit in jeder Sekunde um denselben Betrag ändert. Die Beschleunigung ist konstant.',['gleichmäßige Beschleunigung','gleichmäßig beschleunigt','gleichmäßiger Beschleunigung'],'s = ½ · a · t²',['Beschleunigung','Geschwindigkeit','Weg']);
+add('Anfangsgeschwindigkeit','Die Geschwindigkeit eines Körpers zu Beginn der betrachteten Bewegung.',['Anfangstempo','Startgeschwindigkeit'],'v₀ in m/s',['Geschwindigkeit','Endgeschwindigkeit','Beschleunigung']);
+add('Endgeschwindigkeit','Die Geschwindigkeit eines Körpers am Ende der betrachteten Bewegung.',['Endtempo','Aufprallgeschwindigkeit'],'v in m/s',['Geschwindigkeit','Anfangsgeschwindigkeit','Beschleunigung']);
+add('Durchschnittsgeschwindigkeit','Der gesamte Weg geteilt durch die gesamte Zeit. Sie sagt, wie schnell man im Mittel unterwegs war, auch wenn die Geschwindigkeit schwankte.',['mittlere Geschwindigkeit','Tempo'],'v̄ = s / t',['Geschwindigkeit','Weg','Mittelwert']);
+add('Bahngeschwindigkeit','Die Geschwindigkeit, mit der ein Körper auf einer Kreisbahn entlangläuft, gemessen am Weg pro Zeit.',[],'v = 2π · r / T',['Kreisbewegung','Winkelgeschwindigkeit','Umlaufzeit']);
+add('Bezugssystem','Der Standpunkt, von dem aus man eine Bewegung beschreibt. Je nach Bezugssystem fällt die Geschwindigkeit verschieden aus.',['Relativgeschwindigkeit','Relativbewegung'],'',['Geschwindigkeit','Weg','Koordinatensystem']);
+add('Orts-Zeit-Diagramm','Ein Diagramm, das den Ort eines Körpers über der Zeit zeigt. Die Steigung der Linie ist die Geschwindigkeit.',['Weg-Zeit-Diagramm','s-t-Diagramm'],'',['Diagramm','Geschwindigkeit','Steigung']);
+add('freier Fall','Eine Fallbewegung nur unter dem Einfluss der Gewichtskraft, ohne Luftwiderstand. Die Beschleunigung ist dabei g = 9,81 m/s².',['Fallbeschleunigung','Fallhöhe','Fallzeit','Freier Fall'],'v = g · t',['Ortsfaktor','Beschleunigung','Gewichtskraft']);
+add('Wurf','Eine Bewegung, bei der ein Körper abgeworfen wird und danach nur unter dem Einfluss der Schwerkraft fliegt. Man unterscheidet senkrechten, waagerechten und schrägen Wurf.',['Würfe','senkrechter Wurf','waagerechter Wurf','schräger Wurf','Abwurfpunkt'],'',['Abwurfwinkel','Wurfweite','freier Fall']);
+add('Abwurfwinkel','Der Winkel, unter dem ein Körper gegenüber der Waagerechten abgeworfen wird. Bei 45° fliegt er ohne Luftwiderstand am weitesten.',['Abwurfgeschwindigkeit'],'α in °',['Wurf','Wurfweite','Sinus']);
+add('Wurfweite','Die waagerechte Strecke, die ein geworfener Körper bis zum Auftreffen zurücklegt.',['Wurfhöhe','Flugzeit','Flugweite'],'w in m',['Wurf','Abwurfwinkel','Weg']);
+add('Zentripetalbeschleunigung','Die Beschleunigung, die bei einer Kreisbewegung zur Mitte zeigt und die Richtung der Geschwindigkeit ständig ändert.',['radiale Beschleunigung'],'a = v² / r',['Zentripetalkraft','Kreisbewegung','Beschleunigung']);
+add('Bahnradius','Der Abstand zwischen dem Mittelpunkt der Kreisbahn und dem sich bewegenden Körper.',['Bahnradien'],'r in m',['Radius','Kreisbewegung','Bahngeschwindigkeit']);
+add('Impulserhaltung','Bei einem Stoß ohne äußere Kräfte bleibt der Gesamtimpuls aller beteiligten Körper gleich.',['Impulssatz'],'p vorher = p nachher',['Impuls','Stoß','Masse']);
+add('Stoß','Ein kurzer Zusammenprall zweier Körper, bei dem sie Impuls austauschen. Beim elastischen Stoß bleibt die Bewegungsenergie erhalten, beim unelastischen nicht.',['elastischer Stoß','unelastischer Stoß','elastische','Kollision'],'',['Impulserhaltung','Impuls','Bewegungsenergie']);
+add('Energieerhaltung','Energie geht nicht verloren und entsteht nicht neu. Sie wird nur von einer Form in eine andere umgewandelt oder weitergegeben.',['Energiesatz','Energieumwandlung','umgewandelt'],'E vorher = E nachher',['Energie','Wirkungsgrad','Joule']);
+add('Nutzenergie','Der Teil der zugeführten Energie, den man tatsächlich nutzen will. Der Rest geht als Wärme oder Reibung verloren.',['nutzbare Energie','zugeführte Energie','Zugeführte Energie','Energiezufuhr'],'E_nutz in J',['Wirkungsgrad','Energie','Energieerhaltung']);
+add('kinetische Energie','Die Energie, die ein Körper wegen seiner Geschwindigkeit hat. Sie wächst mit dem Quadrat der Geschwindigkeit.',['Kinetische Energie','kinetische'],'E = ½ · m · v²',['Bewegungsenergie','Masse','Geschwindigkeit']);
+add('potenzielle Energie','Die Energie, die ein Körper wegen seiner Höhe oder gespannten Lage gespeichert hat.',['potentielle Energie','potenzielle'],'E = m · g · h',['Lageenergie','Spannenergie','Höhe']);
+add('Nullniveau','Die Höhe, von der aus man die Lageenergie zählt. Dort ist sie nach Vereinbarung null.',['Bezugshöhe'],'',['Lageenergie','Höhe','Bezugssystem']);
+add('Resultierende','Die einzelne Kraft, die dieselbe Wirkung hat wie mehrere Kräfte zusammen. Gleich gerichtete Kräfte addiert man, entgegengesetzte zieht man ab.',['resultierende Kraft','Gesamtkraft','Kräfteparallelogramm'],'F_res',['Kraft','Vektor','Gleichgewicht']);
+add('Haftreibung','Die Reibung, die einen ruhenden Körper festhält. Erst wenn die Zugkraft größer ist, beginnt er zu rutschen.',['Haftreibungskraft'],'F = μ_H · F_N',['Reibung','Gleitreibung','Normalkraft']);
+add('Gleitreibung','Die Reibung, die auf einen Körper wirkt, der über eine Fläche rutscht. Sie ist meist kleiner als die Haftreibung.',['Gleitreibungskraft','Rollreibung'],'F = μ_G · F_N',['Reibung','Haftreibung','Reibungszahl']);
+add('Lastarm','Der Abstand zwischen Drehpunkt und der Stelle, an der die Last am Hebel angreift.',['Lastarme'],'l₂ in m',['Hebel','Kraftarm','Drehmoment']);
+add('Kraftarm','Der Abstand zwischen Drehpunkt und der Stelle, an der man mit der Kraft am Hebel angreift.',['Kraftarme'],'l₁ in m',['Hebel','Lastarm','Drehmoment']);
+add('Zugkraft','Eine Kraft, die ziehend auf einen Körper wirkt, zum Beispiel in einem Seil oder an einer Feder.',['Schiebekraft','Hauptkraft'],'F in N',['Kraft','Newton','Federkraft']);
+add('Dehnung','Die Verlängerung eines Körpers, wenn man an ihm zieht, etwa einer Feder oder eines Seils.',['Längenänderung','Verformung','Auslenkung','dehnen','Elastizität'],'Δl in m',['Hookesches Gesetz','Federkonstante','Federkraft']);
+add('Gravitationskraft','Die Anziehungskraft zwischen zwei Körpern wegen ihrer Massen. Je größer die Massen und je kleiner der Abstand, desto stärker.',['Gravitation','Massenanziehung','Gravitationsgesetz','Himmelskörper'],'F = G · m₁ · m₂ / r²',['Gewichtskraft','Masse','Abstand']);
+add('Pendel','Ein Körper an einem Faden oder einer Feder, der hin und her schwingt. Die Schwingungsdauer des Fadenpendels hängt von der Länge ab, nicht von der Masse.',['Fadenpendel','Federpendel','Pendellänge'],'T = 2π · √(l / g)',['Schwingung','Schwingungsdauer','Frequenz']);
+add('Schwingungsdauer','Die Zeit für eine vollständige Hin-und-her-Bewegung einer Schwingung.',['Periodendauer'],'T in s',['Schwingung','Frequenz','Pendel']);
+add('Eigenfrequenz','Die Frequenz, mit der ein schwingungsfähiges System von sich aus schwingt, wenn man es einmal anstößt.',['Eigenfrequenzen'],'f₀ in Hz',['Frequenz','Resonanz','Schwingung']);
+add('Resonanz','Wenn man ein System im Takt seiner Eigenfrequenz anregt, schaukelt es sich stark auf.',['Resonanzfrequenz'],'',['Eigenfrequenz','Schwingung','Amplitude']);
+add('Schwingkreis','Ein elektrischer Kreis aus Spule und Kondensator, in dem Energie hin und her pendelt. Er schwingt mit einer festen Frequenz.',['Schwingkreise'],'f = 1 / (2π · √(L · C))',['Spule','Kondensator','Eigenfrequenz']);
+/* ===== Physik: Wellen, Schall, Licht ===== */
+add('Schallgeschwindigkeit','Die Geschwindigkeit, mit der sich Schall ausbreitet. In Luft bei 20 °C sind es etwa 343 m/s.',['Ausbreitungsgeschwindigkeit','Wellengeschwindigkeit'],'c in m/s',['Schall','Wellenlänge','Frequenz']);
+add('Schallpegel','Ein logarithmisches Maß für die Lautstärke. Pro 10 dB mehr nimmt die Schallintensität auf das Zehnfache zu.',['Schallintensität','Dezibel','Lautstärke'],'L in dB',['Schall','Logarithmus','Frequenz']);
+add('Doppler-Effekt','Die Frequenz einer Welle ändert sich, wenn sich Quelle und Beobachter aufeinander zu- oder voneinander wegbewegen. Ein Martinshorn klingt beim Herannahen höher.',['Dopplereffekt','Quellfrequenz','Beobachter'],'',['Frequenz','Schall','Relativgeschwindigkeit']);
+add('Beugung','Eine Welle läuft um Hindernisse herum oder durch enge Spalten und breitet sich dahinter aus. Dabei können sich Wellen überlagern.',['Beugungswinkel','Doppelspalt','Spaltabstand','Interferenz'],'',['Welle','Wellenlänge','Licht']);
+add('Licht','Elektromagnetische Strahlung, die das Auge wahrnehmen kann. Sie breitet sich im Vakuum mit c ≈ 3 · 10⁸ m/s aus.',['Strahlung','Lichtquelle','Lichtstrahl','elektromagnetische Welle','elektromagnetische'],'',['Lichtgeschwindigkeit','Wellenlänge','Photon']);
+add('Photon','Das kleinste Energiepaket des Lichts. Seine Energie hängt nur von der Frequenz ab.',['Photonen','Photonenenergie','Lichtquant','Lichtfrequenz'],'E = h · f',['Frequenz','Licht','Energie']);
+add('Austrittsarbeit','Die Energie, die mindestens nötig ist, um ein Elektron aus einem Metall herauszulösen.',[],'W_A in J oder eV',['Photon','Elektron','Metall']);
+add('De-Broglie-Wellenlänge','Die Wellenlänge, die man einem bewegten Teilchen zuordnen kann. Sie wird kleiner, je größer sein Impuls ist.',['De-Broglie'],'λ = h / (m · v)',['Wellenlänge','Impuls','Teilchen']);
+add('Totalreflexion','Licht wird an der Grenze zu einem optisch dünneren Stoff komplett zurückgeworfen, wenn es zu flach auftrifft.',['Grenzwinkel'],'sin(α_g) = n₂ / n₁',['Brechung','Reflexion','Brechzahl']);
+add('Reflexionswinkel','Der Winkel, unter dem ein Lichtstrahl von einer Fläche zurückgeworfen wird. Er ist genauso groß wie der Einfallswinkel.',[],'α′ = α',['Reflexion','Einfallswinkel','Spiegelung']);
+add('Brechungswinkel','Der Winkel, unter dem ein Lichtstrahl nach dem Übergang in einen anderen Stoff weiterläuft, gemessen zum Lot.',[],'β in °',['Brechung','Einfallswinkel','Brechzahl']);
+add('Bildweite','Der Abstand zwischen Linse und dem Bild, das sie erzeugt.',['Bildweiten'],'b in m',['Linse','Gegenstandsweite','Brennweite']);
+add('Gegenstandsweite','Der Abstand zwischen Linse und dem Gegenstand, der abgebildet wird.',['Gegenstandsweiten'],'g in m',['Linse','Bildweite','Brennweite']);
+add('Bildgröße','Die Höhe des Bildes, das eine Linse oder ein Spiegel erzeugt.',[],'B in m',['Gegenstandsgröße','Abbildungsmaßstab','Linse']);
+add('Gegenstandsgröße','Die tatsächliche Höhe des Gegenstands, der abgebildet wird.',[],'G in m',['Bildgröße','Abbildungsmaßstab','Linse']);
+add('Abbildungsmaßstab','Das Verhältnis von Bildgröße zu Gegenstandsgröße. Es ist auch gleich dem Verhältnis von Bildweite zu Gegenstandsweite.',['Vergrößerung','Gesamtvergrößerung','Objektivvergrößerung','Okularvergrößerung'],'β = B / G = b / g',['Bildgröße','Gegenstandsgröße','Verhältnis']);
+add('Brechkraft','Gibt an, wie stark eine Linse Licht bündelt. Sie ist der Kehrwert der Brennweite und wird in Dioptrie gemessen.',['Dioptrie'],'D = 1 / f in dpt',['Brennweite','Linse','Kehrwert']);
+add('Mikroskop','Ein Gerät aus zwei Linsensystemen, Objektiv und Okular, das kleine Dinge stark vergrößert. Die Gesamtvergrößerung ist das Produkt beider Vergrößerungen.',['Objektiv','Okular','Lupe'],'',['Linse','Abbildungsmaßstab','Brennweite']);
+add('Schatten','Der Bereich hinter einem Körper, den Licht nicht erreicht, weil der Körper es abschirmt. Man unterscheidet Kernschatten und Halbschatten.',['Kernschatten','Halbschatten'],'',['Licht','Lichtquelle','Reflexion']);
+add('Farbmischung','Das Zusammenbringen von Farben. Bei Licht mischt man additiv, Rot, Grün und Blau ergeben Weiß, bei Farbstoffen subtraktiv.',['additive Farbmischung','subtraktive Farbmischung','additiv','subtraktiv'],'',['Licht','Pixel','Farbtiefe']);
+add('Zeitdilatation','Nach der Relativitätstheorie vergeht die Zeit für ein schnell bewegtes System langsamer, vom ruhenden Beobachter aus gesehen.',['Eigenzeit','Relativitätstheorie'],'t = t₀ / √(1 − v²/c²)',['Lichtgeschwindigkeit','Zeit','Bezugssystem']);
+/* ===== Physik: Wärme, Druck, Elektrik ===== */
+add('Wärmekraftmaschine','Eine Maschine, die Wärme teilweise in Arbeit umwandelt, zum Beispiel ein Motor. Ein Teil der Wärme muss immer an die Umgebung abgegeben werden.',['Wärmekraftmaschinen','Wärmeverluste'],'',['Wirkungsgrad','Wärmemenge','Carnot-Wirkungsgrad']);
+add('Carnot-Wirkungsgrad','Der höchste Wirkungsgrad, den eine Wärmekraftmaschine zwischen zwei Temperaturen überhaupt erreichen kann.',['Carnot'],'η = 1 − T_kalt / T_heiß',['Wirkungsgrad','Kelvin','Absoluttemperatur']);
+add('Absoluttemperatur','Die Temperatur, gemessen in Kelvin ab dem absoluten Nullpunkt. Sie ergibt sich aus der Celsius-Temperatur plus 273,15.',['thermodynamische Temperatur','Celsius-Temperatur','Thermodynamische Temperatur'],'T = ϑ + 273,15 in K',['Kelvin','Temperatur','absoluter Nullpunkt']);
+add('Gasgesetz','Beschreibt, wie Druck, Volumen und Temperatur eines Gases zusammenhängen. Bei gleicher Gasmenge bleibt p · V / T gleich.',['allgemeines Gasgesetz','Gasgleichung','ideales Gas','idealen Gases'],'p · V = n · R · T',['Druck','Volumen','Absoluttemperatur']);
+add('Mischtemperatur','Die Temperatur, die sich einstellt, wenn man Stoffe unterschiedlicher Temperatur mischt und ausgleichen lässt.',['Endtemperatur','Anfangstemperatur','Temperaturunterschied','Temperaturdifferenz'],'ϑ_m in °C',['Temperatur','Wärmemenge','spezifische Wärmekapazität']);
+add('Längenausdehnungskoeffizient','Gibt an, um welchen Bruchteil sich ein Stoff bei einem Kelvin Erwärmung verlängert. Er ist für jeden Stoff verschieden.',['Ausdehnungskoeffizient','Anfangslänge'],'α in 1/K',['Wärmeausdehnung','Temperatur','Kelvin']);
+add('Wärmestrom','Die Wärmemenge, die pro Sekunde durch einen Körper fließt, zum Beispiel durch eine Wand.',['Wärmestrom'],'Φ = Q / t in W',['Wärmeleitung','Wärmemenge','Watt']);
+add('Wärmeleitfähigkeit','Ein Stoffwert, der angibt, wie gut ein Stoff Wärme weitergibt. Metalle haben hohe, Dämmstoffe niedrige Werte.',['Wärmeleitfähigkeiten'],'λ in W/(m · K)',['Wärmeleitung','Wärmestrom','Isolator']);
+add('Verdampfungswärme','Die Energie, die nötig ist, um eine Flüssigkeit bei ihrem Siedepunkt vollständig zu verdampfen.',['spezifische Verdampfungswärme','Verdampfungsenthalpie'],'r in J/kg',['Verdampfen','Siedepunkt','Wärmemenge']);
+add('Schmelzwärme','Die Energie, die nötig ist, um einen Feststoff bei seinem Schmelzpunkt vollständig zu verflüssigen.',['spezifische Schmelzwärme','Schmelzenthalpie'],'q in J/kg',['Schmelzen','Schmelzpunkt','Wärmemenge']);
+add('Thermodynamik','Das Teilgebiet der Physik, das sich mit Wärme, Temperatur und Energieumwandlung befasst.',[],'',['Wärmemenge','Temperatur','Energieerhaltung']);
+add('hydrostatischer Druck','Der Druck in einer ruhenden Flüssigkeit. Er wächst mit der Tiefe, mit der Dichte und mit g.',['Hydrostatischer Druck','Druckzunahme','Druckzuwachs'],'p = ρ · g · h',['Schweredruck','Dichte','Druck']);
+add('Archimedisches Prinzip','Der Auftrieb eines eingetauchten Körpers ist so groß wie die Gewichtskraft der Flüssigkeit, die er verdrängt.',['archimedisches Prinzip','Prinzip des Archimedes','Verdrängtes'],'F_A = ρ · g · V',['Auftrieb','Verdrängung','Dichte']);
+add('Kondensator','Ein Bauteil, das elektrische Ladung speichert. Er besteht aus zwei Platten, die durch einen Isolator getrennt sind.',['Kondensatoren'],'C = Q / U',['Kapazität','Ladung','Spannung']);
+add('Kapazität','Gibt an, wie viel Ladung ein Kondensator bei einer bestimmten Spannung speichern kann.',['Kapazitäten'],'C in F',['Kondensator','Ladung','Spannung']);
+add('Ersatzwiderstand','Der einzelne Widerstand, der in einer Schaltung dieselbe Wirkung hat wie mehrere Widerstände zusammen.',['Gesamtwiderstand','Gesamtwiderstände'],'R_ges',['Reihenschaltung','Parallelschaltung','Widerstand']);
+add('Stromkosten','Die Kosten für verbrauchte elektrische Arbeit. Man berechnet sie aus den Kilowattstunden und dem Preis je Kilowattstunde.',['Stromverbrauch','Strompreis'],'K = W · Preis',['Kilowattstunde','elektrische Arbeit','Leistung']);
+add('elektrisches Feld','Der Raum um eine Ladung, in dem andere Ladungen Kräfte erfahren.',['Elektrisches Feld','Probeladung','Feldstärke','elektrische Feldstärke'],'E = F / q in N/C',['Ladung','Kraft','Spannung']);
+add('Coulombkraft','Die Kraft zwischen zwei elektrischen Ladungen. Gleichnamige Ladungen stoßen sich ab, ungleichnamige ziehen sich an.',['Coulomb-Kraft','Coulombsches Gesetz','Gleichnamige'],'F = k · Q₁ · Q₂ / r²',['Ladung','Kraft','Abstand']);
+add('Magnetfeld','Der Raum um einen Magneten oder stromdurchflossenen Leiter, in dem magnetische Kräfte wirken.',['magnetische Flussdichte','magnetischen','Magnetismus','Elektromagnetismus','Magnet'],'B in T',['Flussdichte','Lorentzkraft','Spule']);
+add('Flussdichte','Gibt an, wie stark ein Magnetfeld an einer Stelle ist. Gemessen wird sie in Tesla.',['magnetische Flussdichte','Tesla'],'B in T',['Magnetfeld','magnetischer Fluss','Lorentzkraft']);
+add('magnetischer Fluss','Das Produkt aus magnetischer Flussdichte und der Fläche, die senkrecht vom Feld durchsetzt wird.',['magnetischen Flusses','Fluss'],'Φ = B · A in Wb',['Flussdichte','Fläche','Induktion']);
+add('Lorentzkraft','Die Kraft, die ein Magnetfeld auf bewegte Ladungen oder stromdurchflossene Leiter ausübt. Sie steht senkrecht zur Bewegung und zum Feld.',['Lorentz-Kraft'],'F = q · v · B',['Magnetfeld','Ladung','Kraft']);
+add('Induktion','Eine elektrische Spannung entsteht, wenn sich der magnetische Fluss durch eine Spule ändert.',['Induktionsspannung','induziert','Induktionsgesetz'],'U = N · ΔΦ / Δt',['magnetischer Fluss','Spule','Generator']);
+add('Spule','Ein aufgewickelter Draht mit vielen Windungen. Fließt Strom, entsteht ein Magnetfeld, ändert sich ein Feld, entsteht Spannung.',['Spulen','Windung','Windungen','Windungszahl'],'N',['Induktion','Magnetfeld','Transformator']);
+add('Induktivität','Eine Eigenschaft einer Spule, die angibt, wie stark sie einer Stromänderung entgegenwirkt.',[],'L in H',['Spule','Induktion','Schwingkreis']);
+add('Primärspule','Die Spule eines Transformators, an die die Eingangsspannung angelegt wird.',['Primärspannung'],'N₁, U₁',['Transformator','Sekundärspule','Spule']);
+add('Sekundärspule','Die Spule eines Transformators, an der die umgewandelte Ausgangsspannung abgenommen wird.',['Sekundärspannung'],'N₂, U₂',['Transformator','Primärspule','Spule']);
+add('Gleichstrom','Ein Strom, der immer in dieselbe Richtung fließt, zum Beispiel aus einer Batterie.',['Gleichspannung','Gleichstromgrößen'],'',['Stromstärke','Spannung','Wechselstrom']);
+add('Wechselstrom','Ein Strom, der ständig seine Richtung wechselt. In der Steckdose geschieht das 50-mal pro Sekunde.',['Wechselspannung'],'f = 50 Hz',['Frequenz','Gleichstrom','Transformator']);
+add('Elektrizitätslehre','Das Gebiet der Physik, das sich mit Ladung, Strom, Spannung und Widerstand befasst.',['Elektrizität'],'',['Stromstärke','Spannung','Widerstand']);
+add('Mechanik','Das Gebiet der Physik, das Bewegung, Kräfte und Energie von Körpern beschreibt.',['mechanisch','mechanische'],'',['Kraft','Bewegung','Energie']);
+add('Akustik','Die Lehre vom Schall und seiner Ausbreitung.',[],'',['Schall','Frequenz','Schallpegel']);
+add('Optik','Das Gebiet der Physik, das Licht, Spiegelung, Brechung und Linsen behandelt.',[],'',['Licht','Linse','Brechung']);
+/* ===== Physik: Atom und Kern ===== */
+add('Halbwertszeit','Die Zeit, nach der von einer radioaktiven Stoffmenge nur noch die Hälfte vorhanden ist. Nach zwei Halbwertszeiten ist es ein Viertel.',['Halbwertszeiten'],'T½ in s',['radioaktiver Zerfall','Zerfallskonstante','Aktivität']);
+add('radioaktiver Zerfall','Ein Atomkern wandelt sich von selbst in einen anderen um und sendet dabei Strahlung aus. Wann ein einzelner Kern zerfällt, ist Zufall.',['Zerfall','Radioaktiver Zerfall','radioaktive','Radioaktiver','zerfallen','Kernzerfall'],'N(t) = N₀ · (½)^(t/T½)',['Halbwertszeit','Aktivität','Atomkern']);
+add('Zerfallskonstante','Gibt an, mit welcher Wahrscheinlichkeit pro Sekunde ein Atomkern zerfällt. Sie hängt mit der Halbwertszeit zusammen.',[],'λ = ln 2 / T½',['Halbwertszeit','natürlicher Logarithmus','Aktivität']);
+add('Aktivität','Die Anzahl der Kernzerfälle pro Sekunde in einer radioaktiven Probe. Sie wird in Becquerel gemessen.',['Becquerel','Anfangsmenge','Verbleibende'],'A in Bq',['radioaktiver Zerfall','Halbwertszeit','Atomkern']);
+add('Energiedosis','Die von einem Körper aufgenommene Strahlungsenergie je Kilogramm. Sie wird in Gray gemessen.',['Dosis','absorbierte','Strahlenschutz','ionisierende','Gray'],'D = E / m in Gy',['Aktivität','Energie','Masse']);
+add('Neutronenzahl','Die Anzahl der Neutronen im Atomkern. Man erhält sie, wenn man von der Massenzahl die Protonenzahl abzieht.',[],'N = A − Z',['Massenzahl','Protonenzahl','Neutron']);
+add('Protonenzahl','Die Anzahl der Protonen im Atomkern. Sie ist gleich der Ordnungszahl und bestimmt das chemische Element.',['Kernladungszahl'],'Z',['Ordnungszahl','Proton','Elektronenzahl']);
+add('Elektronenzahl','Die Anzahl der Elektronen in der Atomhülle. Bei einem neutralen Atom ist sie gleich der Protonenzahl.',['Elektronenhülle'],'',['Protonenzahl','Elektron','Ion']);
+add('Teilchen','Ein sehr kleiner Baustein der Materie, etwa ein Atom, Molekül oder Ion.',['Teilchenzahl','Teilchenmodell','Teilchenmasse','Teilchengeschwindigkeit'],'N',['Atom','Molekül','Stoffmenge']);
+/* ===== Chemie ===== */
+add('Stöchiometrie','Das Rechnen mit Stoffmengen und Massen bei chemischen Reaktionen. Grundlage sind die Zahlenverhältnisse in der Reaktionsgleichung.',['stöchiometrisch','stöchiometrischer','stöchiometrische'],'',['Reaktionsgleichung','Stoffmenge','molare Masse']);
+add('Stoffmengenkonzentration','Gibt an, wie viel Mol eines gelösten Stoffes in einem Liter Lösung stecken.',['Stoffmengenkonzentrationen','Konzentrationsformel','Konzentrationsberechnung'],'c = n / V in mol/L',['Stoffmenge','Konzentration','Lösung']);
+add('Massenkonzentration','Gibt an, wie viel Gramm eines gelösten Stoffes in einem Liter Lösung stecken.',['Massenkonzentrationen'],'β = m / V in g/L',['Konzentration','Lösung','Masse']);
+add('Lösung','Ein Gemisch, in dem ein Stoff so fein in einem Lösungsmittel verteilt ist, dass man ihn nicht mehr sieht.',['gelöst','gelösten','Lösungen','Lösungsmasse','Stammlösung','Maßlösung'],'',['Lösungsmittel','Konzentration','Massenanteil']);
+add('Volumenanteil','Der Anteil eines Stoffes am Gesamtvolumen eines Gemischs.',['Volumenkonzentration'],'φ = V₁ / V_ges',['Massenanteil','Volumen','Anteil']);
+add('molares Volumen','Das Volumen, das ein Mol eines Gases einnimmt. Bei Normalbedingungen sind es etwa 22,4 Liter.',['molare Volumen','Molvolumen'],'V_m = V / n',['Mol','Volumen','Gasgesetz']);
+add('Avogadro-Konstante','Die Anzahl der Teilchen in einem Mol, etwa 6,022 · 10²³ pro Mol.',['Avogadro','Avogadrozahl'],'N_A in 1/mol',['Mol','Teilchen','Stoffmenge']);
+add('molare Masse',null,['Molare Masse','Molare'],'',['Stoffmenge','Avogadro-Konstante']);
+add('Reaktand','Ein Stoff, der an einer chemischen Reaktion beteiligt ist. Dazu zählen Edukte, die verbraucht werden, und Produkte, die entstehen.',['Reaktanden','begrenzender Reaktand','begrenzenden'],'',['Edukt','Reaktionsprodukt','Reaktion']);
+add('Reaktionsprodukt','Ein Stoff, der bei einer chemischen Reaktion neu entsteht.',['Reaktionsprodukte','Produktmenge'],'',['Edukt','Reaktion','Reaktionsgleichung']);
+add('Ausbeute','Gibt an, wie viel von einem Produkt tatsächlich entstanden ist, meist im Vergleich zur theoretisch möglichen Menge in Prozent.',['Reaktionsausbeute','theoretische Ausbeute','Theoretische'],'η = m real / m theor',['Reaktion','Prozent','Reaktionsprodukt']);
+add('Reaktionsgeschwindigkeit','Gibt an, wie schnell sich bei einer Reaktion die Konzentration eines Stoffes pro Zeit ändert.',['Konzentrationsänderungen'],'v = Δc / Δt',['Konzentration','Katalysator','Aktivierungsenergie']);
+add('Reaktionsenthalpie','Die Wärme, die bei einer Reaktion bei konstantem Druck frei wird oder aufgenommen wird. Negative Werte bedeuten, dass Wärme abgegeben wird.',['Enthalpie'],'ΔH in kJ/mol',['exotherm','endotherm','Wärmemenge']);
+add('Säurekonstante','Ein Wert, der angibt, wie stark eine Säure in Wasser Protonen abgibt. Je größer, desto stärker die Säure.',['Säurestärke','Säuredissoziationskonstante','pKs'],'K_S',['Säure','pH-Wert','Dissoziation']);
+add('Dissoziation','Das Zerfallen einer Verbindung in Ionen, wenn sie sich in Wasser löst.',['dissoziieren','dissoziiert'],'',['Ion','Säure','Salz']);
+add('konjugiertes Säure-Base-Paar','Zwei Teilchen, die sich nur durch ein Proton unterscheiden: Die Säure gibt es ab, die Base nimmt es auf.',['konjugierten','Säure-Base-Paar'],'',['Säure','Base','Proton']);
+add('Titration','Ein Messverfahren, bei dem man eine Lösung unbekannter Konzentration tropfenweise mit einer Lösung bekannter Konzentration versetzt, bis die Reaktion gerade vollständig ist.',['titrieren','Titrant','Analyt','Äquivalenzpunkt','Maßlösungsvolumen','Titrantkoeffizient','Analytkoeffizient'],'',['Neutralisation','Indikator','Stoffmengenkonzentration']);
+add('Elektrolyse','Eine chemische Zerlegung, die durch elektrischen Strom erzwungen wird, zum Beispiel von Wasser in Wasserstoff und Sauerstoff.',['Elektrolysedauer','Abgeschiedene','Faraday-Konstante','Faraday'],'m = M · I · t / (z · F)',['Redoxreaktion','Stromstärke','Stoffmenge']);
+add('galvanische Zelle','Eine Anordnung aus zwei verschiedenen Metallen in Lösungen, die durch eine chemische Reaktion elektrische Spannung liefert, wie eine Batterie.',['Galvanische Zelle','galvanische','Zellspannung'],'U = E_Kathode − E_Anode',['Anode','Kathode','Redoxreaktion']);
+add('Anode','Die Elektrode, an der die Oxidation stattfindet, also Elektronen abgegeben werden.',['Anoden'],'',['Kathode','Oxidation','Elektron']);
+add('Kathode','Die Elektrode, an der die Reduktion stattfindet, also Elektronen aufgenommen werden.',['Kathoden'],'',['Anode','Reduktion','Elektron']);
+add('Standardpotential','Die Spannung einer Halbzelle im Vergleich zur Wasserstoff-Elektrode unter festgelegten Bedingungen. Je größer, desto edler das Metall.',['Standard-Reduktionspotential','Elektrodenpotential','Redoxpotential'],'E° in V',['galvanische Zelle','Reduktion','Spannung']);
+add('Oxidationsmittel','Ein Stoff, der einem anderen Elektronen entzieht und dadurch selbst reduziert wird.',['Oxidationsmittels'],'',['Oxidation','Reduktionsmittel','Redoxreaktion']);
+add('Reduktionsmittel','Ein Stoff, der Elektronen abgibt und dadurch einen anderen reduziert. Er selbst wird oxidiert.',['Reduktionsmittels'],'',['Reduktion','Oxidationsmittel','Redoxreaktion']);
+add('Elektronenübertragung','Der Übergang von Elektronen von einem Teilchen zu einem anderen. Er ist das Kennzeichen einer Redoxreaktion.',['Elektronenabgabe','Elektronenaufnahme','Elektronenübertragung'],'',['Redoxreaktion','Oxidation','Reduktion']);
+add('Oxidationszahl','Eine gedachte Ladung eines Atoms in einer Verbindung. Sie hilft zu erkennen, wo Elektronen abgegeben oder aufgenommen werden.',['Oxidationszahlen'],'',['Oxidation','Redoxreaktion','Ion']);
+add('Korrosion','Die Zerstörung eines Werkstoffs durch chemische Reaktion mit der Umgebung, zum Beispiel das Rosten von Eisen.',['korrodieren','Rost','Beschichtung'],'',['Oxidation','Metall','Sauerstoff']);
+add('Werkstoff','Ein Material, aus dem man Bauteile herstellt, zum Beispiel Stahl, Holz oder Kunststoff.',['Werkstoffe','Werkstoffs','Eisen','Kupfer'],'',['Metall','Korrosion','Dichte']);
+add('Bindung','Der Zusammenhalt von Atomen oder Ionen. Wichtige Arten sind Ionenbindung, Elektronenpaarbindung und Metallbindung.',['Bindungen','chemische Bindung'],'',['Ionenbindung','Elektronenpaarbindung','Metallbindung']);
+add('Metallbindung','Die Bindung in Metallen: Die Atomrümpfe sitzen in einem Gitter, die Außenelektronen bewegen sich frei dazwischen.',['Metallgitter'],'',['Metall','Elektron','Leiter']);
+add('Elektronenpaar','Zwei Elektronen, die sich ein Orbital teilen oder zwischen zwei Atomen gemeinsam sind.',['Elektronenpaare'],'',['Elektronenpaarbindung','Valenzelektron','Atomhülle']);
+add('Feststoff','Ein Stoff im festen Aggregatzustand. Seine Teilchen sind eng gepackt und nur wenig beweglich.',['Feststoffe'],'',['Aggregatzustand','Flüssigkeit','Gas']);
+add('Flüssigkeit','Ein Stoff im flüssigen Aggregatzustand. Die Teilchen sind beweglich, aber dicht beieinander.',['Flüssigkeiten','flüssig'],'',['Aggregatzustand','Feststoff','Gas']);
+add('Gas','Ein Stoff im gasförmigen Aggregatzustand. Die Teilchen sind weit auseinander und sehr beweglich.',['Gasen','gasförmig','Gasdruck'],'',['Aggregatzustand','Feststoff','Flüssigkeit']);
+add('Löslichkeit','Gibt an, wie viel eines Stoffes sich in einer bestimmten Menge Lösungsmittel höchstens lösen lässt.',['löslich','Sättigung','gesättigt'],'g pro 100 mL',['Lösung','Lösungsmittel','Temperatur']);
+add('Stoffgemisch','Ein Gemisch aus mehreren Reinstoffen, das man durch physikalische Verfahren trennen kann.',['Stoffgemische','Mischung','Gemische'],'',['Gemisch','Reinstoff','Trennverfahren']);
+add('Chromatografie','Ein Trennverfahren, bei dem ein Stoffgemisch von einer Flüssigkeit durch ein Trägermaterial mitgenommen wird. Die Stoffe wandern verschieden schnell.',['Chromatographie'],'',['Trennverfahren','Stoffgemisch','Lösungsmittel']);
+add('organische Chemie','Der Zweig der Chemie, der Verbindungen des Kohlenstoffs untersucht, außer wenigen einfachen wie Kohlenstoffdioxid.',['Organische Chemie','organische','Kohlenstoffverbindung','Kohlenstoff','Kohlenstoffatome'],'',['Kohlenwasserstoff','funktionelle Gruppe','Molekül']);
+add('Kohlenwasserstoff','Eine Verbindung, die nur aus Kohlenstoff und Wasserstoff besteht, zum Beispiel Methan oder Propan.',['Kohlenwasserstoffe','Alkane','Alkene','Alkan','Alken'],'C_xH_y',['organische Chemie','Molekül','Verbindung']);
+add('funktionelle Gruppe','Eine Atomgruppe in einem organischen Molekül, die seine chemischen Eigenschaften bestimmt, zum Beispiel die Hydroxygruppe.',['funktionelle','Funktionelle Gruppe','Hydroxygruppe','Carboxygruppe'],'',['organische Chemie','Alkohol','Carbonsäure']);
+add('Alkohol','Eine organische Verbindung mit einer Hydroxygruppe (−OH), zum Beispiel Ethanol.',['Alkohole','Ethanol'],'−OH',['funktionelle Gruppe','organische Chemie','Kohlenwasserstoff']);
+add('Carbonsäure','Eine organische Säure mit der Carboxygruppe (−COOH), zum Beispiel Essigsäure.',['Carbonsäuren','Essigsäure'],'−COOH',['Säure','funktionelle Gruppe','organische Chemie']);
+add('Polymer','Ein sehr großes Molekül aus vielen gleichen Bausteinen, die aneinandergekettet sind. Beispiele sind Kunststoffe und Eiweiße.',['Polymere','Kunststoff','Kunststoffe','Kunststoffklassen'],'',['Molekül','organische Chemie','Protein']);
+add('Stoffmasse','Die Masse eines bestimmten Stoffes in einer Probe, meist in Gramm angegeben.',['Probenmasse'],'m in g',['Masse','Stoffmenge','molare Masse']);
+add('Neutralisation',null,[],'',['Titration']);
+/* ===== Biologie ===== */
+add('Genetik','Die Lehre von der Vererbung und davon, wie Erbinformationen weitergegeben werden.',['genetisch','genetische','genetischer','Erbinformation'],'',['Gen','DNA','Vererbung']);
+add('RNA','Ein Molekül, das der DNA ähnelt, aber meist einsträngig ist. Es überträgt Informationen aus der DNA und hilft beim Bau von Proteinen.',['mRNA','Ribonukleinsäure'],'',['DNA','Transkription','Translation']);
+add('Replikation','Das Verdoppeln der DNA vor einer Zellteilung. Jeder alte Strang dient als Vorlage für einen neuen.',['DNA-Replikation','Kopienzahl'],'',['DNA','Mitose','Zellkern']);
+add('Transkription','Das Abschreiben eines Gens von der DNA in eine mRNA.',['transkribieren'],'',['DNA','RNA','Translation']);
+add('Translation','Das Übersetzen der mRNA in eine Kette von Aminosäuren, also ein Protein, an den Ribosomen.',['translatieren','Proteinbiosynthese'],'',['RNA','Aminosäure','Protein']);
+add('Codon','Eine Folge aus drei Basen der mRNA, die für eine bestimmte Aminosäure oder ein Stoppsignal steht.',['Codons','mRNA-Codons','Stopcodon','Triplett'],'',['RNA','Aminosäure','Translation']);
+add('Crossing-over','Beim Bilden von Keimzellen tauschen gepaarte Chromosomen Stücke aus. So entstehen neue Kombinationen von Erbanlagen.',['Rekombination','Neukombination'],'',['Meiose','Chromosom','Allel']);
+add('Gentechnik','Das gezielte Verändern oder Übertragen von Erbinformation zwischen Lebewesen.',['gentechnisch','Gentechnologie','Biotechnologie'],'',['Gen','DNA','Mutation']);
+add('PCR','Ein Verfahren, mit dem man ein Stück DNA in vielen Zyklen vermehrt. In jedem Zyklus verdoppelt sich die Menge.',['Polymerase-Kettenreaktion','PCR-Zyklen','Zyklen','Zyklus'],'N = N₀ · 2ⁿ',['DNA','Generationszeit','Exponentialfunktion']);
+add('Generationszeit','Die Zeit, die eine Population braucht, bis sich ihre Zahl verdoppelt. Bei Bakterien oft nur Minuten bis Stunden.',['Verdopplungszeit','Generation','Generationen'],'t_G in min',['Bakterien','Population','exponentielles Wachstum']);
+add('Populationsgröße','Die Anzahl der Individuen einer Population zu einem bestimmten Zeitpunkt.',['Anfangszahl','Individuenzahl','Individuen','Individuum'],'N',['Population','Wachstumsrate','Generationszeit']);
+add('Fitness','Gibt in der Biologie an, wie viele Nachkommen ein Lebewesen im Vergleich zu anderen hinterlässt.',['Fortpflanzungserfolg','Fortpflanzung'],'',['Selektion','Anpassung','Evolution']);
+add('natürliche Selektion','Lebewesen mit passenderen Merkmalen überleben und pflanzen sich häufiger fort, deshalb breiten sich diese Merkmale aus.',['Natürliche Selektion','natürliche Auslese','natürliche','adaptive'],'',['Selektion','Anpassung','Evolution']);
+add('Herzminutenvolumen','Die Blutmenge, die das Herz in einer Minute pumpt. Man erhält sie aus Schlagvolumen mal Herzfrequenz.',[],'HMV = SV · f in L/min',['Schlagvolumen','Herzfrequenz','Blutkreislauf']);
+add('Schlagvolumen','Die Blutmenge, die das Herz bei einem einzelnen Schlag auswirft.',[],'SV in mL',['Herzminutenvolumen','Herz','Herzfrequenz']);
+add('Atemfrequenz','Die Anzahl der Atemzüge pro Minute.',[],'f in 1/min',['Atemzugvolumen','Atemminutenvolumen','Atmung']);
+add('Atemzugvolumen','Die Luftmenge, die man bei einem normalen Atemzug ein- oder ausatmet.',[],'AZV in mL',['Atemfrequenz','Atemminutenvolumen','Lunge']);
+add('Atemminutenvolumen','Die Luftmenge, die man in einer Minute ein- und ausatmet. Man berechnet sie aus Atemzugvolumen mal Atemfrequenz.',[],'AMV = AZV · f',['Atemzugvolumen','Atemfrequenz','Lunge']);
+add('Lunge','Das Atmungsorgan, in dem Sauerstoff ins Blut aufgenommen und Kohlenstoffdioxid abgegeben wird.',['Lungen','Lungenbläschen'],'',['Atmung','Alveole','Blutkreislauf']);
+add('Alveole','Ein winziges Lungenbläschen, in dem der Gasaustausch stattfindet. Die dünne Wand erleichtert den Übergang von Sauerstoff ins Blut.',['Alveolen'],'',['Lunge','Sauerstoff','Diffusion']);
+add('Neuron','Eine Nervenzelle. Sie nimmt Signale auf und leitet sie als elektrische Impulse weiter.',['Neuronen','Nervenzelle','Nervenzellen'],'',['Synapse','Aktionspotenzial','Nervensystem']);
+add('Synapse','Die Kontaktstelle zwischen zwei Nervenzellen oder zwischen Nerv und Muskel. Hier wird das Signal meist chemisch übertragen.',['Synapsen'],'',['Neuron','Botenstoff','Nervensystem']);
+add('Botenstoff','Ein Stoff, der Informationen zwischen Zellen überträgt, zum Beispiel ein Neurotransmitter oder ein Hormon.',['Botenstoffe','Neurotransmitter','Transmitter'],'',['Synapse','Hormon','Neuron']);
+add('Hormon','Ein Botenstoff, der über das Blut im Körper verteilt wird und bestimmte Organe steuert.',['Hormone'],'',['Botenstoff','Blutkreislauf','Regelkreis']);
+add('Aktionspotenzial','Ein kurzes elektrisches Signal einer Nervenzelle, das entlang des Axons weitergeleitet wird.',['Aktionspotential'],'',['Neuron','Membranpotenzial','Synapse']);
+add('Membranpotenzial','Die elektrische Spannung zwischen Innen- und Außenseite einer Zellmembran. Bei ruhenden Nervenzellen liegt sie bei etwa −70 mV.',['Ruhepotenzial','Ruhepotential','Membranspannung'],'U in mV',['Zellmembran','Aktionspotenzial','Spannung']);
+add('Nervensystem','Das Netz aus Nerven, Rückenmark und Gehirn, das Reize aufnimmt, verarbeitet und Befehle weitergibt.',['Gehirn','Rückenmark','Neurobiologie'],'',['Neuron','Synapse','Reiz']);
+add('Reiz','Eine Veränderung der Umgebung oder des Körpers, auf die Sinneszellen reagieren.',['Reize'],'',['Nervensystem','Neuron','Synapse']);
+add('Stoffwechsel','Alle chemischen Vorgänge in einem Lebewesen, die Stoffe aufnehmen, umbauen und Energie bereitstellen.',['Metabolismus','Glucose-Nettogleichung'],'',['Zellatmung','Enzym','ATP']);
+add('ATP','Der wichtigste kurzfristige Energiespeicher der Zelle. Wenn ATP gespalten wird, wird Energie für Zellvorgänge frei.',['ATP-Äquivalente','Adenosintriphosphat'],'',['Zellatmung','Mitochondrium','Stoffwechsel']);
+add('Enzymaktivität','Gibt an, wie viel Substrat ein Enzym in einer bestimmten Zeit umsetzt. Sie hängt von Temperatur, pH-Wert und Substratmenge ab.',['Substratkonzentration','Substrat','Michaelis-Konstante'],'',['Enzym','Reaktionsgeschwindigkeit','pH-Wert']);
+add('Kohlenhydrat','Ein Nährstoff aus Zuckerbausteinen, zum Beispiel Glucose oder Stärke. Er liefert vor allem schnelle Energie.',['Kohlenhydrate','Kohlenhydrat-Einheit','Zucker'],'',['Glucose','Nährstoff','Stoffwechsel']);
+add('Ökologie','Die Lehre von den Beziehungen zwischen Lebewesen und ihrer Umwelt.',['ökologisch','Umwelt','Lebensgemeinschaft'],'',['Ökosystem','Nahrungskette','Population']);
+add('Nahrungsnetz','Das Geflecht aus mehreren Nahrungsketten in einem Ökosystem.',['Nahrungsnetze'],'',['Nahrungskette','Ökosystem','Energiefluss']);
+add('Energiefluss','Der Weg der Energie durch ein Ökosystem. Mit jeder Stufe der Nahrungskette geht ein großer Teil als Wärme verloren.',['Energieübertragung'],'',['Nahrungskette','Produzent','Wirkungsgrad']);
+add('Stoffkreislauf','Ein Kreislauf, in dem Stoffe wie Kohlenstoff oder Stickstoff zwischen Lebewesen und Umwelt immer wieder weitergegeben werden.',['Stoffkreisläufe','Kreislauf','Kreisläufen'],'',['Ökosystem','Destruent','Fotosynthese']);
+add('Regelkreis','Ein System, in dem eine Größe gemessen und bei Abweichung zurück zum Sollwert gesteuert wird, zum Beispiel die Körpertemperatur.',['Regelkreise','Homöostase'],'',['Hormon','Temperatur','Nervensystem']);
+add('Bakterien','Winzige einzellige Lebewesen ohne Zellkern. Manche sind nützlich, manche machen krank.',['Bakterium','Mikroorganismen','Mikroorganismus'],'',['Zelle','Virus','Population']);
+add('Körpermasse','Die Masse des Körpers einer Person oder eines Tieres, meist in Kilogramm.',['Körpergröße','Körpergewicht'],'m in kg',['Body-Mass-Index','Masse','Grundumsatz']);
+add('Zellbiologie','Der Zweig der Biologie, der Bau und Funktion von Zellen untersucht.',['Humanbiologie'],'',['Zelle','Organell','Zellmembran']);
+/* ===== Wirtschaft ===== */
+add('Betriebswirtschaft','Die Lehre davon, wie Unternehmen ihre Mittel planen, einsetzen und die Ergebnisse kontrollieren.',['betriebswirtschaftlich','BWL'],'',['Unternehmen','Kosten','Gewinn']);
+add('Rechnungswesen','Der Bereich eines Unternehmens, der Zahlen sammelt und auswertet: Buchführung, Kostenrechnung und Bilanz.',[],'',['Buchführung','Kostenrechnung','Bilanz']);
+add('Buchführung','Das fortlaufende Erfassen aller Geschäftsvorfälle in Konten, damit man jederzeit Überblick und Nachweise hat.',['Buchhaltung','Beleg','Belege'],'',['Konto','Buchung','Bilanz']);
+add('Kostenrechnung','Der Teil des Rechnungswesens, der erfasst, welche Kosten wofür entstehen, und daraus Preise und Gewinn ableitet.',[],'',['Kalkulation','Selbstkosten','Fixkosten']);
+add('Buchung','Ein Eintrag in der Buchführung, der einen Geschäftsvorfall festhält, immer auf einer Soll- und einer Haben-Seite.',['Buchungen','buchen','Buchungssatz','Gegenbuchung'],'',['Konto','Soll und Haben','Geschäftsvorfall']);
+add('Geschäftsvorfall','Ein Ereignis im Betrieb, das Vermögen oder Schulden verändert, zum Beispiel ein Einkauf oder eine Zahlung.',['Geschäftsvorfälle'],'',['Buchung','Konto','Vermögen']);
+add('Konto','Eine Übersicht in der Buchführung für eine bestimmte Art von Werten. Links steht Soll, rechts steht Haben.',['Konten','Erfolgskonten','Kontowirkung'],'',['Buchung','Soll und Haben','Bilanz']);
+add('Soll und Haben','Die beiden Seiten eines Kontos. Welche Seite eine Zu- oder Abnahme bekommt, hängt von der Kontoart ab.',[],'',['Konto','Buchung','Bilanz']);
+add('Bilanz','Eine Gegenüberstellung des Vermögens und des Kapitals eines Unternehmens zu einem Stichtag. Beide Seiten sind gleich groß.',['Bilanzen'],'',['Vermögen','Eigenkapital','Fremdkapital']);
+add('Vermögen','Alles, was einem Unternehmen oder einer Person gehört, zum Beispiel Maschinen, Waren und Guthaben.',['Anlagevermögen','Umlaufvermögen'],'',['Bilanz','Eigenkapital','Schulden']);
+add('Eigenkapital','Das Geld und Vermögen, das dem Unternehmen selbst gehört. Es ergibt sich aus Vermögen minus Schulden.',[],'EK = Vermögen − Schulden',['Fremdkapital','Bilanz','Vermögen']);
+add('Fremdkapital','Das Geld, das sich ein Unternehmen von anderen geliehen hat, zum Beispiel Bankkredite. Es muss zurückgezahlt werden.',['Fremdmittel'],'',['Eigenkapital','Kredit','Schulden']);
+add('Schulden','Geldbeträge, die man anderen noch zahlen muss.',['Verbindlichkeit','Verbindlichkeiten'],'',['Fremdkapital','Kredit','Forderung']);
+add('Forderung','Geld, das andere dem Unternehmen noch zahlen müssen, etwa aus einer verkauften, aber noch nicht bezahlten Rechnung.',['Forderungen','Kurzfristige'],'',['Schulden','Liquidität','Bilanz']);
+add('Liquidität','Die Fähigkeit eines Unternehmens, seine Rechnungen sofort zu bezahlen. Sie hängt von Kasse, Bankguthaben und schnell einziehbaren Forderungen ab.',['liquide','Kasse','Bankguthaben','flüssige Mittel'],'',['Forderung','Schulden','Vermögen']);
+add('Inventur','Das Zählen und Bewerten aller Vermögensteile und Schulden zu einem Stichtag. Das Ergebnis ist das Inventar.',['Inventar','Bestandsaufnahme'],'',['Vermögen','Schulden','Bilanz']);
+add('Aufwand','Der Wert aller Güter und Leistungen, die ein Unternehmen in einer Periode verbraucht hat, zum Beispiel Löhne oder Material.',['Aufwendungen'],'',['Ertrag','Periodenerfolg','Kosten']);
+add('Ertrag','Der Wert aller Leistungen, die ein Unternehmen in einer Periode erbracht hat, zum Beispiel Umsatzerlöse.',['Erträge','Umsatzerlös'],'',['Aufwand','Periodenerfolg','Erlös']);
+add('Periodenerfolg','Der Unterschied zwischen Erträgen und Aufwendungen in einem Zeitraum. Ist er positiv, hat man Gewinn gemacht.',['Periodenergebnis','Betriebsergebnis'],'Erfolg = Ertrag − Aufwand',['Ertrag','Aufwand','Gewinn']);
+add('Stückkosten','Die Kosten, die auf ein einzelnes Stück eines Produkts fallen. Man erhält sie, wenn man die Gesamtkosten durch die Stückzahl teilt.',['Stückkosten'],'k = K / x',['Gesamtkosten','Fixkosten','variable Kosten']);
+add('Gesamtkosten','Die Summe aus Fixkosten und variablen Kosten. Sie fallen für die gesamte hergestellte Menge an.',['Gesamtkosten'],'K = K_fix + k_var · x',['Fixkosten','variable Kosten','Stückkosten']);
+add('Einzelkosten','Kosten, die man einem einzelnen Produkt direkt zuordnen kann, zum Beispiel das Material.',[],'',['Gemeinkosten','Selbstkosten','Kalkulation']);
+add('Gemeinkosten','Kosten, die für den ganzen Betrieb anfallen und nicht einem einzelnen Produkt zugeordnet werden können, zum Beispiel Miete. Sie werden mit Zuschlagssätzen verteilt.',['Zuschlagssatz','Zuschlagssätze','verteilen'],'',['Einzelkosten','Selbstkosten','Kalkulation']);
+add('Stückpreis','Der Preis für ein einzelnes Stück einer Ware.',['Einzelpreis','Verkaufspreis'],'p in €/Stück',['Preis','Stückkosten','Listenpreis']);
+add('Nettoverkaufspreis','Der Verkaufspreis ohne Umsatzsteuer.',['Verkaufspreis ohne Steuer'],'',['Bruttoverkaufspreis','Netto','Verkaufspreis']);
+add('Bruttoverkaufspreis','Der Verkaufspreis mit Umsatzsteuer, also das, was der Kunde bezahlt.',[],'Netto + Steuer',['Nettoverkaufspreis','Brutto','Umsatzsteuer']);
+add('Umsatzsteuer','Eine Steuer auf Verkäufe von Waren und Leistungen. Sie wird vom Kunden gezahlt und vom Unternehmen ans Finanzamt weitergegeben. Der Regelsatz beträgt 19 %.',['Umsatzsteuersatz','Umsatzsteuerbetrag','Steuerbetrag','Steuersatz','Steuerpflicht','Steuerbefreiung'],'',['Mehrwertsteuer','Vorsteuer','Brutto']);
+add('Vorsteuer','Die Umsatzsteuer, die ein Unternehmen beim Einkauf zahlt. Es darf sie von der eigenen Umsatzsteuer abziehen.',['Vorsteuerabzug'],'',['Umsatzsteuer','Mehrwertsteuer','Netto']);
+add('Bemessungsgrundlage','Der Betrag, auf den ein Steuersatz angewendet wird, bei der Umsatzsteuer der Nettobetrag.',['Nettobemessungsgrundlage'],'',['Steuer','Umsatzsteuer','Netto']);
+add('Anschaffungskosten','Alle Kosten, die nötig sind, um einen Gegenstand zu kaufen und betriebsbereit zu machen, also Kaufpreis plus Nebenkosten minus Rabatte.',['Anschaffungspreis'],'',['Abschreibung','Nutzungsdauer','Restwert']);
+add('Nutzungsdauer','Der Zeitraum, in dem ein Anlagegut im Betrieb eingesetzt werden kann.',['Nutzungsperioden','Nutzungsjahre'],'n in Jahren',['Abschreibung','Anschaffungskosten','Restwert']);
+add('Restwert','Der Wert, den ein Gegenstand am Ende der Nutzungsdauer noch hat.',['Schrottwert'],'',['Abschreibung','Nutzungsdauer','Anschaffungskosten']);
+add('lineare Abschreibung','Eine Abschreibung, bei der jedes Jahr derselbe Betrag vom Wert abgezogen wird.',['Lineare Abschreibung'],'AfA = (AK − Restwert) / n',['Abschreibung','Nutzungsdauer','Anschaffungskosten']);
+add('Mischkalkulation','Eine Kalkulation, bei der man einen Durchschnittspreis für mehrere Produkte oder Mengen bildet.',[],'',['Kalkulation','gewichtetes Mittel','Listenpreis']);
+add('Gewinnzuschlag','Der Aufschlag auf die Selbstkosten, den ein Unternehmen als Gewinn einplant.',['Gewinnaufschlag','Aufschlag'],'',['Selbstkosten','Gewinn','Kalkulation']);
+add('Break-even','Der Punkt, an dem Erlöse und Kosten gleich groß sind. Darunter macht man Verlust, darüber Gewinn.',['Break-even-Punkt','Break-even-Menge','Gewinnschwellenmenge'],'x = K_fix / (p − k_var)',['Gewinnschwelle','Deckungsbeitrag','Fixkosten']);
+add('Stückdeckungsbeitrag','Der Betrag, den ein verkauftes Stück übrig lässt, nachdem die variablen Kosten bezahlt sind. Er hilft, die Fixkosten zu decken.',[],'db = p − k_var',['Deckungsbeitrag','Break-even','variable Kosten']);
+add('Absatzmenge','Die Anzahl der Stücke, die ein Unternehmen in einem Zeitraum verkauft.',['Absatz','Verkaufte'],'x in Stück',['Umsatz','Break-even','Stückkosten']);
+add('Optimale Bestellmenge','Die Bestellmenge, bei der die Summe aus Bestellkosten und Lagerkosten am kleinsten ist.',['optimale Bestellmenge','Bestellmenge'],'x = √(2 · Bedarf · Bestellkosten / Lagerkosten je Stück)',['Lagerkosten','Bestellung','Jahresbedarf']);
+add('Lagerkosten','Die Kosten dafür, Waren zu lagern, zum Beispiel Miete, Zinsen und Verderb.',['Lagerkosten'],'',['Lagerbestand','Optimale Bestellmenge','Fixkosten']);
+add('Lagerbestand','Die Menge einer Ware, die zu einem bestimmten Zeitpunkt im Lager liegt.',['Anfangsbestand','Endbestand','Lagerdauer'],'',['Lagerumschlag','Lagerkosten','Bestellung']);
+add('Lagerumschlag','Gibt an, wie oft der durchschnittliche Lagerbestand in einem Jahr verbraucht und wieder aufgefüllt wird.',['Umschlagshäufigkeit'],'U = Wareneinsatz / Ø Lagerbestand',['Lagerbestand','Lagerdauer','Wareneinsatz']);
+add('Wareneinsatz','Der Wert der Waren, die in einer Periode verkauft oder verbraucht wurden.',['Warenverbrauch','Jahresverbrauchs'],'',['Lagerbestand','Lagerumschlag','Aufwand']);
+add('Bestellung','Eine Anfrage an einen Lieferanten, eine bestimmte Menge einer Ware zu liefern. Daraus folgt ein Kaufvertrag.',['Bestellungen','Jahresbedarf','Beschaffung'],'',['Optimale Bestellmenge','Kaufvertrag','Lagerbestand']);
+add('Kaufvertrag','Eine Vereinbarung, bei der ein Verkäufer eine Ware liefert und der Käufer dafür zahlt.',['Käufer','Verkäufer','Kaufverträge'],'',['Bestellung','Preis','Markt']);
+add('Listeneinkaufspreis','Der Preis laut Preisliste des Lieferanten, bevor Rabatte und Skonto abgezogen werden.',[],'',['Rabattbetrag','Skontobetrag','Bezugspreis']);
+add('Rabattbetrag','Der Geldbetrag, der beim Kauf als Preisnachlass abgezogen wird. Man berechnet ihn aus dem Rabattsatz.',['Nachlass'],'',['Rabatt','Listeneinkaufspreis','Zieleinkaufspreis']);
+add('Zieleinkaufspreis','Der Einkaufspreis nach Abzug des Rabatts, aber noch vor einem Skontoabzug.',['Zieleinkauf'],'',['Rabatt','Skonto','Bareinkaufspreis']);
+add('Skontobetrag','Der Geldbetrag, den man abziehen darf, wenn man schnell bezahlt.',['Skontosatz','Zahlbetrag'],'',['Skonto','Zieleinkaufspreis','Bareinkaufspreis']);
+add('Bareinkaufspreis','Der Einkaufspreis nach Abzug von Rabatt und Skonto, also das, was man tatsächlich überweist.',[],'',['Zieleinkaufspreis','Skontobetrag','Bezugskosten']);
+add('Bezugskosten','Die Nebenkosten beim Einkauf, etwa Transport oder Verpackung. Sie erhöhen den Einkaufspreis.',['Bezugskostenkette','Bezugspreiskette'],'',['Bareinkaufspreis','Bezugspreis','Anschaffungskosten']);
+add('Zinsbetrag','Der Geldbetrag, der für das Verleihen oder Leihen von Kapital gezahlt wird.',['Jahreszinsen','Zinstage','Zinsertrag'],'Z = K · p · t',['Zinsen','Kapital','Zinssatz']);
+add('Jahreszinssatz','Der Zinssatz, der für ein ganzes Jahr gilt, meist in Prozent angegeben.',['Jahreszins','Verzinsung'],'p in % p. a.',['Zinssatz','Zinsen','Zinseszins']);
+add('Anfangskapital','Das Geld, das man zu Beginn einer Anlage oder eines Kredits einsetzt.',['Startwert','Kreditbetrag','Anlagedauer'],'K₀ in €',['Kapital','Endkapital','Zinseszins']);
+add('Endkapital','Das Geld, das man am Ende einer Anlage hat, also Anfangskapital plus alle Zinsen.',['Endwert'],'Kₙ = K₀ · (1 + p)ⁿ',['Anfangskapital','Zinseszins','Zinsen']);
+add('Laufzeit','Der Zeitraum, für den ein Kredit oder eine Anlage vereinbart ist.',['Kreditlaufzeit'],'n in Jahren',['Kredit','Tilgung','Zinsen']);
+add('Annuität','Ein gleichbleibender Betrag, den man regelmäßig zahlt und der Zinsen und Tilgung enthält. Mit der Zeit wächst der Tilgungsanteil.',['Annuitätendarlehen','gleichbleibender','Jahreszahlungen','jährliche'],'A = K₀ · q ⁿ · (q − 1) / (qⁿ − 1)',['Tilgung','Zinsen','Kredit']);
+add('Effektivzins','Der Zinssatz, der alle Kosten eines Kredits einschließt und so den echten Preis des Geldes zeigt.',['effektiver Jahreszins','Effektiver'],'',['Zinssatz','Kredit','Finanzierungskosten']);
+add('Finanzierung','Die Beschaffung von Geld für eine Anschaffung oder ein Unternehmen, zum Beispiel durch Eigenkapital oder einen Kredit.',['Finanzierungskosten'],'',['Kredit','Eigenkapital','Fremdkapital']);
+add('Kapitalwert','Der heutige Wert aller künftigen Einzahlungen und Auszahlungen einer Investition, mit einem Zinssatz abgezinst.',['Kalkulationszinssatz','abzinsen','Nettozahlungsstrom','Barwert'],'KW = Σ Zahlung / (1 + i)ᵗ',['Investition','Zinssatz','Rückfluss']);
+add('Amortisationszeit','Die Zeit, nach der eine Investition ihre Anschaffungskosten durch Rückflüsse wieder eingespielt hat.',['Amortisationsdauer','Amortisation','Statische'],'t = Investition / Rückfluss pro Jahr',['Investition','Rückfluss','Anfangsinvestition']);
+add('Rückfluss','Das Geld, das eine Investition pro Zeitraum wieder einbringt.',['Rückflüsse','Netto-Rückfluss','Zahlungsstrom','Zahlungsströme'],'',['Investition','Amortisationszeit','Kapitalwert']);
+add('Anfangsinvestition','Der Geldbetrag, den man zu Beginn für ein Projekt oder eine Anschaffung ausgibt.',['Kapitaleinsatz','Investitionssumme'],'',['Investition','Rückfluss','Amortisationszeit']);
+add('Monopol','Ein Markt mit nur einem Anbieter. Er kann den Preis stark bestimmen.',[],'',['Oligopol','Polypol','Markt']);
+add('Oligopol','Ein Markt mit wenigen großen Anbietern, die sich gegenseitig beobachten.',[],'',['Monopol','Polypol','Angebot']);
+add('Polypol','Ein Markt mit vielen kleinen Anbietern. Keiner kann den Preis allein bestimmen.',[],'',['Monopol','Oligopol','Markt']);
+add('Marketing-Mix','Die Kombination der Mittel, mit denen ein Unternehmen seine Produkte verkauft: Produkt, Preis, Vertrieb und Werbung.',['Produktpolitik','Preispolitik','Kommunikationspolitik','Vertrieb','Marketing'],'',['Markt','Preis','Angebot']);
+add('Rechtsform','Die rechtliche Gestalt eines Unternehmens, etwa Einzelunternehmen, GmbH oder AG. Sie bestimmt Haftung und Steuern.',['Rechtsformen','Einzelunternehmen','Kapitalgesellschaft','Kapitalgesellschaften','Haftung'],'',['Unternehmen','Betrieb','Eigenkapital']);
+add('Aufbauorganisation','Die Gliederung eines Unternehmens in Abteilungen und Stellen mit festen Zuständigkeiten.',['Organisation','Zuständigkeiten','Hierarchie'],'',['Ablauforganisation','Betrieb','Unternehmen']);
+add('Ablauforganisation','Die Planung, in welcher Reihenfolge Arbeitsschritte im Unternehmen ablaufen.',['Arbeitsablauf','Bearbeitungszeit'],'',['Aufbauorganisation','Produktion','Effizienz']);
+add('Personalwirtschaft','Der Bereich, der Mitarbeiter plant, einstellt, einarbeitet und bezahlt.',['Personalbedarf','Personalplanung','Einarbeitung','Mitbestimmung'],'',['Arbeitnehmer','Arbeitgeber','Lohn']);
+add('Lohnabrechnung','Die Berechnung, wie viel einem Arbeitnehmer nach Abzug von Steuern und Beiträgen ausgezahlt wird.',['Auszahlungsbetrag','Bruttolohn','Nettolohn','Lohnabrechnungen'],'Netto = Brutto − Abzüge',['Lohn','Brutto','Netto']);
+add('Planwert','Ein Wert, den man im Voraus festlegt und später mit dem tatsächlichen Wert vergleicht.',['Abweichung','Istwert','Sollwert'],'',['Budget','Kostenrechnung','Differenz']);
+add('Währung','Das Geld eines Landes oder Raumes, zum Beispiel Euro oder Dollar.',['Währungen','Geldbeträge','Geldbetrag','Wechselkurs'],'',['Preis','Inflation','Kaufkraft']);
+/* ===== Informatik ===== */
+add('Binärzahl','Eine Zahl, die nur mit den Ziffern 0 und 1 geschrieben wird. Jede Stelle steht für eine Zweierpotenz.',['Binärzahlen','binär','Binär-','binären'],'1011₂ = 11',['Binärsystem','Bit','Zweierpotenz']);
+add('Datenmenge','Die Größe einer Datensammlung, gemessen in Bit oder Byte und deren Vielfachen.',['Datenmengen','Dateigröße','Speichereinheiten','Speichereinheit','Daten-','Byte-'],'',['Byte','Kilobyte','Speicherbedarf']);
+add('Vorsatz','Eine Vorsilbe vor einer Einheit, die sie vervielfacht oder teilt, zum Beispiel kilo für Tausend oder milli für Tausendstel.',['Vorsätze','Präfix','Präfixe','Präfix-','IEC-Präfixen','Skalenfaktor'],'k, M, G, m, µ',['Vorsilbe','Zehnerpotenz','Einheit']);
+add('Kibibyte','Eine Einheit mit 1024 Byte. Die „Bi“-Einheiten rechnen mit Zweierpotenzen statt mit Zehnerpotenzen.',['Mebibyte','Gibibyte','KiB','MiB','GiB'],'1 KiB = 1024 B',['Kilobyte','Byte','Zweierpotenz']);
+add('Protokoll-Overhead','Der Anteil der übertragenen Daten, der nur zur Steuerung der Übertragung dient und nicht zu den Nutzdaten zählt.',['Overhead','Nutzdaten','Protokoll-Overhead-Umrechnungen'],'',['Protokoll','Datenpaket','Datenrate']);
+add('Abtastrate','Gibt an, wie oft pro Sekunde ein Signal gemessen und als Zahl gespeichert wird, zum Beispiel bei Tonaufnahmen.',['Abtastung','Abtastfrequenz'],'f in Hz',['Frequenz','Datenrate','Speicherbedarf']);
+add('Zeichensatz','Eine Zuordnung von Zeichen zu Zahlen, damit Computer Text speichern können, zum Beispiel ASCII oder Unicode.',['ASCII','Unicode','Zeichenkodierung'],'',['Byte','Bit','Datei']);
+add('Bitmuster','Eine Folge aus Nullen und Einsen, die etwas bestimmtes darstellt, zum Beispiel eine Zahl, ein Zeichen oder eine Farbe.',['Bitmuster'],'',['Bit','Binärzahl','Datentyp']);
+add('relationale Datenbank','Eine Datenbank, die ihre Daten in Tabellen speichert, die über Schlüssel miteinander verbunden sind.',['Relationale Datenbank','relationale','Beziehungen'],'',['Datenbank','Primärschlüssel','Tabelle']);
+add('Primärschlüssel','Ein Feld, das jeden Datensatz einer Tabelle eindeutig kennzeichnet, zum Beispiel eine Kundennummer.',['Primär-','Primärschlüssel'],'',['Datensatz','Fremdschlüssel','Tabelle']);
+add('Fremdschlüssel','Ein Feld, das auf den Primärschlüssel einer anderen Tabelle verweist und so beide verbindet.',['Fremdschlüssel'],'',['Primärschlüssel','relationale Datenbank','Tabelle']);
+add('IT-Sicherheit','Alle Maßnahmen, die Computer, Netze und Daten vor Angriffen, Verlust und Missbrauch schützen.',['Informationssicherheit','Sicherheitsmaßnahmen'],'',['Verschlüsselung','Passwort','Malware']);
+add('Vertraulichkeit','Das Ziel, dass nur berechtigte Personen Informationen lesen dürfen. Verschlüsselung unterstützt es.',[],'',['IT-Sicherheit','Verschlüsselung','Integrität']);
+add('Integrität','Das Ziel, dass Daten vollständig und unverändert bleiben und nicht heimlich manipuliert werden können.',[],'',['IT-Sicherheit','Vertraulichkeit','Zertifikat']);
+add('Authentisierung','Der Nachweis, dass jemand wirklich der ist, der er zu sein behauptet, zum Beispiel mit Passwort oder Fingerabdruck.',['Authentisierung','Zugriffsrecht','Zugriff','Zugriffsrechte'],'',['Authentifizierung','Passwort','IT-Sicherheit']);
+add('Zertifikat','Eine digitale Bescheinigung, die bestätigt, dass ein öffentlicher Schlüssel zu einer bestimmten Person oder Webseite gehört.',['Zertifikate','digitales Zertifikat'],'',['Verschlüsselung','Webseite','Schlüssel']);
+add('Backup','Eine Kopie von Daten an einem anderen Ort, mit der man sie nach einem Verlust wiederherstellen kann.',['Backups','Wiederherstellung','Datensicherung'],'',['Sicherungskopie','Datei','Cloud']);
+add('OSI-Modell','Ein Modell, das die Netzwerkkommunikation in sieben Schichten gliedert, von der Leitung bis zur Anwendung.',['Schichtenmodell','Schicht','Schichten'],'',['Netzwerk','Protokoll','Datenpaket']);
+add('Objektorientierung','Eine Art zu programmieren, bei der man Daten und die passenden Funktionen in Objekten zusammenfasst, die aus Klassen entstehen.',['objektorientiert','Klasse','Klassen','Objekt','Objekte','Kapselung','Polymorphie'],'',['Programmiersprache','Quellcode','Variable']);
+add('Parameter','Ein Wert, den man an ein Programm oder eine Funktion übergibt, damit sie damit rechnet.',['Parameter','übergeben','Argument'],'',['Programm','Variable','Eingabe']);
+add('Update','Eine neue Version einer Software, die Fehler behebt oder Funktionen ergänzt.',['Updates','aktualisieren'],'',['Software','Betriebssystem','Anwendung']);
+add('Automat','Ein Modell, das abhängig von Eingaben von einem Zustand in einen anderen wechselt.',['Zustand','Zustände','Zustandsautomat','Zustandsmaschine'],'',['Algorithmus','Logikgatter','Bedingung']);
+add('Signal','Ein Träger von Information, zum Beispiel eine Spannung, die sich mit der Zeit ändert. Digitale Signale kennen nur zwei Zustände.',['Signale','digitales Signal','digitale','Digitale'],'',['Bit','Spannung','Frequenz']);
+add('Pixelanzahl','Die Gesamtzahl der Bildpunkte eines Bildes, also Breite mal Höhe in Pixeln.',['Megapixel'],'n = Breite · Höhe',['Pixel','Auflösung','Speicherbedarf']);
+add('Datenwert','Eine einzelne Angabe in einer Datenreihe oder Tabelle, zum Beispiel eine Messzahl.',['Datenliste','Datenbereich','Messwert','Messwerte'],'',['Datenreihe','Tabelle','Mittelwert']);
+add('Messunsicherheit','Gibt an, wie weit ein gemessener Wert vom wahren Wert abweichen kann. Jede Messung hat sie.',['Messfehler','Messgenauigkeit','Genauigkeit'],'Δx',['Messgröße','Runden','Standardabweichung']);
+add('Modell','Eine vereinfachte Beschreibung der Wirklichkeit, die nur das Wesentliche berücksichtigt, um etwas berechnen oder erklären zu können.',['Modelle','modelliert','Modellannahmen','Lehrmodell'],'',['Näherung','Formel','Gleichung']);
+add('Konstante','Ein Wert, der sich nicht ändert, zum Beispiel π oder g.',['konstant','Konstanten','konstante','konstanter'],'',['Variable','Pi','Ortsfaktor']);
+add('Kreiszahl','Das Verhältnis von Umfang zu Durchmesser jedes Kreises, etwa 3,14159. Man schreibt sie als π.',[],'π ≈ 3,14159',['Pi','Kreisumfang','Kreisfläche']);
+/* ===== Nachtrag: Lücken aus der Prüfung ===== */
+add('Reaktionsquotient','Ein Verhältnis aus den Konzentrationen der Produkte und der Edukte, jeweils mit den Zahlen der Reaktionsgleichung potenziert. Er zeigt, wie weit eine Reaktion zum Gleichgewicht gekommen ist.',['Reaktionsquotienten'],'Q',['Reaktionsgleichung','Konzentration','Gleichgewicht']);
+add('Zähnezahl','Die Anzahl der Zähne eines Zahnrads. Aus dem Verhältnis der Zähnezahlen zweier Räder ergibt sich die Übersetzung.',['Zähnezahlen'],'z',['Zahnrad','Übersetzung','Drehzahl']);
+add('Änderungsrate','Gibt an, wie stark sich eine Größe pro Zeiteinheit ändert, zum Beispiel Meter pro Sekunde oder Prozent pro Jahr.',['Änderungszeit','Nettoänderung','Änderung'],'Δx / Δt',['Steigung','Differenzenquotient','Wachstumsrate']);
+add('Querschnitt','Die Fläche, die man erhält, wenn man einen Körper senkrecht zu seiner Längsrichtung durchschneidet, zum Beispiel bei einem Draht.',['Querschnittsfläche'],'A in m²',['Fläche','Widerstand','Druck']);
+add('Absorption','Ein Stoff nimmt Licht, Schall oder Strahlung auf und wandelt deren Energie meist in Wärme um.',['absorbiert'],'',['Licht','Strahlung','Reflexion']);
+add('Vakuum','Ein Raum, in dem fast keine Materie ist. Licht breitet sich dort am schnellsten aus.',['luftleer'],'',['Lichtgeschwindigkeit','Luftdruck','Schall']);
+add('Mitochondrium',null,['Mitochondrien'],'',[]);
+add('Ion',null,['Ionen'],'',[]);
+add('Wechselwirkung','Zwei Körper oder Stoffe beeinflussen sich gegenseitig, zum Beispiel durch Kräfte.',['Wechselwirkungen'],'',['Kraft','Gravitationskraft','Coulombkraft']);
+add('Funktionswert','Der y-Wert, den eine Funktion für ein eingesetztes x liefert.',['Ausgabewert','Eingabewert'],'f(x)',['Funktion','Graph','Wertetabelle']);
+add('Längeneinheit','Eine Einheit für Längen, zum Beispiel Millimeter, Meter oder Kilometer.',['Längeneinheiten','Zieleinheit','Quelleinheit'],'',['Meter','Einheit','Umrechnen']);
+add('Flächeneinheit','Eine Einheit für Flächen, zum Beispiel Quadratmeter. Sie entsteht aus dem Quadrat einer Längeneinheit.',['Flächeneinheiten','Flächenumrechnung','Quadratzentimeter'],'m², cm²',['Quadratmeter','Fläche','Umrechnen']);
+add('Volumeneinheit','Eine Einheit für Rauminhalte, zum Beispiel Kubikmeter oder Liter. Sie entsteht aus der dritten Potenz einer Längeneinheit.',['Volumeneinheiten','Volumenumrechnung','Kubikzentimeter'],'m³, L',['Kubikmeter','Liter','Volumen']);
+add('Energieeinheit','Eine Einheit für Energie, zum Beispiel Joule, Kilowattstunde oder Kalorie.',['Energieeinheiten'],'J, kWh, kcal',['Joule','Kilowattstunde','Kalorie']);
+add('Gramm','Eine Masseneinheit. 1000 Gramm sind 1 Kilogramm.',['Milligramm'],'g',['Kilogramm','Masse','Vorsilbe']);
+add('Milliliter','Eine Volumeneinheit. 1000 Milliliter sind 1 Liter, ein Milliliter entspricht einem Kubikzentimeter.',['Zentiliter'],'mL',['Liter','Volumen','Vorsilbe']);
+add('Minute','Eine Zeiteinheit. Eine Minute hat 60 Sekunden.',['Minuten'],'min',['Sekunde','Stunde','Zeit']);
+add('Stunde','Eine Zeiteinheit. Eine Stunde hat 60 Minuten oder 3600 Sekunden.',['Stunden'],'h',['Minute','Sekunde','Zeit']);
+add('Kugelvolumen','Der Rauminhalt einer Kugel. Er wächst mit der dritten Potenz des Radius.',[],'V = 4/3 · π · r³',['Kugel','Radius','Volumen']);
+add('Kugeloberfläche','Die gesamte Außenfläche einer Kugel. Sie wächst mit dem Quadrat des Radius.',[],'A = 4 · π · r²',['Kugel','Radius','Oberfläche']);
+add('Binom',null,['binomische','Binomische'],'',[]);
+add('quadratische Gleichung',null,['quadratische','Quadratische'],'',[]);
+add('Ohmsches Gesetz',null,['Ohmsches','ohmsches'],'',[]);
+add('Hookesches Gesetz',null,['Hookesches','hookesches'],'',[]);
+add('Goldene Regel der Mechanik',null,['Goldene Regel','goldene Regel'],'',[]);
+add('Potenzial','Die potenzielle Energie, die ein Körper oder eine Ladung an einem Ort je Einheit hat. Die Differenz zweier Potenziale ist die Spannung.',['Potential','elektrisches Potenzial','Potenzialdifferenz'],'φ in V',['Spannung','potenzielle Energie','elektrisches Feld']);
+add('Rekursion','Eine Berechnung, die sich auf das Ergebnis des vorigen Schritts stützt, etwa wenn jedes Folgenglied aus dem vorherigen entsteht.',['rekursiv','rekursive','Bildungsgesetz','Bildungsgesetze','Startglied'],'aₙ₊₁ = f(aₙ)',['Folge','arithmetische Folge','geometrische Folge']);
+add('Reihe','Die Summe der Glieder einer Folge. Bei einer arithmetischen Folge gibt es dafür eine feste Formel.',['Reihen','Partialsumme'],'Σ',['Folge','Summe','arithmetische Folge']);
+add('Ebene','Eine unendlich ausgedehnte, flache Fläche. In der Ebene gelten die Regeln der ebenen Geometrie.',['ebene','ebenen','Figur','Figuren'],'',['Geometrie','Koordinatensystem','Fläche']);
+add('Seitenkante','Eine Kante, die bei einem Körper die Grundfläche mit der Spitze oder der Deckfläche verbindet.',['Seitenkanten'],'s',['Kante','Pyramide','Prisma']);
+add('konvex','Eine Figur ist konvex, wenn die Verbindungsstrecke zwischen zwei beliebigen Punkten der Figur ganz in der Figur liegt.',['Konvex'],'',['Viereck','Dreieck','Körper']);
+add('Befruchtung','Die Verschmelzung einer Eizelle mit einer Spermienzelle. Dabei entsteht eine Zygote, aus der ein neues Lebewesen wächst.',['Zygote','Keimzelle','Keimzellen'],'',['Meiose','Chromosom','Allel']);
+add('Element',null,['Elements'],'',[]);
+add('Gewicht','Im Alltag oft ein Wort für die Masse eines Körpers, in der Physik meint man damit die Gewichtskraft in Newton.',['Gewichte'],'',['Masse','Gewichtskraft','Newton']);
+add('Strahlenart','Die Art einer radioaktiven Strahlung, zum Beispiel Alpha-, Beta- oder Gammastrahlung. Sie unterscheiden sich in Reichweite und Wirkung.',['Alphastrahlung','Betastrahlung','Gammastrahlung','Abschirmung'],'',['radioaktiver Zerfall','Energiedosis','Atomkern']);
+add('Rechenschritt','Ein einzelner Schritt auf dem Weg zum Ergebnis einer Aufgabe, zum Beispiel Einsetzen, Umformen oder Ausrechnen.',['Rechenschritte','einsetzen','eingesetzt','Einsetzen'],'',['Rechenweg','umformen','Gegeben']);
+add('Zeiteinheit','Eine Einheit, mit der man Zeit misst, zum Beispiel Sekunde, Minute, Stunde oder Tag.',['Zeiteinheiten','Zeitraum','Zeitpunkt'],'s, min, h',['Sekunde','Minute','Stunde']);
+add('Kennzahl','Eine Zahl, die einen Sachverhalt in einem Wert zusammenfasst, zum Beispiel die Umschlagshäufigkeit eines Lagers.',['Kennzahlen','Richtwerte','Richtwert'],'',['Lagerumschlag','Mittelwert','Prozent']);
+add('Ressource','Etwas, das man für Produktion oder Arbeit einsetzt, zum Beispiel Rohstoffe, Energie oder Arbeitskraft.',['Ressourcen','Produktionsfaktor','Produktionsfaktoren'],'',['Produktion','Güter','Effizienz']);
+add('Gutschrift','Eine Buchung, die einen Betrag zugunsten eines Kontos oder Kunden verbucht, zum Beispiel nach einer Rücksendung.',['Gutschriften','Korrektur','Korrekturbuchung'],'',['Konto','Buchung','Rabatt']);
+add('Kontinuierlich','Stetig ohne Sprünge, etwa wenn sich eine Größe ununterbrochen ändert und nicht nur in einzelnen Schritten.',['kontinuierlich','kontinuierliche','Kontinuierliche','stetig'],'',['Exponentialfunktion','Wachstumsrate','natürlicher Logarithmus']);
+add('Referenzwert','Ein Wert, mit dem man andere Werte vergleicht, zum Beispiel ein Normalwert oder Sollwert.',['Bezugsgröße','Bezugsbasis','Bezugswert','Offset'],'',['Planwert','Prozentrechnung','Grundwert']);
+add('Kontaktpaar','Zwei Oberflächen, die sich berühren und aufeinander reiben, zum Beispiel Holz auf Stahl. Davon hängt die Reibungszahl ab.',['Kontaktpaare','Kontaktfläche'],'',['Reibungszahl','Reibung','Normalkraft']);
+add('Luftwiderstand','Die Kraft, mit der die Luft eine Bewegung bremst. Sie wächst mit der Geschwindigkeit und der Fläche des Körpers.',['Strömungswiderstand','Bremskraft','Bremsen','bremsen'],'F_L = ½ · c_w · ρ · A · v²',['Reibung','Kraft','Geschwindigkeit']);
+add('Anfahren','Der Beginn einer Bewegung aus dem Stillstand, bei dem die Haftreibung überwunden werden muss.',['Anfahrvorgang'],'',['Haftreibung','Beschleunigung','Kraft']);
+add('Beschleunigungszeit','Die Zeit, in der ein Körper von einer Anfangsgeschwindigkeit auf eine Endgeschwindigkeit beschleunigt wird.',[],'t = Δv / a',['Beschleunigung','Endgeschwindigkeit','Anfangsgeschwindigkeit']);
+add('Umgekehrte Proportionalität',null,['Antiproportional','antiproportional','Antiproportionalität'],'',[]);
+add('Rückwärtsrechnen','Eine Aufgabe von hinten lösen: Man beginnt beim bekannten Ergebnis und macht die Rechenschritte in umgekehrter Reihenfolge rückgängig.',['Rückwärts-Erkennen','Umkehrung','Umkehrungen','Gegenoperation'],'',['Äquivalenzumformung','umformen','Umstellen']);
+add('Gesamtmasse','Die Masse aller zusammengehörenden Körper oder Stoffe zusammengerechnet.',['Gesamtgewicht'],'m_ges in kg',['Masse','Summe','Dichte']);
+add('Ausgleichsvorgang','Ein Vorgang, bei dem sich Unterschiede zwischen Körpern ausgleichen, zum Beispiel die Temperatur beim Mischen.',['ausgeglichen','ausgeglichene','Ausgleich'],'',['Mischtemperatur','Wärmemenge','Gleichgewicht']);
+add('Grenzfläche','Die Fläche, an der zwei Stoffe aufeinandertreffen, zum Beispiel Luft und Wasser. Dort wird Licht gebrochen oder zurückgeworfen.',['Grenzflächen'],'',['Brechung','Reflexion','Totalreflexion']);
+add('Zufall','Ein Vorgang, dessen Ausgang man nicht sicher vorhersagen kann. Bei vielen Wiederholungen zeigen sich aber feste Häufigkeiten.',['zufällig','Zufallsexperiment','Zufallsversuch'],'',['Wahrscheinlichkeit','Ereignis','Häufigkeit']);
+add('Konzentrationsänderung','Die Differenz der Konzentration eines Stoffes zwischen zwei Zeitpunkten.',['Ausgangskonzentration'],'Δc',['Konzentration','Reaktionsgeschwindigkeit','Differenz']);
+})();
 
 /* ---------- App-Rahmen: Ansichten, Farbschema, Suche, Verlauf, Einstellungen, Scan-Warnung ---------- */
 const RV={views:{R:'rechner',A:'loesen',E:'lab',S:'lab',T:'tafel',H:'verlauf',O:'einst'},cur:'R',test:location.hash==='#testmodus',ls(k,v){try{if(v===undefined)return localStorage.getItem('rv_'+k);localStorage.setItem('rv_'+k,v)}catch(_){return null}}};
@@ -5629,7 +6100,7 @@ const rvSelf0=selfCheck;selfCheck=function(){rvSelf0.apply(this,arguments);try{
 if(window.Capacitor||/; wv\)/.test(navigator.userAgent))document.querySelectorAll('#apkLink,.apkp').forEach(x=>x.hidden=true);
 
 /* ---------- Erklär-Fenster für Fachbegriffe (verschachtelt, Maus: nach kurzer Zeit fest; Handy: antippen) ---------- */
-const GLX={skip:new Set(['Strom','Wärme','Gewicht','Fläche','Atmung','Durchschnitt','Element','Rolle','sauer','Bar','Arbeit','Zeit','Weg','Länge','Höhe']),map:new Map(),rx:null,stack:[],timer:0,hideT:0};
+const GLX={skip:new Set(['Strom','Wärme','Gewicht','Fläche','Atmung','Durchschnitt','Element','Rolle','sauer','Bar','Arbeit','Zeit','Weg','Länge','Höhe','Bedarf']),map:new Map(),rx:null,stack:[],timer:0,hideT:0};
 (function(){
   if(typeof GL==='undefined')return;
   if(typeof GL2!=='undefined'){const low=new Map(Object.keys(GL).map(k=>[k.toLowerCase(),k]));
@@ -5736,7 +6207,7 @@ $('myClear').onclick=()=>{if(!MY.get().length)return;if($('myClear').dataset.ok)
 const rvHistRender0=rvHistRender;rvHistRender=function(){rvHistRender0();myRender()};
 
 /* Fehler melden: Text mit Angaben zur Aufgabe, zum Teilen, Kopieren oder lokal Merken */
-function bugCtx(w){const L=['Rechnovo Version 0.1.1','Bereich: '+w,'Ansicht: '+(RVN[RV.cur]||'')];
+function bugCtx(w){const L=['Rechnovo Version 0.1.3','Bereich: '+w,'Ansicht: '+(RVN[RV.cur]||'')];
   const t=$('task').value.trim();if(t&&w!=='Allgemein')L.push('Aufgabentext: '+t.slice(0,600));
   if(w==='Ergebnis'&&TOPICS[topic]){try{const m=mode();L.push('Thema: '+TOPICS[topic].name+' · gesucht: '+m.want);
     m.fields.forEach(x=>{const i=$('i_'+x.key),u=$('u_'+x.key);if(i&&i.value)L.push('  '+x.label+' = '+i.value+(u?' '+u.value:''))});
@@ -5755,7 +6226,7 @@ function bugSel(t){const a=document.createElement('textarea');a.value=t;document
 const BUG_MAIL='';
 if(!BUG_MAIL)$('bugMail').hidden=true;
 $('bugMail').onclick=()=>{const t=bugText(),w=(bugText().match(/Bereich: (.*)/)||['',''])[1];
-  location.href='mailto:'+BUG_MAIL+'?subject='+encodeURIComponent('Rechnovo 0.1.1 – Fehler ('+w+')')+'&body='+encodeURIComponent(t.slice(0,1800));
+  location.href='mailto:'+BUG_MAIL+'?subject='+encodeURIComponent('Rechnovo 0.1.3 – Fehler ('+w+')')+'&body='+encodeURIComponent(t.slice(0,1800));
   $('bugMsg').textContent='Dein Mailprogramm öffnet sich. Falls nicht: Kopieren und an '+BUG_MAIL+' schicken.'};
 $('bugCopy').onclick=()=>bugCopy(bugText());
 function bugList(){let L;try{L=JSON.parse(RV.ls('bugs')||'[]')}catch(_){L=[]}return L}
@@ -5811,5 +6282,5 @@ function icoize(root){
   let q=new Set(),t=0;new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&!n.classList.contains('icw')&&!n.closest('.icw'))q.add(n)}));if(q.size&&!t)t=setTimeout(()=>{t=0;q.forEach(n=>{if(n.isConnected)icoize(n)});q.clear();subj();bugs()},40)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-</body>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
 </html>
