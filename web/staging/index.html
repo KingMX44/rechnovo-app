@@ -523,12 +523,43 @@ canvas{border-color:var(--line);border-radius:16px}
 }
 @media(max-width:700px){.nav button{font-size:11.5px;min-height:54px}.nav{gap:2px}}
 @media(prefers-reduced-transparency:reduce){.top,.nav,.qres,.gltip,.dlgc{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}}
+
+/* ===== Cue-Designprüfung Lauf 2 (15.12.) ===== */
+/* 2: Tag-Modus – Auswahl, Kartenkanten und Bereichsrand einheitlich Bernstein statt Fachfarbe (Nacht behält Fachfarben: --sel ist dort ungültig) */
+:root{--sel:var(--rim)}
+:root[data-theme=dark]{--sel:initial}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sel:initial}}
+#subj button.on{--r:var(--sel,var(--sc,var(--rim)))}
+.cats button.on{--r:var(--sel,var(--c))}
+#topics button.on{--r:var(--sel,var(--cc))}
+.card.calc:before{background:linear-gradient(90deg,transparent,var(--sel,var(--cc)) 20%,var(--sel,var(--cc)) 80%,transparent)}
+.subpanel{border-left-color:var(--sel,var(--cc))}
+.cats button:hover{border-color:color-mix(in srgb,var(--sel,var(--c)) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--sel,var(--c)) 18%,transparent)}
+/* 5 + 6: Suchtreffer deckend, auf dem Handy volle Breite */
+.qres{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(max-width:700px){.qres{position:fixed;left:12px;right:12px;top:62px;max-height:70vh}}
+/* 7: Inhalte beim Scrollen/Fokus nicht unter der schwebenden Leiste */
+html{scroll-padding-bottom:110px;scroll-padding-top:76px}
+.calcbox{scroll-margin-bottom:110px}
+@media(min-width:960px){html{scroll-padding-bottom:20px}}
+/* 8: breite Tabellen – Randverlauf rechts, solange es weitergeht */
+.tw-scroll[data-more]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+/* 9: große Monitore – Inhalt mittig neben der Seitenleiste */
+@media(min-width:1500px){main{margin:0 auto;max-width:1200px}}
+/* 10: Seitenleiste Tag – Lichtkante länger und mit leichtem Hof (Nacht unverändert) */
+:root{--rimnav:0 0 7px rgba(180,83,9,.38)}
+:root[data-theme=dark]{--rimnav:initial}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--rimnav:initial}}
+@media(min-width:960px){
+ .nav button.on:before{top:14%;bottom:14%;width:3px;box-shadow:var(--rimnav,var(--rimsh))}
+ .nav button.on{background:radial-gradient(70% 140% at 0% 50%,color-mix(in srgb,var(--rim) calc(var(--halo) + 6%),transparent),transparent 75%),var(--soft)}
+}
 </style>
 </head>
 <body><div style="background:#e67e22;color:#fff;text-align:center;font:600 14px system-ui;padding:6px">TESTSTAND – nicht die Live-Version</div>
 <a class="skip" href="#main">Zum Inhalt</a>
 <div class="app">
-<header class="top"><a class="brand" href="#start" id="brand" aria-label="Rechnovo Start"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo1)"/><stop offset="1" style="stop-color:var(--logo2)"/></linearGradient></defs><path d="M27 79V34C27 24.5 34.7 18 45 18h15c10.8 0 17 6.4 17 16v4c0 8.5-7 14-16 14H42l15 15" fill="none" stroke="url(#lgR)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 67h11v10h11" fill="none" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rechnovo</span><small class="ver">v0.1.3</small></a>
+<header class="top"><a class="brand" href="#start" id="brand" aria-label="Rechnovo Start"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo1)"/><stop offset="1" style="stop-color:var(--logo2)"/></linearGradient></defs><path d="M27 79V34C27 24.5 34.7 18 45 18h15c10.8 0 17 6.4 17 16v4c0 8.5-7 14-16 14H42l15 15" fill="none" stroke="url(#lgR)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 67h11v10h11" fill="none" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rechnovo</span><small class="ver">v0.1.4</small></a>
 <div class="search"><input type="search" id="q" placeholder="Suchen" autocomplete="off" aria-label="Thema oder Formel suchen"><div id="qRes" class="qres" hidden></div></div>
 <button type="button" id="gearBtn" class="icon" aria-label="Einstellungen" title="Einstellungen">⚙</button><button type="button" id="themeBtn" class="icon" aria-label="Hell oder dunkel umschalten" title="Hell/Dunkel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></header>
 <nav class="nav" id="nav" aria-label="Bereiche">
@@ -552,7 +583,7 @@ canvas{border-color:var(--line);border-radius:16px}
 <li>Foto gerade, scharf, ohne Handschrift und ohne Schatten. Ein PDF ist am besten.</li>
 <li>Pro Foto nur eine Seite.</li>
 <li>Kopf- und Fußzeilen (Seitenzahl, Dateiname) stören nicht.</li></ul></details></div>
-<a class="apk" id="apkLink" href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener"><span aria-hidden="true">⤓</span> Android-App herunterladen (APK, Version 0.1.3)</a>
+<a class="apk" id="apkLink" href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener"><span aria-hidden="true">⤓</span> Android-App herunterladen (APK, Version 0.1.4)</a>
 </section>
 <section id="loesen" class="view" hidden><div id="sheetSlot" class="card" hidden><button type="button" class="ghost" id="sheetBack">◀ Zurück zum Scanner</button></div>
 <div class="vhead"><h2>Aufgaben lösen</h2><p>Wähle ein Fach und ein Thema. Rechnovo zeigt dir den Rechenweg.</p></div>
@@ -618,7 +649,7 @@ canvas{border-color:var(--line);border-radius:16px}
 <div class="card"><h3>Darstellung</h3><div class="seg" id="themeSeg" role="radiogroup" aria-label="Farbschema"><button type="button" data-v="auto">Wie Gerät</button><button type="button" data-v="light">Hell</button><button type="button" data-v="dark">Dunkel</button></div></div>
 <div class="card"><h3>Lernhilfen</h3><label class="sw"><input type="checkbox" id="glOn" checked> Erklär-Fenster für Fachbegriffe (Maus darüber oder antippen)</label></div>
 <div class="card"><h3>Daten auf diesem Gerät</h3><label class="sw"><input type="checkbox" id="histOn" checked> Verlauf speichern</label><p class="hint">Verlauf, eigene Aufgaben und gemerkte Fehlermeldungen bleiben nur auf diesem Gerät. Nichts wird hochgeladen.</p></div>
-<div class="card"><h3>Über Rechnovo</h3><p><b>Rechnovo Version 0.1.3</b> (Testversion). Inhalte und Funktionen werden laufend erweitert und geprüft.</p><p class="apkp"><a href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener">Android-App herunterladen (APK)</a>. Beim Installieren fragt Android, ob Apps aus dieser Quelle erlaubt sind.</p><p>Der Foto-, PDF- und Aufgabenscanner ist noch in der Testphase. Kontrolliere immer den erkannten Text und rechne Ergebnisse gegen.</p><div class="row"><button type="button" class="ghost bugBtn" data-w="Allgemein">Fehler melden</button></div><div id="bugList"></div></div>
+<div class="card"><h3>Über Rechnovo</h3><p><b>Rechnovo Version 0.1.4</b> (Testversion). Inhalte und Funktionen werden laufend erweitert und geprüft.</p><p class="apkp"><a href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener">Android-App herunterladen (APK)</a>. Beim Installieren fragt Android, ob Apps aus dieser Quelle erlaubt sind.</p><p>Der Foto-, PDF- und Aufgabenscanner ist noch in der Testphase. Kontrolliere immer den erkannten Text und rechne Ergebnisse gegen.</p><div class="row"><button type="button" class="ghost bugBtn" data-w="Allgemein">Fehler melden</button></div><div id="bugList"></div></div>
 <div class="card" id="quellen"><h3>Quellen und Lizenzen</h3><ul class="plain">
 <li>Formeln und Tabellenwerte: eigene Zusammenstellung, Zahlenwerte nach frei zugänglichen Referenzen (u. a. NIST, PTB, CODATA, BIPM, Wikipedia). Alle Texte sind selbst formuliert.</li>
 <li>Werte mit dem Hinweis „Richtwert“ sind Näherungen und hängen von Zusammensetzung oder Bedingungen ab.</li>
@@ -626,7 +657,7 @@ canvas{border-color:var(--line);border-radius:16px}
 <li>Texterkennung: Tesseract.js (Apache 2.0). PDF-Lesen: pdf.js (Apache 2.0).</li></ul></div></section>
 </main>
 <div id="bugDlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="bugH"><div class="dlgc card"><h3 id="bugH">Fehler melden</h3><p class="hint">Beschreibe kurz, was nicht stimmt. Die Angaben zur Aufgabe hängt Rechnovo selbst an.</p><textarea id="bugTxt" rows="3" placeholder="z. B. Das Ergebnis müsste 12,5 m/s sein."></textarea><details><summary>Das wird mitgeschickt</summary><pre id="bugCtx"></pre></details><div class="row"><button type="button" class="go" id="bugMail">Per E-Mail senden</button><button type="button" class="go" id="bugShare">Teilen (z. B. WhatsApp)</button><button type="button" id="bugCopy" class="ghost">Kopieren</button><button type="button" id="bugKeep" class="ghost">Auf dem Gerät merken</button><button type="button" id="bugX" class="ghost">Abbrechen</button></div><div id="bugMsg" aria-live="polite" class="hint"></div></div></div>
-<p class="verfoot">Rechnovo · Version 0.1.3 (Testversion)</p>
+<p class="verfoot">Rechnovo · Version 0.1.4 (Testversion)</p>
 <div id="glTip" class="gltips" aria-live="polite"></div>
 </div>
 
@@ -3212,7 +3243,9 @@ function renderTopics(cat){curCat=cat;$('topics').innerHTML='';$('subLab').textC
   (COMING[cat]||[]).filter(n=>!have.has(n)).forEach(n=>{const b=document.createElement('button');b.type='button';b.className='soon';b.disabled=true;b.innerHTML=n+' <small>kommt bald</small>';$('topics').appendChild(b)});
   const old=$('soonNote');if(old)old.remove();
   if(!has){const d=document.createElement('p');d.id='soonNote';d.className='soonnote';d.textContent='Dieser Bereich wird gerade aufgebaut. Die grauen Themen kommen bald dazu.';$('topics').parentNode.appendChild(d)}[...$('cats').children].forEach(b=>b.classList.toggle('on',b.dataset.c===cat))}
-function catBtns(){$('cats').innerHTML='';CATS.forEach(c=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span>${CC[c][1]}</span> ${c}`;b.style.setProperty('--c',CC[c][0]);b.dataset.c=c;b.onclick=()=>{scanCtx=null;const i=TOPICS.findIndex(t=>t.cat===c);if(i<0)renderTopics(c);else showTopic(i)};$('cats').appendChild(b)})}catBtns();
+function catBtns(){$('cats').innerHTML='';CATS.forEach(c=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span>${CC[c][1]}</span> ${c}`;b.style.setProperty('--c',CC[c][0]);b.dataset.c=c;b.onclick=()=>{scanCtx=null;const i=TOPICS.findIndex(t=>t.cat===c);if(i<0)renderTopics(c);else showTopic(i)};$('cats').appendChild(b)});
+  /* Design v2 (Cue-Befund 1): angezeigten Bereich auch nach Neuaufbau der Kacheln markieren */
+  try{if(curCat)[...$('cats').children].forEach(b=>b.classList.toggle('on',b.dataset.c===curCat))}catch(_){}}catBtns();
 $('want').onchange=()=>{scanCtx=null;showMode()};
 $('form').onsubmit=e=>{e.preventDefault();solve()};
 $('form').addEventListener('input',()=>{$('out').innerHTML=''});
@@ -3249,10 +3282,10 @@ function road(){
   const[g,w,h]=ctxOf($('road')),D=+$('dur').value,max=Math.max(state(D).s,10),X=s=>30+s/max*(w-70);
   g.fillStyle='#555';g.fillRect(0,78,w,30);g.strokeStyle='#fff';g.setLineDash([14,12]);g.beginPath();g.moveTo(0,93);g.lineTo(w,93);g.stroke();g.setLineDash([]);
   g.font='13px Arial';g.textAlign='center';
-  for(let i=0;i<=4;i++){const s=max*i/4;g.fillStyle='#333';g.fillText(fmt(s,0)+' m',X(s),124)}
+  for(let i=0;i<=4;i++){const s=max*i/4;g.fillStyle=simT();g.fillText(fmt(s,0)+' m',X(s),124)}
   for(let k=0;k<=Math.floor(T+1e-6);k++){g.fillStyle='#C55A11';g.beginPath();g.arc(X(state(k).s),68,4,0,7);g.fill()}
   const x=X(state(T).s);g.fillStyle='#1565C0';g.fillRect(x-22,36,44,18);g.fillRect(x-12,24,24,14);g.fillStyle='#111';for(const d of[-13,13]){g.beginPath();g.arc(x+d,56,6,0,7);g.fill()}
-  g.fillStyle='#666';g.textAlign='left';g.fillText('Orange Punkte = Ort nach jeder vollen Sekunde',6,16);
+  g.fillStyle=simT();g.textAlign='left';g.fillText('Orange Punkte = Ort nach jeder vollen Sekunde',6,16);
 }
 function graph(id,key,title,col){
   const[g,w,h]=ctxOf($(id)),D=+$('dur').value,pts=[];
@@ -3261,8 +3294,8 @@ function graph(id,key,title,col){
   if(hi-lo<1)hi=lo+1;const pad=(hi-lo)*.1;hi+=pad;if(lo<0)lo-=pad;
   const X=t=>46+t/D*(w-60),Y=v=>h-26-(v-lo)/(hi-lo)*(h-58);
   g.fillStyle=col;g.font='bold 15px Arial';g.fillText(title,10,19);
-  g.strokeStyle='#333';g.lineWidth=1;g.beginPath();g.moveTo(46,26);g.lineTo(46,h-26);g.moveTo(46,Y(0));g.lineTo(w-8,Y(0));g.stroke();
-  g.fillStyle='#333';g.font='12px Arial';g.textAlign='right';
+  g.strokeStyle=simT();g.lineWidth=1;g.beginPath();g.moveTo(46,26);g.lineTo(46,h-26);g.moveTo(46,Y(0));g.lineTo(w-8,Y(0));g.stroke();
+  g.fillStyle=simT();g.font='12px Arial';g.textAlign='right';
   const vals=pts.map(p=>p[1]),mx=Math.max(...vals),mn=Math.min(...vals);
   for(const v of new Set([0,mx,mn]))g.fillText(fmt(v,1),42,Y(v)+4);
   g.fillText(D+' s',w-8,h-8);g.textAlign='left';g.fillText('t',46,h-8);
@@ -3270,7 +3303,10 @@ function graph(id,key,title,col){
   draw(D,'#d0d6de',3);draw(T,col,3);
   g.fillStyle=col;g.beginPath();g.arc(X(T),Y(state(T)[key]),5,0,7);g.fill();
 }
-function render(){
+/* Design v2: Beschriftungen in Textfarbe des Modus (Nacht hell, Tag dunkel) */
+function simT(){try{return TH.t2||'#555'}catch(_){return '#555'}}
+function render(){try{themeRead()}catch(_){}
+
   const s=state(T);$('lt').textContent=fmt(T,1)+' s';$('lv').textContent=fmt(s.v,1)+' m/s';$('ls').textContent=fmt(s.s,1)+' m';$('la').textContent=fmt(s.a,1)+' m/s²';
   $('time').value=T;road();graph('gs','s','s-t: Weg (m)','#2E7D32');graph('gv','v','v-t: Tempo (m/s)','#1565C0');graph('ga','a','a-t: Beschl. (m/s²)','#6A1B9A');
 }
@@ -8551,7 +8587,7 @@ $('myClear').onclick=()=>{if(!MY.get().length)return;if($('myClear').dataset.ok)
 const rvHistRender0=rvHistRender;rvHistRender=function(){rvHistRender0();myRender()};
 
 /* Fehler melden: Text mit Angaben zur Aufgabe, zum Teilen, Kopieren oder lokal Merken */
-function bugCtx(w){const L=['Rechnovo Version 0.1.3','Bereich: '+w,'Ansicht: '+(RVN[RV.cur]||'')];
+function bugCtx(w){const L=['Rechnovo Version 0.1.4','Bereich: '+w,'Ansicht: '+(RVN[RV.cur]||'')];
   const t=$('task').value.trim();if(t&&w!=='Allgemein')L.push('Aufgabentext: '+t.slice(0,600));
   if(w==='Ergebnis'&&TOPICS[topic]){try{const m=mode();L.push('Thema: '+TOPICS[topic].name+' · gesucht: '+m.want);
     m.fields.forEach(x=>{const i=$('i_'+x.key),u=$('u_'+x.key);if(i&&i.value)L.push('  '+x.label+' = '+i.value+(u?' '+u.value:''))});
@@ -8570,7 +8606,7 @@ function bugSel(t){const a=document.createElement('textarea');a.value=t;document
 const BUG_MAIL='';
 if(!BUG_MAIL)$('bugMail').hidden=true;
 $('bugMail').onclick=()=>{const t=bugText(),w=(bugText().match(/Bereich: (.*)/)||['',''])[1];
-  location.href='mailto:'+BUG_MAIL+'?subject='+encodeURIComponent('Rechnovo 0.1.3 – Fehler ('+w+')')+'&body='+encodeURIComponent(t.slice(0,1800));
+  location.href='mailto:'+BUG_MAIL+'?subject='+encodeURIComponent('Rechnovo 0.1.4 – Fehler ('+w+')')+'&body='+encodeURIComponent(t.slice(0,1800));
   $('bugMsg').textContent='Dein Mailprogramm öffnet sich. Falls nicht: Kopieren und an '+BUG_MAIL+' schicken.'};
 $('bugCopy').onclick=()=>bugCopy(bugText());
 function bugList(){let L;try{L=JSON.parse(RV.ls('bugs')||'[]')}catch(_){L=[]}return L}
@@ -8870,6 +8906,12 @@ const withUnit=(T,k,key)=>{const m=T.modes[k];if(!m||m._u)return;m._u=1;const ol
    x:Fl=>{const q=Fl.match(new RegExp('(?:\\bx\\s*=\\s*|für\\s+x\\s*=?\\s*|an der stelle\\s*)('+NUM+')'));return q?num(q[1]):null}};
   T.modes.forEach(m=>{if(/^(?:Funktionswert|Nullstelle)/.test(m.want))m.fields.forEach(fl=>{if(G[fl.key]&&!fl.get)fl.get=(a)=>G[fl.key](a)})})}}
 }
+/* ---------- Design v2: breite Tafelwerk-Tabellen bekommen rechts einen Randverlauf, solange weitere Spalten folgen (Cue-Befund 8) ---------- */
+function rvMore(){document.querySelectorAll('.tw-scroll').forEach(el=>el.toggleAttribute('data-more',el.scrollWidth-el.clientWidth-el.scrollLeft>4))}
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('tw-scroll'))rvMore()},true);
+document.addEventListener('toggle',()=>setTimeout(rvMore,30),true);
+addEventListener('resize',rvMore);
+(()=>{const box=$('twBox')||document.body;new MutationObserver(()=>{clearTimeout(rvMore.t);rvMore.t=setTimeout(rvMore,120)}).observe(box,{childList:true,subtree:true})})();
 </script>
 </body>
 </html>
