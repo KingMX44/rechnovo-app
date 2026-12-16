@@ -525,16 +525,14 @@ canvas{border-color:var(--line);border-radius:16px}
 @media(prefers-reduced-transparency:reduce){.top,.nav,.qres,.gltip,.dlgc{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}}
 
 /* ===== Cue-Designprüfung Lauf 2 (15.12.) ===== */
-/* 2: Tag-Modus – Auswahl, Kartenkanten und Bereichsrand einheitlich Bernstein statt Fachfarbe (Nacht behält Fachfarben: --sel ist dort ungültig) */
-:root{--sel:var(--rim)}
-:root[data-theme=dark]{--sel:initial}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sel:initial}}
-#subj button.on{--r:var(--sel,var(--sc,var(--rim)))}
-.cats button.on{--r:var(--sel,var(--c))}
-#topics button.on{--r:var(--sel,var(--cc))}
-.card.calc:before{background:linear-gradient(90deg,transparent,var(--sel,var(--cc)) 20%,var(--sel,var(--cc)) 80%,transparent)}
-.subpanel{border-left-color:var(--sel,var(--cc))}
-.cats button:hover{border-color:color-mix(in srgb,var(--sel,var(--c)) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--sel,var(--c)) 18%,transparent)}
+/* 2 (Cue): Auswahlfarben – am 16.12. auf Kings Wunsch wieder Fachfarben in beiden Modi */
+/* Auswahl, Rand und Kartenlinie folgen der Farbe des Fachs (--fc, gesetzt in 43-design.js) */
+#subj button.on{--r:var(--sc,var(--rim))}
+.cats button.on{--r:var(--fc,var(--c))}
+#topics button.on{--r:var(--fc,var(--cc))}
+.card.calc:before{background:linear-gradient(90deg,transparent,var(--fc,var(--cc)) 20%,var(--fc,var(--cc)) 80%,transparent)}
+.subpanel{border-left-color:var(--fc,var(--cc))}
+.cats button:hover{border-color:color-mix(in srgb,var(--fc,var(--c)) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--fc,var(--c)) 18%,transparent)}
 /* 5 + 6: Suchtreffer deckend, auf dem Handy volle Breite */
 .qres{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(max-width:700px){.qres{position:fixed;left:12px;right:12px;top:62px;max-height:70vh}}
@@ -554,12 +552,16 @@ html{scroll-padding-bottom:110px;scroll-padding-top:76px}
  .nav button.on:before{top:14%;bottom:14%;width:3px;box-shadow:var(--rimnav,var(--rimsh))}
  .nav button.on{background:radial-gradient(70% 140% at 0% 50%,color-mix(in srgb,var(--rim) calc(var(--halo) + 6%),transparent),transparent 75%),var(--soft)}
 }
+
+/* 16.12.: Safari trennte „En-ergie“ – Kacheln trennen nur noch an weichen Trennstrichen aus 43-design.js */
+#cats button{-webkit-hyphens:manual;hyphens:manual;overflow-wrap:break-word}
+@media(max-width:959px){main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body><div style="background:#e67e22;color:#fff;text-align:center;font:600 14px system-ui;padding:6px">TESTSTAND – nicht die Live-Version</div>
 <a class="skip" href="#main">Zum Inhalt</a>
 <div class="app">
-<header class="top"><a class="brand" href="#start" id="brand" aria-label="Rechnovo Start"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo1)"/><stop offset="1" style="stop-color:var(--logo2)"/></linearGradient></defs><path d="M27 79V34C27 24.5 34.7 18 45 18h15c10.8 0 17 6.4 17 16v4c0 8.5-7 14-16 14H42l15 15" fill="none" stroke="url(#lgR)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 67h11v10h11" fill="none" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rechnovo</span><small class="ver">v0.1.4</small></a>
+<header class="top"><a class="brand" href="#start" id="brand" aria-label="Rechnovo Start"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo1)"/><stop offset="1" style="stop-color:var(--logo2)"/></linearGradient></defs><path d="M27 79V34C27 24.5 34.7 18 45 18h15c10.8 0 17 6.4 17 16v4c0 8.5-7 14-16 14H42l15 15" fill="none" stroke="url(#lgR)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 67h11v10h11" fill="none" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rechnovo</span><small class="ver">v0.1.5</small></a>
 <div class="search"><input type="search" id="q" placeholder="Suchen" autocomplete="off" aria-label="Thema oder Formel suchen"><div id="qRes" class="qres" hidden></div></div>
 <button type="button" id="gearBtn" class="icon" aria-label="Einstellungen" title="Einstellungen">⚙</button><button type="button" id="themeBtn" class="icon" aria-label="Hell oder dunkel umschalten" title="Hell/Dunkel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></header>
 <nav class="nav" id="nav" aria-label="Bereiche">
@@ -583,7 +585,7 @@ html{scroll-padding-bottom:110px;scroll-padding-top:76px}
 <li>Foto gerade, scharf, ohne Handschrift und ohne Schatten. Ein PDF ist am besten.</li>
 <li>Pro Foto nur eine Seite.</li>
 <li>Kopf- und Fußzeilen (Seitenzahl, Dateiname) stören nicht.</li></ul></details></div>
-<a class="apk" id="apkLink" href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener"><span aria-hidden="true">⤓</span> Android-App herunterladen (APK, Version 0.1.4)</a>
+<a class="apk" id="apkLink" href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener"><span aria-hidden="true">⤓</span> Android-App herunterladen (APK, Version 0.1.5)</a>
 </section>
 <section id="loesen" class="view" hidden><div id="sheetSlot" class="card" hidden><button type="button" class="ghost" id="sheetBack">◀ Zurück zum Scanner</button></div>
 <div class="vhead"><h2>Aufgaben lösen</h2><p>Wähle ein Fach und ein Thema. Rechnovo zeigt dir den Rechenweg.</p></div>
@@ -649,7 +651,7 @@ html{scroll-padding-bottom:110px;scroll-padding-top:76px}
 <div class="card"><h3>Darstellung</h3><div class="seg" id="themeSeg" role="radiogroup" aria-label="Farbschema"><button type="button" data-v="auto">Wie Gerät</button><button type="button" data-v="light">Hell</button><button type="button" data-v="dark">Dunkel</button></div></div>
 <div class="card"><h3>Lernhilfen</h3><label class="sw"><input type="checkbox" id="glOn" checked> Erklär-Fenster für Fachbegriffe (Maus darüber oder antippen)</label></div>
 <div class="card"><h3>Daten auf diesem Gerät</h3><label class="sw"><input type="checkbox" id="histOn" checked> Verlauf speichern</label><p class="hint">Verlauf, eigene Aufgaben und gemerkte Fehlermeldungen bleiben nur auf diesem Gerät. Nichts wird hochgeladen.</p></div>
-<div class="card"><h3>Über Rechnovo</h3><p><b>Rechnovo Version 0.1.4</b> (Testversion). Inhalte und Funktionen werden laufend erweitert und geprüft.</p><p class="apkp"><a href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener">Android-App herunterladen (APK)</a>. Beim Installieren fragt Android, ob Apps aus dieser Quelle erlaubt sind.</p><p>Der Foto-, PDF- und Aufgabenscanner ist noch in der Testphase. Kontrolliere immer den erkannten Text und rechne Ergebnisse gegen.</p><div class="row"><button type="button" class="ghost bugBtn" data-w="Allgemein">Fehler melden</button></div><div id="bugList"></div></div>
+<div class="card"><h3>Über Rechnovo</h3><p><b>Rechnovo Version 0.1.5</b> (Testversion). Inhalte und Funktionen werden laufend erweitert und geprüft.</p><p class="apkp"><a href="https://github.com/KingMX44/rechnovo-app/releases/download/aktuell/Rechnovo.apk" target="_blank" rel="noopener">Android-App herunterladen (APK)</a>. Beim Installieren fragt Android, ob Apps aus dieser Quelle erlaubt sind.</p><p>Der Foto-, PDF- und Aufgabenscanner ist noch in der Testphase. Kontrolliere immer den erkannten Text und rechne Ergebnisse gegen.</p><div class="row"><button type="button" class="ghost bugBtn" data-w="Allgemein">Fehler melden</button></div><div id="bugList"></div></div>
 <div class="card" id="quellen"><h3>Quellen und Lizenzen</h3><ul class="plain">
 <li>Formeln und Tabellenwerte: eigene Zusammenstellung, Zahlenwerte nach frei zugänglichen Referenzen (u. a. NIST, PTB, CODATA, BIPM, Wikipedia). Alle Texte sind selbst formuliert.</li>
 <li>Werte mit dem Hinweis „Richtwert“ sind Näherungen und hängen von Zusammensetzung oder Bedingungen ab.</li>
@@ -657,7 +659,7 @@ html{scroll-padding-bottom:110px;scroll-padding-top:76px}
 <li>Texterkennung: Tesseract.js (Apache 2.0). PDF-Lesen: pdf.js (Apache 2.0).</li></ul></div></section>
 </main>
 <div id="bugDlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="bugH"><div class="dlgc card"><h3 id="bugH">Fehler melden</h3><p class="hint">Beschreibe kurz, was nicht stimmt. Die Angaben zur Aufgabe hängt Rechnovo selbst an.</p><textarea id="bugTxt" rows="3" placeholder="z. B. Das Ergebnis müsste 12,5 m/s sein."></textarea><details><summary>Das wird mitgeschickt</summary><pre id="bugCtx"></pre></details><div class="row"><button type="button" class="go" id="bugMail">Per E-Mail senden</button><button type="button" class="go" id="bugShare">Teilen (z. B. WhatsApp)</button><button type="button" id="bugCopy" class="ghost">Kopieren</button><button type="button" id="bugKeep" class="ghost">Auf dem Gerät merken</button><button type="button" id="bugX" class="ghost">Abbrechen</button></div><div id="bugMsg" aria-live="polite" class="hint"></div></div></div>
-<p class="verfoot">Rechnovo · Version 0.1.4 (Testversion)</p>
+<p class="verfoot">Rechnovo · Version 0.1.5 (Testversion)</p>
 <div id="glTip" class="gltips" aria-live="polite"></div>
 </div>
 
@@ -8587,7 +8589,7 @@ $('myClear').onclick=()=>{if(!MY.get().length)return;if($('myClear').dataset.ok)
 const rvHistRender0=rvHistRender;rvHistRender=function(){rvHistRender0();myRender()};
 
 /* Fehler melden: Text mit Angaben zur Aufgabe, zum Teilen, Kopieren oder lokal Merken */
-function bugCtx(w){const L=['Rechnovo Version 0.1.4','Bereich: '+w,'Ansicht: '+(RVN[RV.cur]||'')];
+function bugCtx(w){const L=['Rechnovo Version 0.1.5','Bereich: '+w,'Ansicht: '+(RVN[RV.cur]||'')];
   const t=$('task').value.trim();if(t&&w!=='Allgemein')L.push('Aufgabentext: '+t.slice(0,600));
   if(w==='Ergebnis'&&TOPICS[topic]){try{const m=mode();L.push('Thema: '+TOPICS[topic].name+' · gesucht: '+m.want);
     m.fields.forEach(x=>{const i=$('i_'+x.key),u=$('u_'+x.key);if(i&&i.value)L.push('  '+x.label+' = '+i.value+(u?' '+u.value:''))});
@@ -8606,7 +8608,7 @@ function bugSel(t){const a=document.createElement('textarea');a.value=t;document
 const BUG_MAIL='';
 if(!BUG_MAIL)$('bugMail').hidden=true;
 $('bugMail').onclick=()=>{const t=bugText(),w=(bugText().match(/Bereich: (.*)/)||['',''])[1];
-  location.href='mailto:'+BUG_MAIL+'?subject='+encodeURIComponent('Rechnovo 0.1.4 – Fehler ('+w+')')+'&body='+encodeURIComponent(t.slice(0,1800));
+  location.href='mailto:'+BUG_MAIL+'?subject='+encodeURIComponent('Rechnovo 0.1.5 – Fehler ('+w+')')+'&body='+encodeURIComponent(t.slice(0,1800));
   $('bugMsg').textContent='Dein Mailprogramm öffnet sich. Falls nicht: Kopieren und an '+BUG_MAIL+' schicken.'};
 $('bugCopy').onclick=()=>bugCopy(bugText());
 function bugList(){let L;try{L=JSON.parse(RV.ls('bugs')||'[]')}catch(_){L=[]}return L}
@@ -8912,6 +8914,19 @@ document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.cla
 document.addEventListener('toggle',()=>setTimeout(rvMore,30),true);
 addEventListener('resize',rvMore);
 (()=>{const box=$('twBox')||document.body;new MutationObserver(()=>{clearTimeout(rvMore.t);rvMore.t=setTimeout(rvMore,120)}).observe(box,{childList:true,subtree:true})})();
+
+/* ---------- 16.12. (King): Auswahlfarbe = Farbe des Fachs, auch bei Physik einheitlich (vorher je Bereich anders) ---------- */
+const RV_FC={Physik:'--c-mech',Mathe:'--c-mathe',Chemie:'--c-chem',Biologie:'--c-bio',Wirtschaft:'--c-wirt',Informatik:'--c-it'};
+function rvFachOf(cat){try{for(const f in RVS)if(RVS[f].includes(cat))return f}catch(_){}return null}
+function rvSetFc(cat){const f=rvFachOf(cat);if(f)document.body.style.setProperty('--fc','var('+RV_FC[f]+')');else document.body.style.removeProperty('--fc')}
+{const rt0=renderTopics;renderTopics=function(c){const r=rt0.apply(this,arguments);rvSetFc(c);return r}}
+try{if(curCat)rvSetFc(curCat)}catch(_){}
+
+/* ---------- 16.12.: weiche Trennstriche für lange Wörter in den Bereichs-Kacheln (Safari trennte falsch) ---------- */
+const RV_SHY={Wahrscheinlichkeit:'Wahr­schein­lich­keit',Elektrochemie:'Elektro­chemie',Gleichgewicht:'Gleich­gewicht',Schwingungen:'Schwin­gungen',Stoffwechsel:'Stoff­wechsel',Kernphysik:'Kern­physik',Algorithmen:'Algo­rithmen',Investition:'Inves­tition',Gesundheit:'Gesund­heit',Reaktionen:'Reak­tionen',Stoffmenge:'Stoff­menge',Funktionen:'Funk­tionen',Formeln:'For­meln',Tafelwerk:'Tafel­werk'};
+function rvShy(){document.querySelectorAll('#cats button').forEach(b=>b.childNodes.forEach(n=>{if(n.nodeType===3){const t=n.textContent.replace(/[A-Za-zÄÖÜäöüß]{7,}/g,w=>RV_SHY[w]||w);if(t!==n.textContent)n.textContent=t}}))}
+{const cb0=catBtns;catBtns=function(){const r=cb0.apply(this,arguments);rvShy();return r}}
+rvShy();
 </script>
 </body>
 </html>
