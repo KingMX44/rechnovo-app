@@ -3531,16 +3531,20 @@ EXPS.push({name:'Gleichförmig',grp:'Mechanik',title:'Gleichförmige Bewegung: W
  text:v=>`s = v · t = ${fmt(v.v,0)} · ${fmt(v.t,0)} = ${fmt(v.v*v.t,1)} m. Das Tempo bleibt gleich, darum ist die Beschleunigung a = 0. Verdoppelst du die Zeit, verdoppelt sich der Weg.`});
 
 /* 8. Beschleunigte Bewegung */
+/* Bremsen: der Wagen bleibt stehen, fährt nicht rückwärts */
+function BT(v0,a,t){return a<0?Math.min(t,v0>0?-v0/a:0):t}
+function BS(v0,a,t){t=BT(v0,a,t);return v0*t+.5*a*t*t}
+function BV(v0,a,t){return Math.max(0,v0+a*BT(v0,a,t))}
 EXPS.push({name:'Beschleunigt',grp:'Mechanik',title:'Beschleunigte Bewegung: Wie weit fährt der Wagen?',
- ctl:[{k:'v0',label:'Startgeschwindigkeit v₀',min:0,max:5,step:1,val:2,u:'m/s'},{k:'a',label:'Beschleunigung a',min:0,max:3,step:1,val:1,u:'m/s²'},{k:'t',label:'Zeit t',min:0,max:6,step:1,val:4,u:'s'}],acts:[],
+ ctl:[{k:'v0',label:'Startgeschwindigkeit v₀',min:0,max:20,step:1,val:2,u:'m/s'},{k:'a',label:'Beschleunigung a (negativ = bremsen)',min:-10,max:5,step:1,val:1,u:'m/s²'},{k:'t',label:'Zeit t',min:0,max:10,step:1,val:4,u:'s'}],acts:[],
  init:()=>{EXS={ph:0}},step:dt=>{EXS.ph+=dt},
- draw:(g,w,h,v)=>{const y=230,S=(v0,a,t)=>v0*t+.5*a*t*t,send=S(v.v0,v.a,v.t),mx=Math.max(10,send),X=s=>24+s/mx*(w-60),tt=Math.min(EXS.ph%(v.t+1.5),v.t),s=S(v.v0,v.a,tt),vn=v.v0+v.a*tt;
+ draw:(g,w,h,v)=>{const y=230,S=BS,send=S(v.v0,v.a,v.t),mx=Math.max(10,send),X=s=>24+s/mx*(w-60),tt=Math.min(EXS.ph%(v.t+1.5),v.t),s=S(v.v0,v.a,tt),vn=BV(v.v0,v.a,tt);
   lineRule(g,w,y,mx,X);g.strokeStyle=TH.mech;g.lineWidth=4;g.beginPath();g.moveTo(X(0),y);g.lineTo(X(s),y);g.stroke();
   for(let k=0;k<=v.t;k++){g.fillStyle=TH.acc;g.beginPath();g.arc(X(S(v.v0,v.a,k)),y+40,3,0,7);g.fill();txt(g,k+' s',X(S(v.v0,v.a,k)),y+56,TH.t2,'11px Arial','center')}
   cart(g,X(s),y,TH.mech);if(vn>0)arrow(g,X(s),y-48,X(s)+Math.min(150,vn*7),y-48,TH.ok,3);
   txt(g,'t = '+fmt(tt,1)+' s   v = '+fmt(vn,1)+' m/s   s = '+fmt(s,1)+' m',w/2,40,TH.t,'bold 14px Arial','center');txt(g,'Der Pfeil (Tempo) wird länger, die Punkte rücken auseinander.',w/2,64,TH.t2,'12px Arial','center')},
- live:v=>[['Endtempo v = v₀ + a · t',fmt(v.v0+v.a*v.t,1)+' m/s'],['Weg s',fmt(v.v0*v.t+.5*v.a*v.t*v.t,1)+' m'],['Zeit t',fmt(v.t,0)+' s'],['Beschleunigung a',fmt(v.a,0)+' m/s²']],
- text:v=>`s = v₀ · t + ½ · a · t² = ${fmt(v.v0,0)} · ${fmt(v.t,0)} + ½ · ${fmt(v.a,0)} · ${fmt(v.t,0)}² = ${fmt(v.v0*v.t+.5*v.a*v.t*v.t,1)} m. Das Tempo wächst jede Sekunde um a: v = v₀ + a · t = ${fmt(v.v0+v.a*v.t,1)} m/s.`});
+ live:v=>[['Endtempo v = v₀ + a · t',fmt(BV(v.v0,v.a,v.t),1)+' m/s'],[v.a<0?'Bremsweg s':'Weg s',fmt(BS(v.v0,v.a,v.t),1)+' m'],['Zeit t',fmt(v.t,0)+' s'],['Beschleunigung a',fmt(v.a,String(v.a).includes('.')?2:0).replace('-','−')+' m/s²']],
+ text:v=>v.a<0?`Bremsen: Das Tempo nimmt jede Sekunde um ${fmt(-v.a,2)} m/s ab. Es steht nach t = v₀ : |a| = ${v.v0>0?fmt(v.v0/-v.a,1):'0'} s. Der Bremsweg ist s = v₀ · t + ½ · a · t² = ${fmt(BS(v.v0,v.a,v.t),1)} m${v.v0/-v.a<v.t?' (der Wagen steht schon vor Ende der Zeit, er fährt nicht rückwärts)':''}.`:`s = v₀ · t + ½ · a · t² = ${fmt(v.v0,0)} · ${fmt(v.t,0)} + ½ · ${fmt(v.a,0)} · ${fmt(v.t,0)}² = ${fmt(BS(v.v0,v.a,v.t),1)} m. Das Tempo wächst jede Sekunde um a: v = v₀ + a · t = ${fmt(BV(v.v0,v.a,v.t),1)} m/s.`});
 
 const ORT=[{k:'ort',label:'Erde 9,81',set:{g:9.81}},{k:'ort',label:'Mond 1,62',set:{g:1.62}},{k:'ort',label:'Mars 3,71',set:{g:3.71}}];
 const PAIRS=[['Holz/Holz',.5,.3],['Stahl/Stahl',.74,.57],['Gummi/Asphalt',.9,.8],['Stahl/Eis',.03,.02]];
@@ -9669,8 +9673,8 @@ function cartScene(accel){return{cam:{pos:[2,3,9.5],look:[0,.7,0],k:.8},
   st.c=new THREE.Group();st.c.add(box(1,.4,.6,M(TH.mech,{metalness:.3}),0,.38,0));[[-.3],[.3]].forEach(([x])=>{[-.3,.3].forEach(z=>{const w=cyl(.14,.14,.1,M(TH.t),x,.14,z,18);w.rotation.x=Math.PI/2;st.c.add(w)})});s.add(st.c);
   st.mk=[];for(let i=0;i<12;i++){const m=mesh(SP(.08),M(TH.acc,{emissive:c3(TH.acc),emissiveIntensity:.4}),0,.12,.55,false);m.visible=false;s.add(m);st.mk.push(m)}
   st.va=arrow([1,0,0],[0,0,0],.5,TH.ok);s.add(st.va);st.lt=labelT(TH.t,2.2);s.add(st.lt);st.l0=labelT(TH.t2,.9);st.l1=labelT(TH.t2,1.1);s.add(st.l0,st.l1);s.add(floor(-.14,14));return st},
- update(st,v){const S=(v0,a,t)=>v0*t+.5*a*t*t;let mx,tt,sp,vn;
-  if(accel){mx=Math.max(10,S(v.v0,v.a,v.t));tt=Math.min(EXS.ph%(v.t+1.5),v.t);sp=S(v.v0,v.a,tt);vn=v.v0+v.a*tt}else{mx=100;tt=Math.min(EXS.ph%(v.t+1.5),v.t);sp=v.v*tt;vn=v.v}
+ update(st,v){const S=BS;let mx,tt,sp,vn;
+  if(accel){mx=Math.max(10,S(v.v0,v.a,v.t));tt=Math.min(EXS.ph%(v.t+1.5),v.t);sp=S(v.v0,v.a,tt);vn=BV(v.v0,v.a,tt)}else{mx=100;tt=Math.min(EXS.ph%(v.t+1.5),v.t);sp=v.v*tt;vn=v.v}
   const X=q=>-4.5+q/mx*9;st.c.position.x=X(sp);
   st.mk.forEach((m,k)=>{const sk=accel?S(v.v0,v.a,k):v.v*k;m.visible=k<=v.t&&k<12;if(m.visible)m.position.x=X(sk)});
   st.va.visible=vn>0;if(vn>0)setArrow(st.va,[1,0,0],[X(sp),1.05,0],Math.min(2.6,vn*(accel?.12:.18)));
@@ -9896,18 +9900,29 @@ $$('lnkBtn').onclick=()=>{
  const {s,r:raw}=readVals();let want={};
  try{want=r.f(s,raw)||{}}catch(_){}
  tab('E');expPick(i);
- let off=0,got=0;
+ let off=0,got=0;const NOEXT={'Doppelspalt':['lam'],'Brechung':['al']};
  for(const k in want){
-  const val=want[k],el=$$('ec_'+k);if(!el||val==null||!isFinite(val))continue;
-  const lo=+el.min,hi=+el.max;let v=Math.min(hi,Math.max(lo,val));if(v!==val)off++;
-  el.value=v;el.dispatchEvent(new Event('input'));got++;
+  const val=want[k],el=$$('ec_'+k),c=EX.ctl.find(x=>x.k===k);if(!el||!c||val==null||!isFinite(val))continue;
+  let lo=+c.min,hi=+c.max,v=val;
+  if((NOEXT[EX.name]||[]).includes(k)||(lo>0&&val<=0)){v=Math.min(hi,Math.max(lo,val));if(v!==val)off++}
+  else{
+   /* Bereich des Reglers weiten, damit der Wert aus dem Rechner wirklich ankommt */
+   if(v<lo||v>hi){lo=Math.min(lo,v<0?-Math.ceil(-v):Math.floor(v));hi=Math.max(hi,Math.ceil(v));
+    if(!EXPS[i]._c0)EXPS[i]._c0=EX.ctl.map(x=>Object.assign({},x));c.min=lo;c.max=hi;el.min=lo;el.max=hi}
+  }
+  const dec=Math.abs(v*100-Math.round(v*100))<1e-6?2:3,vr=Number(v.toFixed(dec));
+  if(Math.abs(vr/c.step-Math.round(vr/c.step))>1e-6){
+   if(!EXPS[i]._c0)EXPS[i]._c0=EX.ctl.map(x=>Object.assign({},x));
+   c.step=dec>=3?.001:(Math.abs(vr*10-Math.round(vr*10))<1e-6?.1:.01);el.step=c.step;
+  }
+  el.value=vr;el.dispatchEvent(new Event('input'));got++;
  }
  if(r.a)for(const k in r.a){const b=$$('expAct').querySelector('button[data-k="'+k+'"][data-v="'+r.a[k]+'"]');if(b)b.click()}
- note(got?('Aus dem Rechner übernommen: '+TOPICS[topic].name+'.'+(off?' Einige Werte liegen außerhalb der Regler und wurden an den Rand gesetzt.':'')):'Im Rechner sind noch keine Werte eingetragen, hier siehst du die Standardwerte.');
+ note(got?('Aus dem Rechner übernommen: '+TOPICS[topic].name+'.'+(off?' Einige Werte sind für dieses Experiment begrenzt und wurden an den Rand gesetzt.':'')):'Im Rechner sind noch keine Werte eingetragen, hier siehst du die Standardwerte.');
  const h=$$('exp');if(h&&h.scrollIntoView)h.scrollIntoView({behavior:'smooth',block:'start'});
 };
 /* Hinweis beim Wechsel des Experiments wieder entfernen */
-{const o=expPick;expPick=function(i){const n=$$('expNote');if(n)n.hidden=true;o(i);if(KB)KB.hidden=!EX.calc}}
+{const o=expPick;expPick=function(i){if(EXPS[i]._c0){EXPS[i].ctl=EXPS[i]._c0;EXPS[i]._c0=null}const n=$$('expNote');if(n)n.hidden=true;o(i);if(KB)KB.hidden=!EX.calc}}
 })();
 /* ---------- Scanner-Paket 7: allgemeiner Dreisatz-Erkenner (proportional/antiproportional, Einheiten, h+min, „fällt aus“) ---------- */
 {
