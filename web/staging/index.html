@@ -9747,6 +9747,143 @@ hold('Titration',{cam:{pos:[3.4,2.8,8.2],look:[0,2.2,0],k:1.2},
 /* aktuell offenes Experiment neu aufbauen, falls es eine der neuen Szenen hat */
 X3.sync();
 })();
+/* 49: Experiment <-> Rechner. Knopf im Experiment („Zur Formel im Rechner“) und im Rechner („Als Experiment ansehen“).
+   Alle Werte laufen in SI-Basiseinheiten durch (Rechner-Felder werden über U[typ] umgerechnet). */
+(function(){
+const G=9.81,PI=Math.PI,R6=n=>Number((+n).toPrecision(7));
+const $$=id=>document.getElementById(id);
+/* Experiment -> Rechner: e = Experiment, t = Thema, k = Modus, to(v) = Werte (SI; [Zahl,Einheit] bleibt wie es ist) */
+const TO={
+ 'Gleichförmig':{t:'Gleichförmig',k:0,to:v=>({v:[v.v,'m/s'],t:[v.t,'s']})},
+ 'Beschleunigt':{t:'Beschleunigung',k:1,to:v=>({va:[v.v0,'m/s'],a:v.a,t:v.t})},
+ 'Freier Fall':{t:'Freier Fall und Energieerhaltung',k:0,to:v=>({h:v.h0})},
+ 'Schiefe Ebene':{t:'Schiefe Ebene',k:0,to:v=>({m:v.m,'α':v.al})},
+ 'Reibung':{t:'Reibung',k:0,to:v=>({m:v.m,mu:v.mu})},
+ 'Pendel':{t:'Fadenpendel',k:0,to:v=>({l:v.l})},
+ 'Kreisbewegung':{t:'Kreisbewegung',k:3,to:v=>({m:1,v:[v.v,'m/s'],r:v.r})},
+ 'Presse':{t:'Hydraulische Presse',k:0,to:v=>({F1:v.F1,A1:v.A1*1e-4,A2:v.A2*1e-4})},
+ 'Mischtemperatur':{t:'Mischtemperatur',k:0,to:v=>({m1:v.m1/1000,T1:v.T1,m2:v.m2/1000,T2:v.T2})},
+ 'Spannungsteiler':{t:'Schaltungen',k:2,to:v=>({U:v.U,R1:v.R1*1000,R2:v.R2*1000})},
+ 'Wurfparabel':{t:'Schiefer Wurf: Wurfweite',k:0,to:v=>({'v₀':v.v0,'α':v.al})},
+ 'Sammellinse':{t:'Brechkraft einer Linse',k:0,to:v=>({f:v.f/100})},
+ 'Brechung':{t:'Brechungsgesetz (Snellius)',k:0,to:v=>({'n₁':v.n1,'α':v.al,'n₂':v.n2})},
+ 'Zerfall':{t:'Radioaktiver Zerfall',k:0,to:v=>({'N₀':100,t:[2*v.T,'s'],'T half':[v.T,'s']})},
+ 'Doppelspalt':{t:'Doppelspalt',k:0,to:v=>({k:1,'λ':v.lam*1e-9,d:v.d*1e-6})},
+ 'Titration':{t:'Titration im Verhältnis 1:1',k:3,to:v=>({'c A':v.cA,'V A':v.VA*1e-6,'c B':v.cB})},
+ 'Mendel-Kreuzung':{t:'Mendelsche Regeln (Kreuzung)',k:0,to:()=>({p1:['Aa'],p2:['Aa']})},
+ 'Spielwiese':{t:'Schiefe Ebene',k:5,to:v=>({'α':v.al,'μ':v.mu})}
+};
+/* Rechner -> Experiment: s = Werte in SI, r = Rohzahlen wie eingetippt; Rückgabe = Reglerwerte des Experiments */
+const q=(a,b)=>b?a/b:undefined;
+const RV=[
+ {t:'Gleichförmig',k:[0],e:'Gleichförmig',f:s=>({v:s.v,t:s.t})},
+ {t:'Gleichförmig',k:[1],e:'Gleichförmig',f:s=>({v:q(s.s,s.t),t:s.t})},
+ {t:'Gleichförmig',k:[2],e:'Gleichförmig',f:s=>({v:s.v,t:q(s.s,s.v)})},
+ {t:'Beschleunigung',k:[0],e:'Beschleunigt',f:s=>({v0:s.va,a:q(s.ve-s.va,s.t),t:s.t})},
+ {t:'Beschleunigung',k:[1],e:'Beschleunigt',f:s=>({v0:s.va,a:s.a,t:s.t})},
+ {t:'Beschleunigung',k:[2],e:'Beschleunigt',f:s=>({v0:s.va,a:s.a,t:q(s.ve-s.va,s.a)})},
+ {t:'Weg beim Beschleunigen',k:[0],e:'Beschleunigt',f:s=>({v0:0,a:s.a,t:s.t})},
+ {t:'Weg beim Beschleunigen',k:[1],e:'Beschleunigt',f:s=>({v0:s.va,a:q(s.ve-s.va,s.t),t:s.t})},
+ {t:'Freier Fall und Energieerhaltung',k:[0],e:'Freier Fall',f:s=>({h0:s.h})},
+ {t:'Freier Fall und Energieerhaltung',k:[1],e:'Freier Fall',f:s=>({h0:s.v*s.v/(2*G)})},
+ {t:'Schiefe Ebene',k:[0,3],e:'Schiefe Ebene',f:s=>({al:s['α'],m:s.m})},
+ {t:'Schiefe Ebene',k:[5],e:'Spielwiese',f:s=>({al:s['α'],mu:s['μ']})},
+ {t:'Reibung',k:[0,1],e:'Reibung',f:s=>({m:s.m,mu:s.mu})},
+ {t:'Fadenpendel',k:[0],e:'Pendel',f:s=>({l:s.l})},
+ {t:'Fadenpendel',k:[1],e:'Pendel',f:s=>({l:s.T*s.T*G/(4*PI*PI)})},
+ {t:'Kreisbewegung',k:[3],e:'Kreisbewegung',f:s=>({v:s.v,r:s.r})},
+ {t:'Kreisbewegung',k:[0,4],e:'Kreisbewegung',f:s=>({r:s.r,v:q(2*PI*s.r,s.T)})},
+ {t:'Hydraulische Presse',k:[0],e:'Presse',f:s=>({F1:s.F1,A1:s.A1*1e4,A2:s.A2*1e4})},
+ {t:'Mischtemperatur',k:[0],e:'Mischtemperatur',f:(s,r)=>({m1:s.m1*1000,T1:r.T1,m2:s.m2*1000,T2:r.T2})},
+ {t:'Schaltungen',k:[2],e:'Stromkreis',a:{sh:1},f:s=>({U:s.U,R1:s.R1,R2:s.R2})},
+ {t:'Schaltungen',k:[3],e:'Stromkreis',a:{sh:2},f:s=>({U:s.U,R1:s.R1,R2:s.R2})},
+ {t:'Ohmsches Gesetz',k:[1],e:'Stromkreis',a:{sh:0},f:s=>({U:s.U,R1:s.R})},
+ {t:'Schiefer Wurf: Wurfweite',k:[0],e:'Wurfparabel',f:s=>({v0:s['v₀'],al:s['α']})},
+ {t:'Schiefer Wurf: Wurfhöhe und Flugzeit',k:[0],e:'Wurfparabel',f:s=>({v0:s['v₀'],al:s['α']})},
+ {t:'Schiefer Wurf: Flugzeit',k:[0],e:'Wurfparabel',f:s=>({v0:s['v₀'],al:s['α']})},
+ {t:'Brechkraft einer Linse',k:[0],e:'Sammellinse',f:s=>({f:s.f*100})},
+ {t:'Brechkraft einer Linse',k:[1],e:'Sammellinse',f:s=>({f:q(100,s.D)})},
+ {t:'Brechungsgesetz (Snellius)',k:[0],e:'Brechung',f:s=>({n1:s['n₁'],al:s['α'],n2:s['n₂']})},
+ {t:'Radioaktiver Zerfall',k:[0,1,2],e:'Zerfall',f:(s,r)=>({T:r['T half']})},
+ {t:'Doppelspalt',k:[0],e:'Doppelspalt',f:s=>({lam:s['λ']*1e9,d:s.d*1e6})},
+ {t:'Titration im Verhältnis 1:1',k:[3],e:'Titration',f:s=>({cA:s['c A'],VA:s['V A']*1e6,cB:s['c B']})},
+ {t:'Hubarbeit und Lageenergie',k:[0],e:'Energie',f:s=>({m:s.m,H:s.h})},
+ {t:'Hebelgesetz',k:[2],e:'Hebel',f:s=>({F1:s.F1,l1:s.l1,F2:s.F2,l2:s.l2})},
+ {t:'Hebelgesetz',k:[0],e:'Hebel',f:s=>({F1:s.F1,l1:s.l1,l2:s.l2,F2:q(s.F1*s.l1,s.l2)})},
+ {t:'Hebelgesetz',k:[1],e:'Hebel',f:s=>({F1:s.F1,l1:s.l1,F2:s.F2,l2:q(s.F1*s.l1,s.F2)})},
+ {t:'Feder (Hooke)',k:[1],e:'Feder',f:s=>({m:s.F/G,D:s.D})},
+ {t:'Feder (Hooke)',k:[0],e:'Feder',f:s=>({D:s.D,m:s.D*s.s/G})},
+ {t:'Schweredruck',k:[0],e:'Schweredruck',f:s=>({h:s.h})},
+ {t:'Auftrieb',k:[1],e:'Auftrieb',f:s=>({rk:s.m*1000})}
+];
+const eIdx=n=>EXPS.findIndex(e=>e.name===n);
+
+/* ---- Experiment -> Rechner ---- */
+function openCalc(c){
+ const t=TOPICS.findIndex(x=>x.name===c.t);if(t<0)return;
+ const m=TOPICS[t].modes[c.k],vals={};
+ for(const key in c.vals){
+  let v=c.vals[key];
+  if(Array.isArray(v)){vals[key]=v;continue}
+  const fd=m.fields.find(x=>x.key===key);
+  if(typeof v!=='number'||!fd){vals[key]=[v];continue}
+  if(fd.type&&fd.type!=='mu'&&U[fd.type]&&fd.unit&&U[fd.type][fd.unit])vals[key]=[R6(v/U[fd.type][fd.unit]),fd.unit];
+  else vals[key]=[R6(v)];
+ }
+ tab('R');loadCand({t,k:c.k,vals,desc:''});
+}
+EXPS.forEach(e=>{const l=TO[e.name];if(l&&!e.calc2)e.calc2=l});
+const KB=$$('expCalc');
+if(KB){
+ KB.textContent='🧮 Zur Formel im Rechner';
+ KB.onclick=()=>{
+  const l=EX&&EX.calc?EX.calc(EXV):(EX&&TO[EX.name]?{t:TO[EX.name].t,k:TO[EX.name].k,vals:TO[EX.name].to(EXV)}:null);
+  if(!l)return;
+  /* vorhandene calc-Einträge liefern Werte mit Einheit; neue liefern SI-Zahlen */
+  openCalc(l);
+ };
+}
+EXPS.forEach(e=>{if(!e.calc&&TO[e.name]){const l=TO[e.name];e.calc=v=>({t:l.t,k:l.k,vals:l.to(v)})}});
+{const o=expPick;expPick=function(i){o(i);if(KB)KB.hidden=!EX.calc}}
+
+/* ---- Rechner -> Experiment ---- */
+const row=document.createElement('div');row.className='row';row.id='lnkRow';row.hidden=true;row.style.marginTop='8px';
+row.innerHTML='<button type="button" class="go" id="lnkBtn">🔬 Als Experiment ansehen</button>';
+const out=$$('out');if(out)out.insertAdjacentElement('beforebegin',row);
+function cur(){const tn=TOPICS[topic].name,k=+($$('want').value|0);return RV.find(r=>r.t===tn&&r.k.includes(k))}
+function upd(){const r=cur();row.hidden=!r||eIdx(r.e)<0}
+if($$('fields'))new MutationObserver(upd).observe($$('fields'),{childList:true});
+upd();
+function readVals(){
+ const m=mode(),s={},r={};
+ m.fields.forEach(x=>{
+  const el=$$('i_'+x.key);if(!el||x.txt||x.text)return;
+  const n=parse(el.value);if(Number.isNaN(n))return;
+  r[x.key]=n;
+  const u=$$('u_'+x.key)?$$('u_'+x.key).value:'';
+  s[x.key]=(x.type&&x.type!=='mu'&&u&&U[x.type]&&U[x.type][u]!=null)?n*U[x.type][u]:n;
+ });
+ return {s,r};
+}
+function note(txt){let n=$$('expNote');if(!n){n=document.createElement('div');n.id='expNote';n.className='hint';n.style.margin='8px 0';const T=$$('expTitle');T.insertAdjacentElement('afterend',n)}n.textContent=txt;n.hidden=!txt}
+$$('lnkBtn').onclick=()=>{
+ const r=cur();if(!r)return;const i=eIdx(r.e);if(i<0)return;
+ const {s,r:raw}=readVals();let want={};
+ try{want=r.f(s,raw)||{}}catch(_){}
+ tab('E');expPick(i);
+ let off=0,got=0;
+ for(const k in want){
+  const val=want[k],el=$$('ec_'+k);if(!el||val==null||!isFinite(val))continue;
+  const lo=+el.min,hi=+el.max;let v=Math.min(hi,Math.max(lo,val));if(v!==val)off++;
+  el.value=v;el.dispatchEvent(new Event('input'));got++;
+ }
+ if(r.a)for(const k in r.a){const b=$$('expAct').querySelector('button[data-k="'+k+'"][data-v="'+r.a[k]+'"]');if(b)b.click()}
+ note(got?('Aus dem Rechner übernommen: '+TOPICS[topic].name+'.'+(off?' Einige Werte liegen außerhalb der Regler und wurden an den Rand gesetzt.':'')):'Im Rechner sind noch keine Werte eingetragen, hier siehst du die Standardwerte.');
+ const h=$$('exp');if(h&&h.scrollIntoView)h.scrollIntoView({behavior:'smooth',block:'start'});
+};
+/* Hinweis beim Wechsel des Experiments wieder entfernen */
+{const o=expPick;expPick=function(i){const n=$$('expNote');if(n)n.hidden=true;o(i);if(KB)KB.hidden=!EX.calc}}
+})();
 </script>
 </body>
 </html>
