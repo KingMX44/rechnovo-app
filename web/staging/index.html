@@ -9233,6 +9233,16 @@ pr.draw=(g,w,h,v)=>{let w1=14+v.A1*2.4,w2=40+v.A2*.9;const f=Math.min(1,(w-60)/(
  txt(g,'Druck überall gleich: p = '+fmt(p*10,0)+' kPa',x1,20,TH.t2,'bold 12px Arial');
  txt(g,'A₁ = '+fmt(v.A1,0)+' cm²',x1,yB+16,TH.t2,'12px Arial');txt(g,'A₂ = '+fmt(v.A2,0)+' cm²',x2+w2,yB+16,TH.t2,'12px Arial','right')};
 
+/* ---- A. 2D-Veredelung: Tiefe, Glanz, Wasserwellen (gilt für alle Zeichnungen) ---- */
+const st2=document.createElement('style');st2.textContent=`
+.xstage canvas#expC{filter:drop-shadow(0 5px 6px rgba(20,12,50,.2))}
+:root[data-theme=dark] .xstage canvas#expC{filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .xstage canvas#expC{filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}}
+.xstage:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(118deg,rgba(255,255,255,.17) 0,rgba(255,255,255,.04) 28%,transparent 42%),radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.10),transparent 60%)}
+:root[data-theme=dark] .xstage:after{background:linear-gradient(118deg,rgba(255,255,255,.08) 0,rgba(255,255,255,.02) 28%,transparent 42%),radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.30),transparent 60%)}
+`;document.head.appendChild(st2);
+{const a=E('Auftrieb'),d0=a.draw;a.draw=(g,w,h,v)=>{d0(g,w,h,v);const x0=w*.28,x1=w*.72,yS=140,t=EXS.ph2=(EXS.ph2||0)+.05;
+  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();for(let x=x0;x<=x1;x+=4){const y=yS+Math.sin(x*.09+t*3)*2.2+Math.sin(x*.21-t*2)*1.1;x===x0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}}
 /* Stand der Zeichenfläche sofort neu aufbauen, falls schon ein Experiment offen ist */
 if(EX){const i=EXPS.indexOf(EX);if(i>=0)expPick(i)}
 })();
@@ -9280,13 +9290,14 @@ function floor(y,size=14){const g=new THREE.Group(),p=new THREE.Mesh(new THREE.P
  const gr=new THREE.GridHelper(size,size,c3(TH.t2),c3(TH.t2));gr.position.y=y+.002;gr.material.transparent=true;gr.material.opacity=.16;g.add(gr);return g}
 function lights(s){s.add(new THREE.HemisphereLight(0xffffff,c3(TH.bg),.95));const d=new THREE.DirectionalLight(0xffffff,.85);d.position.set(4,8,5);d.castShadow=true;d.shadow.mapSize.set(1024,1024);const q=d.shadow.camera;q.left=-7;q.right=7;q.top=7;q.bottom=-7;q.near=1;q.far=30;d.shadow.bias=-.0006;s.add(d);
  const f=new THREE.PointLight(c3(TH.acc),.35,30);f.position.set(-5,3,4);s.add(f)}
+const lum=h=>{const c=new THREE.Color(h);return .3*c.r+.59*c.g+.11*c.b};const plate=()=>lum(TH.bg)<.3?'#3B3375':'#8C867D';
 const FL={1000:'#4FA3E8',1030:'#5B9BE0',790:'#CFE8FF',920:'#E8C65A',13550:'#9AA3AD'};
 
 /* ---- Szenen: build(scene,v) → Zustand, update(st,v,dt) ---- */
 const SC={};
-SC.Auftrieb={cam:{pos:[5.4,3.9,6.8],look:[0,1.9,0]},
+SC.Auftrieb={cam:{pos:[5.4,3.9,6.8],look:[0,1.7,0],k:1.05},
  build(s,v){const st={};const W=4.4,D=3,H=3.4,wh=(310-140)/70;
-  s.add(box(W+.5,.18,D+.5,M(TH.t2,{roughness:.7}),0,-.09,0));
+  s.add(box(W+.5,.18,D+.5,M(plate(),{roughness:.7}),0,-.09,0));
   const glass=mesh(new THREE.BoxGeometry(W,H,D),GL('#FFFFFF',.10),0,H/2,0,false);s.add(glass);
   const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H,D)),new THREE.LineBasicMaterial({color:c3(TH.t),transparent:true,opacity:.55}));ed.position.y=H/2;s.add(ed);
   st.wm=GL('#4FA3E8',.5);st.water=mesh(new THREE.BoxGeometry(W-.06,wh,D-.06),st.wm,0,wh/2,0,false);s.add(st.water);
@@ -9302,9 +9313,9 @@ SC.Auftrieb={cam:{pos:[5.4,3.9,6.8],look:[0,1.9,0]},
   st.lg.position.set(.85,yc-fg*sc-.25,.6);st.la.position.set(1.15,yc+Math.max(.05,fa*sc)+.25,.6);
   const p=st.surf.geometry.attributes.position,t=performance.now()/1000,sp=1+Math.abs(EXS.vy||0)*.01;for(let i=0;i<p.count;i++){const x=st.base[i*3],z=st.base[i*3+2];p.array[i*3+1]=Math.sin(x*2.2+t*1.6)*.025+Math.cos(z*2.6+t*1.3)*.02*sp}p.needsUpdate=true}};
 
-SC.Schweredruck={cam:{pos:[6,3.4,7],look:[0,2,0]},
+SC.Schweredruck={cam:{pos:[6,3.4,7],look:[0,2.1,0],k:1.05},
  build(s,v){const st={};const H=4.2;
-  s.add(box(5.2,.18,3.4,M(TH.t2,{roughness:.7}),0,-.09,0));
+  s.add(box(5.2,.18,3.4,M(plate(),{roughness:.7}),0,-.09,0));
   s.add(mesh(new THREE.BoxGeometry(3.6,H,2.8),GL('#4FA3E8',.5),-.6,H/2,0,false));
   const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.6,H,2.8)),new THREE.LineBasicMaterial({color:c3(TH.t),transparent:true,opacity:.6}));ed.position.set(-.6,H/2,0);s.add(ed);
   for(let m=0;m<=30;m+=5){const y=H-m/30*H;s.add(box(.3,.03,.03,M(TH.t),-2.45,y,1.4,false))}
@@ -9316,16 +9327,16 @@ SC.Schweredruck={cam:{pos:[6,3.4,7],look:[0,2,0]},
   st.ar.forEach(([a,d])=>{const o=.28+.04;setArrow(a,d.map(x=>-x),[st.ball.position.x+d[0]*(o+L),y+d[1]*(o+L),d[2]*(o+L)],Math.max(L,.001));a.visible=L>.04});
   const pmax=13550*G*30,hh=clamp(p/pmax*H*(v.fl===13550?1:5),.02,H);st.bar.scale.y=hh;st.bar.position.y=hh/2}};
 
-SC.Presse={cam:{pos:[0,2.4,7.2],look:[0,1.4,0]},
+SC.Presse={cam:{pos:[0,2.4,7.2],look:[-.5,1.7,0],k:1.3},
  build(s,v){const st={};
-  s.add(box(7,.2,2.6,M(TH.t2,{roughness:.7}),0,-.1,0));
+  s.add(box(7,.2,2.6,M(plate(),{roughness:.7}),0,-.1,0));
   st.oil=GL('#E69A1E',.5);st.l=new THREE.Group();st.r=new THREE.Group();s.add(st.l,st.r);
   st.pipe=cyl(.13,.13,1,st.oil,0,.3,0,24,false);st.pipe.rotation.z=Math.PI/2;s.add(st.pipe);
   st.p1=cyl(1,1,.18,M(TH.t2,{metalness:.5,roughness:.3}),0,3,0);st.p2=cyl(1,1,.18,M(TH.t2,{metalness:.5,roughness:.3}),0,3,0);s.add(st.p1,st.p2);
   st.rod1=cyl(.06,.06,1,M(TH.t2,{metalness:.5}),0,3,0);s.add(st.rod1);
   st.load=box(1,.6,1,M(TH.mech),0,3,0);s.add(st.load);
   st.f1=arrow([0,-1,0],[0,0,0],1,TH.bad);st.f2=arrow([0,1,0],[0,0,0],1,TH.ok);s.add(st.f1,st.f2);
-  st.l1=label('F₁',TH.bad,.8);st.l2=label('F₂',TH.ok,.8);s.add(st.l1,st.l2);s.add(floor(-.2));return st},
+  st.l1=label('F₁',TH.bad,1.4);st.l2=label('F₂',TH.ok,1.4);s.add(st.l1,st.l2);s.add(floor(-.2));return st},
  update(st,v){const r1=.07*Math.sqrt(v.A1)+.05,r2=.07*Math.sqrt(v.A2)+.05,x1=-2.4,x2=1.1+r2*.4,yT=3.3,yB=.3,sw=(Math.sin(EXS.ph*1.5)+1)/2,s1=sw*.9,s2=s1*v.A1/v.A2,p=v.F1/v.A1,pa=.25+.5*Math.min(1,p/10);
   st.oil.opacity=pa;st.oil.color.set(p>6?'#D9731A':'#E69A1E');
   const build=(grp,x,r,top)=>{while(grp.children.length)grp.remove(grp.children[0]);const h=top-yB;grp.add(mesh(new THREE.CylinderGeometry(r,r,h,40),st.oil,x,yB+h/2,0,false));
@@ -9339,8 +9350,8 @@ SC.Presse={cam:{pos:[0,2.4,7.2],look:[0,1.4,0]},
   setArrow(st.f1,[0,-1,0],[x1,yT-s1+1.7+l1,0],l1);st.l1.position.set(x1+.5,yT-s1+1.7+l1,0);
   setArrow(st.f2,[0,1,0],[x2,yT+s2+.18+bh+.05,0],l2);st.l2.position.set(x2+.7,yT+s2+.5+bh+l2,0)}};
 
-SC.Pendel={cam:{pos:[0,-.2,6.4],look:[0,-.9,0]},
- build(s,v){const st={};s.add(box(2.4,.14,.5,M(TH.t2,{roughness:.6}),0,.07,0));
+SC.Pendel={cam:{pos:[0,-.2,6.4],look:[0,-1,0],k:.9},
+ build(s,v){const st={};s.add(box(2.4,.14,.5,M(plate(),{roughness:.6}),0,.07,0));
   st.th=cyl(.012,.012,1,M(TH.t),0,0,0,8,false);s.add(st.th);st.bob=mesh(new THREE.SphereGeometry(.14,32,24),M(TH.mech,{metalness:.35,roughness:.28}),0,-1,0);s.add(st.bob);
   const pts=[];for(let i=0;i<=40;i++){const a=-.17+i*.34/40;pts.push(new THREE.Vector3(Math.sin(a),-Math.cos(a),0))}
   st.arc=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:c3(TH.t2),dashSize:.05,gapSize:.04,transparent:true,opacity:.7}));st.arc.computeLineDistances();s.add(st.arc);
@@ -9350,7 +9361,7 @@ SC.Pendel={cam:{pos:[0,-.2,6.4],look:[0,-.9,0]},
   st.bob.position.set(L*Math.sin(th),-L*Math.cos(th),0);st.th.scale.y=L;st.th.position.set(L*Math.sin(th)/2,-L*Math.cos(th)/2,0);st.th.rotation.z=-th;
   st.arc.scale.set(L,L,1);st.ref.scale.set(1,L,1)}};
 
-SC.Wurfparabel={cam:{pos:[1.5,3.4,9.2],look:[0,1.6,0]},
+SC.Wurfparabel={cam:{pos:[1.5,3.4,9.2],look:[0,1.3,0],k:1.3},
  build(s,v){const st={};st.grp=new THREE.Group();s.add(st.grp);
   s.add(box(11,.12,4.4,M(TH.ok,{roughness:.8}),0,-.06,0,false));st.ball=mesh(new THREE.SphereGeometry(.2,28,20),M(TH.mech,{metalness:.3,roughness:.3}),-4.5,.2,0);s.add(st.ball);
   st.va=arrow([1,1,0],[0,0,0],.5,TH.acc);s.add(st.va);st.mk=new THREE.Mesh(new THREE.RingGeometry(.18,.3,32),new THREE.MeshBasicMaterial({color:c3(TH.info),side:THREE.DoubleSide}));st.mk.rotation.x=-Math.PI/2;s.add(st.mk);
@@ -9364,8 +9375,8 @@ SC.Wurfparabel={cam:{pos:[1.5,3.4,9.2],look:[0,1.6,0]},
   const t=Math.min(EXS.ph,T);st.ball.position.set(x0+v.v0*Math.cos(a)*t*sc,.2+(v.v0*Math.sin(a)*t-v.g*t*t/2)*sc,0);
   const vx=v.v0*Math.cos(a),vy=v.v0*Math.sin(a)-v.g*t,vl=Math.hypot(vx,vy);setArrow(st.va,[vx,vy,0],st.ball.position.toArray(),clamp(vl*.06*sc/.4,.3,1.6))}};
 
-SC.Kreisbewegung={cam:{pos:[0,5.2,5.6],look:[0,0,0]},
- build(s,v){const st={};s.add(cyl(2.5,2.5,.16,M(TH.t2,{roughness:.6}),0,-.08,0,64,false));
+SC.Kreisbewegung={cam:{pos:[0,5.2,5.6],look:[0,0,0],k:1.05},
+ build(s,v){const st={};s.add(cyl(2.5,2.5,.16,M(plate(),{roughness:.6}),0,-.08,0,64,false));
   st.ring=new THREE.Mesh(new THREE.TorusGeometry(1,.012,8,96),new THREE.MeshBasicMaterial({color:c3(TH.t)}));st.ring.rotation.x=Math.PI/2;s.add(st.ring);
   st.arm=cyl(.02,.02,1,M(TH.t),0,.12,0,8,false);st.arm.rotation.z=Math.PI/2;s.add(st.arm);
   st.ball=mesh(new THREE.SphereGeometry(.2,28,20),M(TH.mech,{metalness:.3,roughness:.3}),1,.3,0);s.add(st.ball);
@@ -9388,11 +9399,11 @@ function ensureR(){if(R)return true;if(!load3())return false;
 function dispose(){if(!scn)return;scn.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});scn=null;cur=null}
 function buildScene(){dispose();if(!EX||!EX.gl3||!ensureR())return false;const sp=SC[EX.name];themeRead();theme=tokTheme();
  scn=new THREE.Scene();lights(scn);cam=new THREE.PerspectiveCamera(36,1,.1,100);cur={sp,st:sp.build(scn,EXV)};
- const p=new THREE.Vector3(...sp.cam.pos),l=new THREE.Vector3(...sp.cam.look);tgt=l;const d=p.clone().sub(l);dist=d.length();az=0;el=0;cur.az0=Math.atan2(d.x,d.z);cur.el0=Math.asin(d.y/dist);auto=true;return true}
+ const p=new THREE.Vector3(...sp.cam.pos),l=new THREE.Vector3(...sp.cam.look);tgt=l;const d=p.clone().sub(l);dist=d.length();az=0;el=0;cur.d0=dist*(sp.cam.k||1);cur.az0=Math.atan2(d.x,d.z);cur.el0=Math.asin(d.y/dist);auto=true;fit();return true}
+function fit(){const a=(cvG.__w/cvG.__h)||1;dist=cur.d0*(a>=1.6?1:1+(1.6-a)*.9)}
 function placeCam(t){const a=cur.az0+az+(auto?Math.sin(t/3400)*.22:0),e=clamp(cur.el0+el,-.5,1.2);cam.position.set(tgt.x+dist*Math.sin(a)*Math.cos(e),tgt.y+dist*Math.sin(e),tgt.z+dist*Math.cos(a)*Math.cos(e));cam.lookAt(tgt)}
 function render3(now){if(!on()||!cur)return;const c=cv2,w=c.clientWidth||600,h=parseFloat(c.style.height)||340;
- if(cvG.__w!==w||cvG.__h!==h){cvG.__w=w;cvG.__h=h;R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;
-  const f=Math.max(1,(w/h<1.15?1.15/(w/h):1)*1.0);cam.fov=36*(w/h<1.15?1.12:1);cam.updateProjectionMatrix()}
+ if(cvG.__w!==w||cvG.__h!==h){cvG.__w=w;cvG.__h=h;R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;fit();cam.updateProjectionMatrix()}
  if(tokTheme()!==theme){buildScene();if(!cur)return}
  const dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;cur.sp.update(cur.st,EXV,dt);placeCam(now);R.render(scn,cam)}
 const on=()=>stage.classList.contains('is3d');
@@ -9410,6 +9421,102 @@ const pk=expPick;expPick=function(i){const r=pk.apply(this,arguments);try{sync()
 const fr=expFrame;expFrame=function(now){const r=fr.apply(this,arguments);try{if(on())render3(now)}catch(e){stage.classList.remove('is3d');cvG.hidden=true;mode.hidden=true;console.warn('3D aus',e)}return r};
 /* Auftrieb/Presse setzen den Zustand beim Reglerwechsel zurück: Szene bleibt, Werte werden jede Frame gelesen */
 if(EX){const i=EXPS.indexOf(EX);if(i>=0)expPick(i)}
+})();
+/* ---------- 17.12. (King): Physik-Spielwiese mit echter Physik-Engine (Matter.js, eingebettet, lädt beim ersten Öffnen) ----------
+   Rampe, Reibung und Schwerkraft ausprobieren: Kiste oder Kugel loslassen, anstoßen, mit dem Finger oder der Maus packen und werfen.
+   Die Zahlen „Theorie“ kommen aus der Formel, „Messung“ aus der Engine (rechnet näherungsweise, daher einige Prozent Abweichung). */
+(()=>{
+const PPM=100;                                 /* 100 Pixel = 1 m */
+let MJ=null;
+function loadM(){if(window.Matter)return true;const el=$('rvlibm');if(!el||!el.textContent.length)return false;try{(0,eval)(el.textContent);el.textContent='';return!!window.Matter}catch(_){return false}}
+const rad=a=>a*Math.PI/180;
+const cvx=$('expC');
+let mouse=null,calib={};
+
+/* Schwerkraft so eichen, dass 1 s Fall genau 0,5 · g · 1 s² (in Pixeln) ergibt */
+function gscale(g){const k=g.toFixed(3);if(calib[k])return calib[k];const {Engine,Bodies,Composite}=Matter,e=Engine.create(),b=Bodies.circle(0,0,5,{frictionAir:0});e.gravity.y=1;e.gravity.scale=.001;Composite.add(e.world,b);
+ for(let i=0;i<60;i++)Engine.update(e,1000/60);const dy=b.position.y,want=.5*g*PPM;calib[k]=.001*want/dy;return calib[k]}
+
+function layout(w,h){const gy=h-26,Lmax=Math.min(w*.7,300);return{gy,Lmax}}
+function ramp(v,w,h){const {gy}=layout(w,h),a=rad(v.al);let L=Math.min(w*.72/Math.cos(a),(gy-40)/Math.max(Math.sin(a),.05),330);L=Math.max(L,120);
+ const x0=18,y1=gy,x1=x0+L*Math.cos(a),y0=y1-L*Math.sin(a);return{x0,y0,x1,y1,L,a,dir:[Math.cos(a),Math.sin(a)],n:[Math.sin(a),-Math.cos(a)]}}
+
+function build(v,w,h){const {Engine,Bodies,Composite,MouseConstraint,Mouse,Body}=Matter,S=EXS,e=Engine.create({enableSleeping:false});e.gravity.x=0;e.gravity.y=1;e.gravity.scale=gscale(v.g);
+ S.eng=e;S.w=w;S.h=h;S.al=v.al;S.form=v.form;S.g=v.g;S.mu=v.mu;const {gy}=layout(w,h),R=ramp(v,w,h);S.R=R;
+ const mk=(o)=>Object.assign({friction:0,frictionStatic:0,restitution:.05,frictionAir:0},o);
+ S.ground=Bodies.rectangle(w/2,gy+20,w*3,40,{isStatic:true,friction:0,frictionStatic:0,restitution:.05});
+ const mid=[(R.x0+R.x1)/2,(R.y0+R.y1)/2];
+ S.ramp=Bodies.rectangle(mid[0]-R.n[0]*7,mid[1]-R.n[1]*7,R.L,14,mk({isStatic:true,angle:R.a}));
+ S.wl=Bodies.rectangle(-20,h/2,40,h*3,{isStatic:true});S.wr=Bodies.rectangle(w+20,h/2,40,h*3,{isStatic:true});S.stop=Bodies.rectangle(R.x0-8,R.y0+22,16,60,{isStatic:true});
+ Composite.add(e.world,[S.ground,S.ramp,S.wl,S.wr,S.stop]);spawn(v);
+ if(!mouse){mouse=Mouse.create(cvx);}
+ mouse.pixelRatio=window.devicePixelRatio||1;
+ S.mc=MouseConstraint.create(e,{mouse,constraint:{stiffness:.18,damping:.1,render:{visible:false}}});Composite.add(e.world,S.mc)}
+
+function spawn(v){const {Bodies,Composite,Body}=Matter,S=EXS,R=S.R;if(S.body)Composite.remove(S.eng.world,S.body);
+ const half=v.form==='Kugel'?22:20,s=R.L*.14,o={friction:0,frictionStatic:0,restitution:.05,frictionAir:0,density:.002};
+ const px=R.x0+R.dir[0]*s+R.n[0]*(half+2),py=R.y0+R.dir[1]*s+R.n[1]*(half+2);
+ S.body=v.form==='Kugel'?Bodies.polygon(px,py,160,half,o):Bodies.rectangle(px,py,half*2,half*2,Object.assign(o,{angle:R.a}));
+ if(v.form==='Kugel')Matter.Body.setInertia(S.body,.4*S.body.mass*half*half);Composite.add(S.eng.world,S.body);S.t=0;S.t0=0;S.aM=null;S.vMax=0;S.hist=[]}
+
+/* Coulomb-Reibung selbst gerechnet (die Reibung von Matter ist nicht proportional zur Normalkraft):
+   a_Reibung = μ · g · cos θ gegen die Gleitrichtung. Kiste: haftet, solange der Hangabtrieb kleiner bleibt.
+   Kugel: Reibung am Berührpunkt dreht sie (Vollkugel, I = 2/5 · m · r²): bei genug Reibung rollt sie, sonst rutscht sie. */
+function coulomb(v){const {Query,Body}=Matter,S=EXS,b=S.body;if(!b||S.mc.constraint.bodyB===b)return;
+ const hit=Query.collides(b,[S.ramp,S.ground]);if(!hit.length)return;
+ const onR=hit.some(h=>h.bodyA===S.ramp||h.bodyB===S.ramp),th=onR?S.R.a:0,d=onR?S.R.dir:[1,0],cosT=Math.cos(th),
+  af=v.mu*v.g*cosT*PPM/3600;                  /* Reibungsbeschleunigung in px pro Schritt² */
+ let vx=b.velocity.x,vy=b.velocity.y,vt=vx*d[0]+vy*d[1];
+ if(v.form==='Kugel'){const r=22,u=vt-b.angularVelocity*r,j=Math.max(-af,Math.min(af,u/3.5));vt-=j;Body.setAngularVelocity(b,b.angularVelocity+2.5*j/r)}
+ else{if(Math.abs(vt)<=af)vt=0;else vt-=Math.sign(vt)*af}
+ const dv=vt-(vx*d[0]+vy*d[1]);Body.setVelocity(b,{x:vx+dv*d[0],y:vy+dv*d[1]})}
+
+function push(v){const {Body}=Matter,S=EXS;if(!S.body)return;const R=S.R,sp=2*PPM/60;Body.setVelocity(S.body,{x:R.dir[0]*sp,y:R.dir[1]*sp})}
+
+EXPS.push({name:'Spielwiese',grp:'Mechanik',title:'Physik-Spielwiese: Rampe, Reibung und Schwerkraft',hh:w=>w<560?400:360,engine:true,
+ ctl:[{k:'al',label:'Neigung der Rampe α',min:0,max:60,step:5,val:25,u:'°'},{k:'mu',label:'Reibungszahl μ',min:0,max:1,step:.05,val:.2,u:''}],
+ acts:[{k:'form',opts:[['Kiste','Kiste'],['Kugel','Kugel']],val:'Kiste'},{k:'g',opts:[['Erde',9.81],['Mond',1.62],['Mars',3.71]],val:9.81}],
+ init:()=>{EXS={}},
+ onAct:()=>{},
+ step:(dt,v)=>{if(!loadM()){EXS.err=1;return}const w=cvx.clientWidth||345,h=EX.hh(w),S=EXS;
+  if(!S.eng||S.w!==w||S.al!==v.al||S.form!==v.form)build(v,w,h);
+  if(S.g!==v.g){S.g=v.g;S.eng.gravity.scale=gscale(v.g);S.t0=S.t;S.aM=null}
+  S.mu=v.mu;
+  if(mouse)mouse.pixelRatio=window.devicePixelRatio||1;
+  const n=Math.max(1,Math.round(dt*60)),{Engine}=Matter;for(let i=0;i<n;i++){Engine.update(S.eng,1000/60);coulomb(v);S.t+=1/60}
+  const b=S.body,R=S.R;if(b){const vx=b.velocity.x*60/PPM,vy=b.velocity.y*60/PPM,vs=vx*R.dir[0]+vy*R.dir[1];
+   const rel=[b.position.x-R.x0,b.position.y-R.y0],along=rel[0]*R.dir[0]+rel[1]*R.dir[1],across=rel[0]*R.n[0]+rel[1]*R.n[1];
+   S.onRamp=along>10&&along<R.L-14&&across<48&&across>-4;S.vs=vs;S.sp=Math.hypot(vx,vy);
+   if(S.onRamp){S.hist.push([S.t,vs]);while(S.hist.length&&S.t-S.hist[0][0]>.35)S.hist.shift();const h0=S.hist[0];if(S.t-h0[0]>.25){const a=(vs-h0[1])/(S.t-h0[0]);if(isFinite(a))S.aM=a}}else S.hist=[];
+   if(S.aM!=null&&Math.abs(S.aM)<.03)S.aM=0
+   if(b.position.y>h+80||b.position.x<-80||b.position.x>w+80)spawn(v)}},
+ draw:(g,w,h,v)=>{const S=EXS;if(S.err||!S.eng){txt(g,S.err?'Die Physik-Engine konnte nicht geladen werden.':'Wird geladen …',w/2,h/2,TH.t2,'14px Arial','center');return}
+  const R=S.R,{gy}=layout(w,h);
+  g.fillStyle=TH.t2;g.globalAlpha=.35;g.fillRect(0,gy,w,h-gy);g.globalAlpha=1;g.strokeStyle=TH.t;g.lineWidth=2;g.beginPath();g.moveTo(0,gy);g.lineTo(w,gy);g.stroke();
+  g.fillStyle=TH.t2;g.beginPath();g.moveTo(R.x0,R.y0);g.lineTo(R.x1,R.y1);g.lineTo(R.x0,R.y1);g.closePath();g.globalAlpha=.55;g.fill();g.globalAlpha=1;g.strokeStyle=TH.t;g.lineWidth=2.5;g.beginPath();g.moveTo(R.x0,R.y0);g.lineTo(R.x1,R.y1);g.stroke();
+  g.strokeStyle=TH.t2;g.lineWidth=1;g.beginPath();g.arc(R.x1,R.y1,36,Math.PI,Math.PI+R.a);g.stroke();txt(g,'α = '+v.al+'°',R.x1-80,R.y1-8,TH.t2,'12px Arial');
+  const b=S.body;if(b){g.fillStyle=TH.mech;g.strokeStyle=TH.t;g.lineWidth=2;
+   if(v.form==='Kugel'){g.beginPath();g.arc(b.position.x,b.position.y,22,0,7);g.fill();g.stroke();g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(b.position.x,b.position.y);g.lineTo(b.position.x+22*Math.cos(b.angle),b.position.y+22*Math.sin(b.angle));g.stroke()}
+   else{g.beginPath();b.vertices.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.fill();g.stroke()}
+   /* Kräfte (für 1 kg): G, Hangabtrieb, Reibung; Länge 6 px pro N */
+   if(v.form==='Kiste'&&S.onRamp){const k=5,G_=v.g,fh=G_*Math.sin(rad(v.al)),fn=G_*Math.cos(rad(v.al)),fr=Math.min(v.mu*fn,Math.max(fh,0)),p=b.position;
+    arrow(g,p.x,p.y,p.x,p.y+G_*k,TH.bad,2.5);if(fh*k>6)arrow(g,p.x,p.y,p.x+R.dir[0]*fh*k,p.y+R.dir[1]*fh*k,TH.info,2.5);if(fr*k>6)arrow(g,p.x,p.y,p.x-R.dir[0]*fr*k,p.y-R.dir[1]*fr*k,TH.acc,2.5)}}
+  txt(g,'Packen und werfen mit Finger oder Maus',w-10,18,TH.t2,'12px Arial','right');
+  if(S.body){txt(g,v.form==='Kugel'?'Kugel':'Kiste',14,18,TH.t,'bold 13px Arial')}},
+ live:v=>{const S=EXS,a=rad(v.al),G_=v.g;let th,hint='';
+  if(v.form==='Kugel'){const mn=2/7*Math.tan(a);th=5/7*G_*Math.sin(a);hint=v.mu>=mn?'rollt':'rutscht+rollt'}
+  else{th=G_*(Math.sin(a)-v.mu*Math.cos(a));if(th<=0){th=0;hint='bleibt haften'}else hint='rutscht'}
+  return[['Theorie: Beschleunigung a',fL(th,2)+' m/s²'],['Messung (Engine)',S.aM==null?'–':fL(S.aM,2)+' m/s²'],['Geschwindigkeit',fL(S.sp||0,2)+' m/s'],['Zustand',hint]]},
+ text:v=>{const a=rad(v.al),sin=Math.sin(a),cos=Math.cos(a),t=v.form==='Kugel'?`Eine Vollkugel rollt, ein Teil der Energie steckt in der Drehung: a = 5 : 7 · g · sin α = 5 : 7 · ${fL(v.g,2)} · ${fL(sin,3)} = ${fL(5/7*v.g*sin,2)} m/s². Sie rollt nur, wenn die Reibung ausreicht (μ ≥ 2 : 7 · tan α), sonst rutscht sie ein Stück.`:
+   `Die Kiste wird vom Hangabtrieb F_H = m · g · sin α nach unten gezogen. Die Reibung F_R = μ · m · g · cos α bremst. Daraus folgt a = g · (sin α − μ · cos α) = ${fL(v.g,2)} · (${fL(sin,3)} − ${fL(v.mu,2)} · ${fL(cos,3)}) = ${fL(Math.max(0,v.g*(sin-v.mu*cos)),2)} m/s². ${v.g*(sin-v.mu*cos)<=0?'Hier ist die Reibung größer als der Hangabtrieb: Die Kiste bleibt haften. Sie rutscht erst, wenn tan α größer als μ ist.':'Die Kiste rutscht.'}`;
+  return t+` Die Zahl „Messung“ kommt aus der Physik-Engine und weicht einige Prozent von der Formel ab. Pfeile an der Kiste (für 1 kg): rot = Gewichtskraft, blau = Hangabtrieb, orange = Reibung. Auf dem Mond (1,62) und Mars (3,71 m/s²) ist alles langsamer, aber der Haftgrenzwinkel bleibt gleich.`},
+ calc:null});
+
+/* Zusätzliche Knöpfe unter den Wahlschaltern, Touch-Steuerung nur hier */
+const pk=expPick;expPick=function(i){const r=pk.apply(this,arguments);try{cvx.style.touchAction=EX&&EX.engine?'none':'';
+  if(EX&&EX.engine){const bar=$('expAct');[['Anstoßen',()=>push(EXV)],['Neu starten',()=>{if(EXS.eng)spawn(EXV)}]].forEach(([t,f])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;bar.appendChild(b)})}}catch(_){}return r};
+expBuild();
+const g0=EXPS.indexOf(EX);if(EX&&g0>=0)expPick(g0);
 })();
 </script>
 </body>
