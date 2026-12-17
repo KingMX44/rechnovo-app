@@ -684,6 +684,9 @@ const BASE={v:'m/s',s:'m',t:'s',m:'kg',a:'m/s²',F:'N',mu:''};
 Object.assign(U,{nmol:{'mol':1,'mmol':.001,'kmol':1000},Mmol:{'g/mol':1,'kg/mol':1000},cmol:{'mol/l':1,'mmol/l':.001},bm:{'g/l':1,'mg/l':.001},mc:{'mg':.001,'g':1,'kg':1000,'t':1e6},
  dat:{'bit':.125,'Byte':1,'kB':1e3,'MB':1e6,'GB':1e9,'TB':1e12,'KiB':1024,'MiB':1048576,'GiB':1073741824},drate:{'bit/s':1,'kbit/s':1e3,'Mbit/s':1e6,'Gbit/s':1e9,'kB/s':8e3,'MB/s':8e6},
  zt:{'Tage':1,'Monate':30,'Jahre':360},fr:{'1/min':1}});
+/* Dreisatz: Einheiten frei wählbar. Faktoren hier 1, umgerechnet wird im Rechner selbst (Menge 2 → Einheit von Menge 1, nur gleiche Größenart) */
+const DU={'(ohne)':[null,1],'€':['e',1],'ct':['e',.01],'kg':['m',1],'g':['m',.001],'t':['m',1000],'l':['v',1],'ml':['v',.001],'m':['l',1],'cm':['l',.01],'mm':['l',.001],'km':['l',1000],'m²':['A',1],'cm²':['A',1e-4],'m³':['V',1],'cm³':['V',1e-6],'s':['z',1],'min':['z',60],'h':['z',3600],'Tage':['z',86400],'Stück':['n',1],'Personen':['n',1]};
+U.dm=Object.fromEntries(Object.keys(DU).map(k=>[k,1]));BASE.dm='';
 Object.assign(BASE,{nmol:'mol',Mmol:'g/mol',cmol:'mol/l',bm:'g/l',mc:'g',dat:'Byte',drate:'bit/s',zt:'Tage',fr:'1/min'});
 const f=(key,label,type,ex,unit,opt={})=>Object.assign({key,label,type,ex,unit},opt);
 const sub=x=>x.replace(/([FEPRUIMlpρ])_(pot|kin|Fl|nutz|ges|zu|G|N|R|A|[123])/g,'$1<sub>$2</sub>');
@@ -2096,16 +2099,21 @@ const FIG={
  pyth:(g,w,h,x)=>{const A=Math.min(w*.5,220),B=110,X=(w-A)/2,Y=(h+B)/2;figBox(g);g.beginPath();g.moveTo(X,Y);g.lineTo(X+A,Y);g.lineTo(X+A,Y-B);g.closePath();g.fill();g.stroke();g.strokeRect(X+A-14,Y-14,14,14);lab(g,'a = '+LL(x.a),X+A/2,Y+20);lab(g,'b = '+LL(x.b),X+A+8,Y-B/2,'#C62828','left');lab(g,'c = '+LL(x.c),X+A/2-14,Y-B/2-10,'#2E7D32','right')},
  room:(g,w,h,x)=>{FIG.box(g,w,h,{a:x.l,b:x.b,c:x.h});g.fillStyle='rgba(239,108,0,.35)';const mx=Math.max(x.l||1,x.b||1,x.h||1),S=120/mx,A=(x.l||1)*S,C=(x.h||1)*S,X0=w/2-A/2-(x.b||1)*S*.25,Y0=h/2+C/2;g.fillRect(X0+A*.15,Y0-C*.75,A*.18,C*.45);g.strokeRect(X0+A*.15,Y0-C*.75,A*.18,C*.45);g.fillRect(X0+A*.6,Y0-C*.8,A*.16,C*.8);g.strokeRect(X0+A*.6,Y0-C*.8,A*.16,C*.8);lab(g,'Fenster/Tür werden abgezogen',w/2,22,'#EF6C00')},
 };
+/* Dreisatz: gewählte Einheiten lesen; neue Menge in die Einheit von Menge 1 umrechnen (nur gleiche Größenart) */
+function dsUn(x){const g=k=>{const u=x['$'+k]||'(ohne)';return u==='(ohne)'?'':u},ua=g('a1'),ub=g('b1'),uc=g('a2'),A=DU[ua||'(ohne)'],C=DU[uc||'(ohne)'];let a2=x.a2,conv=[];
+  if(A&&C&&A[0]&&C[0]&&A[0]!==C[0])throw new Error(`Menge 1 (${ua}) und Neue Menge (${uc}) passen nicht zusammen. Wähle gleiche Einheiten oder eine passende Umrechnung (z. B. kg und g).`);
+  if(ua&&uc&&ua!==uc&&A[0]&&A[0]===C[0]){a2=x.a2*C[1]/A[1];conv=[['Umrechnen',`${fmt(x.a2,4)} ${uc} = ${fmt(a2,4)} ${ua}`]]}
+  return{ua,ub,uc,a2,conv}}
 const gl=(k,l,ex,u='cm',o={})=>f(k,l,'l',ex,u,o);
 TOPICS.push(
 {cat:'Mathe',name:'Dreisatz',vq:'Dreisatz',hint:'Proportional: Je mehr, desto mehr (doppelte Menge, doppelter Preis). Antiproportional: Je mehr, desto weniger (doppelt so viele Arbeiter, halbe Zeit). Schritt 1: auf 1 rechnen. Schritt 2: auf die gesuchte Menge.',words:['„Je mehr, desto mehr“ heißt proportional: erst teilen, dann malnehmen.','„Je mehr, desto weniger“ heißt antiproportional: erst malnehmen, dann teilen.'],modes:[
- {want:'Proportional (je mehr, desto mehr)',formula:'x = Wert₁ / Menge₁ · Menge₂',fields:[f('a1','Menge 1 (z. B. 5 kg)',null,'5'),f('b1','Wert zu Menge 1 (z. B. 12 €)',null,'12'),f('a2','Neue Menge',null,'8')],
-  calc:x=>{need(x.a1>0,'Menge 1 muss größer als 0 sein.');const e=x.b1/x.a1,r=e*x.a2;return{extra:[['Auf 1',`${fmt(x.b1,4)} : ${fmt(x.a1,4)} = ${fmt(e,4)} (Wert für 1)`]],put:`${fmt(e,4)} · ${fmt(x.a2,4)}`,res:`x = ${fmt(r,4)}`}},
-  ez:x=>['Rechne zuerst aus, was eine Einheit kostet oder wiegt. Dann nimmst du das mal die neue Menge.',[`${fmt(x.a1,4)} entsprechen ${fmt(x.b1,4)}.`,`1 entspricht ${fmt(x.b1,4)} : ${fmt(x.a1,4)} = ${fmt(x.b1/x.a1,4)}.`,`${fmt(x.a2,4)} entsprechen ${fmt(x.b1/x.a1,4)} · ${fmt(x.a2,4)} = ${fmt(x.b1/x.a1*x.a2,4)}.`],'Proportional: teilen, dann malnehmen.'],
+ {want:'Proportional (je mehr, desto mehr)',formula:'x = Wert₁ / Menge₁ · Menge₂',fields:[f('a1','Menge 1 (z. B. 5 kg)','dm','5','(ohne)'),f('b1','Wert zu Menge 1 (z. B. 12 €)','dm','12','(ohne)'),f('a2','Neue Menge','dm','8','(ohne)')],
+  calc:x=>{need(x.a1>0,'Menge 1 muss größer als 0 sein.');const D=dsUn(x),a2=D.a2,e=x.b1/x.a1,r=e*a2,ub=D.ub?' '+D.ub:'';return{extra:[...D.conv,['Auf 1',`${fmt(x.b1,4)}${ub} : ${fmt(x.a1,4)}${D.ua?' '+D.ua:''} = ${fmt(e,4)}${ub} (Wert für 1${D.ua?' '+D.ua:''})`]],put:`${fmt(e,4)}${ub} · ${fmt(a2,4)}${D.ua?' '+D.ua:''}`,res:`x = ${fmt(r,4)}${ub}`}},
+  ez:x0=>{const x=Object.assign({},x0,{a2:dsUn(x0).a2});return ['Rechne zuerst aus, was eine Einheit kostet oder wiegt. Dann nimmst du das mal die neue Menge.',[`${fmt(x.a1,4)} entsprechen ${fmt(x.b1,4)}.`,`1 entspricht ${fmt(x.b1,4)} : ${fmt(x.a1,4)} = ${fmt(x.b1/x.a1,4)}.`,`${fmt(x.a2,4)} entsprechen ${fmt(x.b1/x.a1,4)} · ${fmt(x.a2,4)} = ${fmt(x.b1/x.a1*x.a2,4)}.`],'Proportional: teilen, dann malnehmen.']},
   rand:()=>{const a=pick([2,3,4,5,6,8]),e=pick([1.5,2,2.5,3,4.2,12]);return{a1:[a],b1:[dz(a*e)],a2:[pick([3,7,9,10,12,15])]}}},
- {want:'Antiproportional (je mehr, desto weniger)',formula:'x = Menge₁ · Wert₁ / Menge₂',fields:[f('a1','Menge 1 (z. B. 4 Arbeiter)',null,'4'),f('b1','Wert zu Menge 1 (z. B. 12 Tage)',null,'12'),f('a2','Neue Menge',null,'6')],
-  calc:x=>{need(x.a2>0,'Die neue Menge muss größer als 0 sein.');const e=x.b1*x.a1,r=e/x.a2;return{extra:[['Auf 1',`${fmt(x.a1,4)} · ${fmt(x.b1,4)} = ${fmt(e,4)} (Wert für 1)`]],put:`${fmt(e,4)} : ${fmt(x.a2,4)}`,res:`x = ${fmt(r,4)}`}},
-  ez:x=>['Mehr Leute brauchen weniger Zeit. Darum nimmst du erst mal (alles von einer Person) und teilst dann.',[`${fmt(x.a1,4)} brauchen ${fmt(x.b1,4)}.`,`1 bräuchte ${fmt(x.a1,4)} · ${fmt(x.b1,4)} = ${fmt(x.a1*x.b1,4)}.`,`${fmt(x.a2,4)} brauchen ${fmt(x.a1*x.b1,4)} : ${fmt(x.a2,4)} = ${fmt(x.a1*x.b1/x.a2,4)}.`],'Antiproportional: malnehmen, dann teilen.'],
+ {want:'Antiproportional (je mehr, desto weniger)',formula:'x = Menge₁ · Wert₁ / Menge₂',fields:[f('a1','Menge 1 (z. B. 4 Arbeiter)','dm','4','(ohne)'),f('b1','Wert zu Menge 1 (z. B. 12 Tage)','dm','12','(ohne)'),f('a2','Neue Menge','dm','6','(ohne)')],
+  calc:x=>{const D=dsUn(x);need(D.a2>0,'Die neue Menge muss größer als 0 sein.');const a2=D.a2,e=x.b1*x.a1,r=e/a2,ub=D.ub?' '+D.ub:'';return{extra:[...D.conv,['Auf 1',`${fmt(x.a1,4)}${D.ua?' '+D.ua:''} · ${fmt(x.b1,4)}${ub} = ${fmt(e,4)}${ub} (Wert für 1)`]],put:`${fmt(e,4)}${ub} : ${fmt(a2,4)}${D.ua?' '+D.ua:''}`,res:`x = ${fmt(r,4)}${ub}`}},
+  ez:x0=>{const x=Object.assign({},x0,{a2:dsUn(x0).a2});return ['Mehr Leute brauchen weniger Zeit. Darum nimmst du erst mal (alles von einer Person) und teilst dann.',[`${fmt(x.a1,4)} brauchen ${fmt(x.b1,4)}.`,`1 bräuchte ${fmt(x.a1,4)} · ${fmt(x.b1,4)} = ${fmt(x.a1*x.b1,4)}.`,`${fmt(x.a2,4)} brauchen ${fmt(x.a1*x.b1,4)} : ${fmt(x.a2,4)} = ${fmt(x.a1*x.b1/x.a2,4)}.`],'Antiproportional: malnehmen, dann teilen.']},
   rand:()=>{const a=pick([2,3,4,6]),b=pick([6,8,12,15,24]);return{a1:[a],b1:[b],a2:[pick([2,3,4,6,8,12].filter(z=>z!==a))]}}}]},
 {cat:'Mathe',name:'Prozentrechnung',vq:'Prozentrechnung',kw:/prozent|%|rabatt|skonto|mehrwertsteuer|mwst|aufschlag|preisnachlass|reduziert|erhöht/,hint:'Grundwert G = das Ganze (100 %). Prozentwert W = der Anteil. Prozentsatz p = wie viel Prozent. W = G · p / 100. Rabatt: neuer Preis = G · (1 − p/100). MwSt.-Aufschlag: G · (1 + p/100).',words:['„von“ zeigt meist auf den Grundwert G (20 % von 80 €).','Rabatt heißt abziehen, Aufschlag/MwSt. heißt dazurechnen.'],modes:[
  {want:'Prozentwert W',formula:'W = G · p / 100',ask:/prozentwert|wie viel (euro|€) sind|wie viel sind \d|wie viele? .* sind das\b(?!.*prozent)|ersparnis|wie viel spar/,fields:[f('G','Grundwert G','eur','80','€'),f('p','Prozentsatz p','pct','20','%')],
@@ -2243,9 +2251,9 @@ function solve(){
       need(!Number.isNaN(n),`Bitte bei „${x.label}“ eine Zahl eingeben (z. B. 12,5).`);
       need(x.neg||n>=0,`„${x.label}“ darf nicht negativ sein.`);
       const unit=x.type&&x.type!=='mu'?$('u_'+x.key).value:'';
-      const factor=unit?U[x.type][unit]:1;
+      const factor=unit?(U[x.type][unit]??1):1;
       vals[x.key]=unit&&unit==='km/h'?n/3.6:n*factor;rawv[x.key]=n;if(unit){vals['$'+x.key]=unit;vals['#'+x.key]=n}
-      given.push(`${x.label}: ${fmt(n,4)} ${unit}`);
+      given.push(`${x.label}: ${fmt(n,4)}${unit&&unit!=='(ohne)'?' '+unit:''}`);
       if(unit&&factor!==1)conv.push(`${fmt(n,4)} ${unit} = ${nf(vals[x.key])} ${BASE[x.type]}`);
     }
     const r=m.calc(vals);r.put=putFix(m,r,vals);
