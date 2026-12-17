@@ -9116,6 +9116,98 @@ const gs=CanvasGradient.prototype.addColorStop;
 CanvasGradient.prototype.addColorStop=function(o,c){if(window.__xm&&typeof c==='string'){const m=MAP(c.replace(/\s+/g,'').toLowerCase());if(m)c=m}return gs.call(this,o,c)};
 const f0=expFrame;expFrame=function(now){window.__xm=1;try{return f0.apply(this,arguments)}finally{window.__xm=0}};
 })();
+/* ---------- 17.12. (King-Rückmeldung nach Handy-Test): Feinschliff der Experimente ----------
+   1. Siedepunkte: echte, flackernde Flamme (Brenner, Glut, Funken, Lichtschein am Kolben)
+   2. Zerfall und Mendel-Kreuzung: auf dem Handy gestapelt statt überlappend (Zeichenfläche wird dort höher)
+   3. Hydraulische Presse: Weg-Anzeige, Druck färbt das Öl, Kraftpfeile wachsen mit der Kraft, Last auf dem großen Kolben */
+(()=>{
+const E=n=>EXPS.find(e=>e.name===n);
+
+/* Zeichenfläche darf je Experiment und Breite eine andere Höhe haben (EX.hh(w)) */
+expSize=function(){const c=$('expC'),r=window.devicePixelRatio||1,w=c.clientWidth||600,h=(EX&&EX.hh)?EX.hh(w):340;
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);c.style.height=h+'px'}
+ const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]};
+
+/* ---- 1. Siedepunkte: Flamme ---- */
+function flame(g,x,y,wd,ht,ph){
+ const sway=Math.sin(ph*5.3)*.18+Math.sin(ph*11.7)*.09,H=ht*(1+.07*Math.sin(ph*17)+.05*Math.sin(ph*29));
+ const glow=g.createRadialGradient(x,y-H*.45,2,x,y-H*.45,H*1.25);glow.addColorStop(0,'rgba(255,140,30,.38)');glow.addColorStop(1,'rgba(255,140,30,0)');
+ g.fillStyle=glow;g.beginPath();g.arc(x,y-H*.45,H*1.25,0,7);g.fill();
+ const layer=(s,c0,c1)=>{const w=wd*s,h=H*s,tx=x+sway*wd*1.6*s,gr=g.createLinearGradient(0,y,0,y-h);gr.addColorStop(0,c0);gr.addColorStop(1,c1);g.fillStyle=gr;
+  g.beginPath();g.moveTo(x-w/2,y);g.bezierCurveTo(x-w*.62,y-h*.38,x-w*.28+sway*w*.5,y-h*.72,tx,y-h);
+  g.bezierCurveTo(x+w*.28+sway*w*.5,y-h*.72,x+w*.62,y-h*.38,x+w/2,y);g.quadraticCurveTo(x,y+h*.07,x-w/2,y);g.closePath();g.fill()};
+ layer(1,'rgba(255,110,10,.95)','rgba(255,50,0,0)');
+ layer(.74,'rgba(255,190,40,1)','rgba(255,120,10,0)');
+ layer(.46,'rgba(255,248,200,1)','rgba(255,225,120,0)');
+ g.fillStyle='rgba(70,150,255,.85)';g.beginPath();g.ellipse(x,y-wd*.12,wd*.26,wd*.16,0,0,7);g.fill();
+ for(let i=0;i<6;i++){const t=(ph*.7+i/6)%1,px=x+Math.sin(ph*3+i*2.1)*wd*.55*(.4+t),py=y-H*(.35+t*.95);
+  g.fillStyle=`rgba(255,${170+Math.round(60*(1-t))},60,${(1-t)*.9})`;g.beginPath();g.arc(px,py,1.2+(1-t)*1.6,0,7);g.fill()}}
+const sd=E('Siedepunkte');
+sd.hh=()=>390;
+sd.draw=(g,w,h,v)=>{const Ts=siede(v.p,v.st),boil=v.T>=Ts-1e-9,cx=w*.4,cy=168,R=64,yBu=312;
+ g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.clip();g.fillStyle=boil?TH.info:tcol(clamp((v.T-20)*.55,0,60));g.globalAlpha=.55;g.fillRect(cx-R,cy-R*.15,2*R,R*1.2);g.globalAlpha=1;
+ g.fillStyle='#fff';EXS.b.forEach(b=>{g.globalAlpha=.8;g.beginPath();g.arc(cx+b.x*R*.7,cy+R*.75-b.y*1.0,b.s,0,7);g.fill()});g.globalAlpha=1;g.restore();
+ g.strokeStyle=TH.t;g.lineWidth=3;g.beginPath();g.arc(cx,cy,R,-1.25,Math.PI+1.25,false);g.stroke();g.beginPath();g.moveTo(cx-15,cy-R*.96);g.lineTo(cx-15,cy-R-40);g.moveTo(cx+15,cy-R*.96);g.lineTo(cx+15,cy-R-40);g.stroke();
+ /* Brenner */
+ flame(g,cx,yBu,46,yBu-(cy+R)-6,EXS.ph);
+ g.fillStyle=TH.t2;g.fillRect(cx-8,yBu,16,34);g.fillRect(cx-11,yBu-2,22,5);g.beginPath();g.ellipse(cx,yBu+38,34,7,0,0,7);g.fill();
+ g.fillStyle=TH.t;g.fillRect(cx-8,yBu+14,16,5);
+ if(boil){g.strokeStyle=TH.t2;g.lineWidth=1.5;for(let i=0;i<3;i++){g.beginPath();g.moveTo(cx-8+i*8,cy-R-38);g.bezierCurveTo(cx-14+i*8,cy-R-52-(EXS.ph*30+i*9)%10,cx-2+i*8,cy-R-60,cx-8+i*8,cy-R-70);g.stroke()}}
+ const tx=w*.78,ty=60,th=210,Y=t=>ty+th-(clamp(t,-20,400)+20)/420*th;g.strokeStyle=TH.t;g.lineWidth=2;g.strokeRect(tx-7,ty,14,th);g.fillStyle=TH.bad;g.fillRect(tx-5,Y(v.T),10,ty+th-Y(v.T));g.beginPath();g.arc(tx,ty+th+10,11,0,7);g.fill();
+ for(let t=0;t<=400;t+=40){g.strokeStyle=TH.t2;g.lineWidth=1;g.beginPath();g.moveTo(tx+9,Y(t));g.lineTo(tx+15,Y(t));g.stroke();if(t%80===0)txt(g,t+'',tx+18,Y(t)+4,TH.t2,'10px Arial')}
+ g.strokeStyle=TH.ok;g.setLineDash([4,3]);g.lineWidth=2;g.beginPath();g.moveTo(tx-26,Y(Ts));g.lineTo(tx+10,Y(Ts));g.stroke();g.setLineDash([]);txt(g,'Siede-T',tx-28,Y(Ts)+4,TH.ok,'bold 11px Arial','right');
+ txt(g,'T = '+fmt(v.T,0)+' °C',tx,ty-22,TH.t,'bold 13px Arial','center');txt(g,'p = '+fmt(v.p,0)+' hPa',cx,24,TH.t,'bold 14px Arial','center');txt(g,SUB[v.st][0]+(SUBG[SUB[v.st][0]]?' ⚠':''),cx,43,SUBG[SUB[v.st][0]]?TH.bad:TH.t2,'bold 13px Arial','center');
+ txt(g,boil?'SIEDET':'ERWÄRMEN',cx,h-8,boil?TH.ok:TH.acc,'bold 20px Arial','center')};
+
+/* ---- 2a. Zerfall: auf dem Handy Kerne oben, Kurve darunter ---- */
+const zf=E('Zerfall');
+zf.hh=w=>w<560?500:340;
+zf.draw=(g,w,h,v)=>{const c=EXS.n.reduce((a,b)=>a+b,0),nar=w<560;
+ let d=20,x0=24,y0=34,px,py,pw,ph,capY;
+ if(nar){d=Math.min(20,(w-44)/10);x0=22+d/2;y0=48;px=18;pw=w-36;py=y0+10*d+10;ph=h-py-68}
+ else{px=w*.46;py=24;pw=w-px-18;ph=h-70}
+ EXS.n.forEach((a,i)=>{const x=x0+(i%10)*d,y=y0+Math.floor(i/10)*d;g.fillStyle=a?TH.bad:TH.t2;g.globalAlpha=a?1:.25;g.beginPath();g.arc(x,y,d*.35,0,7);g.fill()});g.globalAlpha=1;
+ const X=t=>px+t/(v.T*6)*pw,Y=n=>py+ph-n/100*ph;
+ g.strokeStyle=TH.t2;g.lineWidth=1;g.strokeRect(px,py,pw,ph);
+ g.strokeStyle=TH.ok;g.lineWidth=2;g.beginPath();for(let i=0;i<=60;i++){const t=v.T*6*i/60,x=X(t),y=Y(100*Math.pow(.5,t/v.T));i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ g.fillStyle=TH.acc;EXS.hist.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),2.5,0,7);g.fill()});
+ for(let k=1;k<=5;k++){g.setLineDash([3,4]);g.strokeStyle=TH.t2;g.beginPath();g.moveTo(X(k*v.T),py+ph);g.lineTo(X(k*v.T),py);g.stroke();g.setLineDash([]);txt(g,nar||pw<200?String(k):k+'·T½',X(k*v.T),py+ph+16,TH.t2,'11px Arial','center')}
+ if(nar){txt(g,'noch nicht zerfallen: '+c+' von 100',22,26,TH.t,'bold 14px Arial');txt(g,'Zeit in Halbwertszeiten (1 = 1·T½)',px,h-28,TH.t2,'12px Arial');txt(g,'Zeit t = '+fL(EXS.t,1)+' s',px,h-8,TH.t2,'12px Arial')}
+ else{txt(g,'noch nicht zerfallen: '+c+' von 100',24,h-14,TH.t,'bold 14px Arial');txt(g,'Zeit t = '+fL(EXS.t,1)+' s',px,h-14,TH.t2,'12px Arial')}};
+
+/* ---- 2b. Mendel: auf dem Handy Ergebnis unter dem Quadrat ---- */
+const md=E('Mendel-Kreuzung');
+md.hh=w=>w<600?400:340;
+md.draw=(g,w,h,v)=>{const nar=w<600,s=nar?66:74,cx=nar?(w-2*s)/2+16:w/2-70,cy=70,g1=[v.p1[0],v.p1[1]],g2=[v.p2[0],v.p2[1]];
+ txt(g,'Keimzellen Elter 2',cx+s,24,TH.t2,'12px Arial','center');txt(g,'Elter 1',cx-s*.5,cy-6,TH.t2,'12px Arial','right');
+ g2.forEach((a,j)=>txt(g,a,cx+s*(j+.5),cy-12,a==='A'?TH.bad:TH.info,'bold 18px Arial','center'));g1.forEach((a,i)=>txt(g,a,cx-14,cy+s*(i+.62),a==='A'?TH.bad:TH.info,'bold 18px Arial','center'));
+ const cnt={};g1.forEach((a,i)=>g2.forEach((b,j)=>{const t=[a,b].sort().join('');cnt[t]=(cnt[t]||0)+1;g.fillStyle=t.includes('A')?TH.bad:TH.info;g.globalAlpha=.18;g.fillRect(cx+s*j+2,cy+s*i+2,s-4,s-4);g.globalAlpha=1;g.strokeStyle=TH.t2;g.strokeRect(cx+s*j+2,cy+s*i+2,s-4,s-4);txt(g,t,cx+s*(j+.5),cy+s*(i+.58),TH.t,'bold 20px Arial','center')}));
+ const rx=nar?22:cx+s*2+26;let yy=nar?cy+s*2+34:cy+32;
+ txt(g,'Nachkommen',rx,yy-(nar?0:24),TH.t,'bold 14px Arial');if(nar)yy+=24;
+ ['AA','Aa','aa'].forEach(t=>{if(cnt[t]){txt(g,t+': '+cnt[t]+' von 4 ('+cnt[t]*25+' %)',rx,yy,TH.t2,'13px Arial');yy+=22}});
+ const dom=(cnt.AA||0)+(cnt.Aa||0);txt(g,'Merkmal A (dominant): '+dom+' von 4',rx,yy+8,TH.bad,'bold 13px Arial');txt(g,'Merkmal a (rezessiv): '+(4-dom)+' von 4',rx,yy+30,TH.info,'bold 13px Arial')};
+
+/* ---- 3. Presse ---- */
+const pr=E('Presse');pr.hh=()=>392;
+pr.draw=(g,w,h,v)=>{let w1=14+v.A1*2.4,w2=40+v.A2*.9;const f=Math.min(1,(w-60)/(w1+w2+40));w1*=f;w2*=f;
+ const x1=20,x2=w-20-w2,yT=190,yB=340,yc=300,sw=(Math.sin(EXS.ph*1.5)+1)/2,s1=sw*62,s2=s1*v.A1/v.A2,p=v.F1/v.A1,pa=.22+.6*Math.min(1,p/10),F2=v.F1*v.A2/v.A1;
+ g.fillStyle=`rgba(230,150,30,${pa})`;g.fillRect(x1,yT+s1+10,w1,yc-yT-s1-10);g.fillRect(x1,yc,x2+w2-x1,yB-yc);g.fillRect(x2,yT-s2+10,w2,yc-yT+s2-10);
+ g.strokeStyle=TH.t;g.lineWidth=3;g.beginPath();g.moveTo(x1,yT-30);g.lineTo(x1,yB);g.lineTo(x2+w2,yB);g.lineTo(x2+w2,yT-30);g.moveTo(x1+w1,yT-30);g.lineTo(x1+w1,yc);g.lineTo(x2,yc);g.lineTo(x2,yT-30);g.stroke();
+ /* Ausgangslinien und Weg-Pfeile: zeigen, wie viel sich jeder Kolben bewegt */
+ g.setLineDash([4,3]);g.strokeStyle=TH.t2;g.lineWidth=1;g.beginPath();g.moveTo(x1-8,yT);g.lineTo(x1+w1+8,yT);g.moveTo(x2-8,yT);g.lineTo(x2+w2+8,yT);g.stroke();g.setLineDash([]);
+ g.fillStyle=TH.t2;g.fillRect(x1,yT+s1,w1,10);g.fillRect(x2,yT-s2,w2,10);
+ if(s1>3)arrow(g,x1+w1+12,yT,x1+w1+12,yT+s1,TH.t2,2);
+ if(s2>.6)arrow(g,x2-12,yT,x2-12,yT-Math.max(s2,2),TH.ok,2);
+ txt(g,'Weg klein s₁ = '+fmt(sw*10,1)+' cm  →  Weg groß s₂ = '+fmt(sw*10*v.A1/v.A2,2)+' cm',w/2,yB+36,TH.t2,'12px Arial','center');
+ const l1=18+v.F1*1.3;arrow(g,x1+w1/2,yT+s1-4-l1,x1+w1/2,yT+s1-4,TH.bad,3);txt(g,'F₁ = '+fmt(v.F1,0)+' N',x1,yT+s1-10-l1,TH.bad,'bold 13px Arial');
+ const lw=Math.min(w2,130),bh=30+Math.min(26,Math.log2(v.A2/v.A1)*6),by=yT-s2-bh;g.fillStyle=TH.mech;g.fillRect(x2+w2/2-lw/2,by,lw,bh);txt(g,'Last',x2+w2/2,by+bh/2+4,'#fff','bold 13px Arial','center');
+ const l2=22+56*Math.log(v.A2/v.A1+1)/Math.log(41);arrow(g,x2+w2/2,by-4,x2+w2/2,by-4-l2,TH.ok,4);txt(g,'F₂ = '+fmt(F2,0)+' N',x2+w2,by-10-l2,TH.ok,'bold 13px Arial','right');
+ txt(g,'Druck überall gleich: p = '+fmt(p*10,0)+' kPa',x1,20,TH.t2,'bold 12px Arial');
+ txt(g,'A₁ = '+fmt(v.A1,0)+' cm²',x1,yB+16,TH.t2,'12px Arial');txt(g,'A₂ = '+fmt(v.A2,0)+' cm²',x2+w2,yB+16,TH.t2,'12px Arial','right')};
+
+/* Stand der Zeichenfläche sofort neu aufbauen, falls schon ein Experiment offen ist */
+if(EX){const i=EXPS.indexOf(EX);if(i>=0)expPick(i)}
+})();
 </script>
 </body>
 </html>
