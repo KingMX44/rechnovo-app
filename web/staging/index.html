@@ -8520,7 +8520,7 @@ const glOn=()=>{const c=$('glOn');return !c||c.checked};
 function glWrap(root){
   if(!GLX.rx||!root||!glOn())return;
   const seen=new Map(),W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||!n.nodeValue.trim())return 2;
-    if(p.closest('input,textarea,select,button,option,script,style,canvas,svg,.gl,.formula,.calcbox,.keys,label,summary .tw-tag,h1,.nav,.top,.qres,code,.cats,#topics,.tw-q,.paper .r,.steps li.res'))return 2;return 1}});
+    if(p.closest('input,textarea,select,button,option,script,style,canvas,svg,.gl,.formula,.calcbox,.keys,label,summary .tw-tag,h1,.nav,.top,.qres,code,.cats,#topics,.tw-q,.paper .r,.steps li.res,.xtag,.xchip'))return 2;return 1}});
   const nodes=[];while(W.nextNode())nodes.push(W.currentNode);
   nodes.forEach(n=>{const s=n.nodeValue;GLX.rx.lastIndex=0;let m,last=0,frag=null;
     while((m=GLX.rx.exec(s))){const key=GLX.find(m[2]);const blk=n.parentElement.closest('p,li,td,th,h2,h3,h4,h5,summary,dd,.gld,.tw-d,div')||root;let sb=seen.get(blk);if(!sb)seen.set(blk,sb=new Set());if(!key||sb.has(key))continue;sb.add(key);
@@ -8927,6 +8927,195 @@ const RV_SHY={Wahrscheinlichkeit:'Wahr­schein­lich­keit',Elektrochemie:'Elekt
 function rvShy(){document.querySelectorAll('#cats button').forEach(b=>b.childNodes.forEach(n=>{if(n.nodeType===3){const t=n.textContent.replace(/[A-Za-zÄÖÜäöüß]{7,}/g,w=>RV_SHY[w]||w);if(t!==n.textContent)n.textContent=t}}))}
 {const cb0=catBtns;catBtns=function(){const r=cb0.apply(this,arguments);rvShy();return r}}
 rvShy();
+/* ---------- 17.12. (King): Experimente im „Dashboard“-Stil (Bento-Karten) ----------
+   Vorlage: Video mit Glas-Dashboard (Kacheln mit Lichtverlauf, Icon-Chip + Mono-Überschrift, große Zahl mit kleiner Einheit,
+   Segment-Regler, Fortschrittsring, gestrichelte Chips). Farben NUR aus den Seiten-Tokens (--rim, --glow, --glass, --line …),
+   keine Fachfarben: Tag = Sand & Anthrazit mit Bernstein, Nacht = Lila mit Polarlicht.
+   IDs (#expBtns, #expCtl, #expAct, #expLive, #expText, #expC, #expCalc) bleiben, Tests greifen darauf zu. */
+(()=>{
+const css=`
+:root{--xg:9%;--xgrid:rgba(28,25,23,.055);--xstage:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,243,238,.78));--xseg:var(--bg);--xfill:linear-gradient(90deg,#92400E,var(--rim))}
+:root[data-theme=dark]{--xg:26%;--xgrid:rgba(255,255,255,.045);--xstage:linear-gradient(180deg,rgba(46,34,104,.55),rgba(14,11,34,.62));--xseg:#110D28;--xfill:linear-gradient(90deg,#7C6BFF,#C6B8FF)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--xg:26%;--xgrid:rgba(255,255,255,.045);--xstage:linear-gradient(180deg,rgba(46,34,104,.55),rgba(14,11,34,.62));--xseg:#110D28;--xfill:linear-gradient(90deg,#7C6BFF,#C6B8FF)}}
+
+#lab .subnav{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass2)}
+#lab .subnav button{flex:1 1 0;border-radius:999px;border-color:transparent;background:transparent;color:var(--text2);min-height:40px}
+#lab .subnav button.on{color:var(--text)}
+
+#exp>.card.xwrap{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:12px}
+.xb{position:relative;min-width:0;border-radius:22px;border:1px solid var(--line);padding:14px;
+ background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--rim) var(--xg),transparent),transparent 62%),var(--glass);
+ box-shadow:inset 0 1px 0 var(--hl),var(--shadow)}
+.xchip{display:flex;align-items:center;gap:9px;font:600 11px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text2);margin:0 0 10px}
+.xchip .xi{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--rim);
+ background:color-mix(in srgb,var(--rim) 15%,transparent);border:1px solid color-mix(in srgb,var(--rim) 32%,transparent);box-shadow:0 0 14px -4px var(--glow)}
+.xchip .xi .ic{width:16px;height:16px;margin:0}
+.xchip .xr{margin-left:auto;letter-spacing:.06em;text-transform:none;font-weight:400}
+.xdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent);margin-right:6px;vertical-align:1px;animation:xpulse 2s ease-in-out infinite}
+@keyframes xpulse{50%{box-shadow:0 0 0 6px transparent}}
+
+/* Auswahl: je Bereich eine wischbare Leiste */
+.xpick{padding:14px 0 10px;overflow:hidden}
+.xpick .xchip{padding:0 14px}
+#expBtns{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;margin:0}
+#expBtns .xrow{min-width:0;width:100%;flex:0 0 auto}
+#expBtns .xrow{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px 14px;scroll-padding:14px;
+ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#expBtns .xrow::-webkit-scrollbar{display:none}
+#expBtns .xtag{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text2);padding-right:4px}
+#expBtns .xtag .ic{width:15px;height:15px;color:var(--rim);margin:0}
+#expBtns button{flex:0 0 auto;white-space:nowrap;border-radius:999px;min-height:38px;padding:6px 14px;font-size:14px;background:var(--btn);border:1px solid var(--line)}
+@media(min-width:900px){#expBtns .xrow{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}}
+
+/* Hauptkachel: Bühne + Regler */
+.xmain h2#expTitle{margin:0 0 12px;font-size:21px;line-height:1.25;letter-spacing:-.2px}
+.xlay{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){.xlay{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}}
+.xstage{position:relative;border-radius:18px;border:1px solid var(--line);overflow:hidden;
+ background:radial-gradient(70% 60% at 50% 0%,color-mix(in srgb,var(--rim) var(--xg),transparent),transparent 70%),
+ linear-gradient(var(--xgrid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--xgrid) 1px,transparent 1px) 0 0/24px 24px,var(--xstage)}
+.xstage canvas#expC{background:transparent;border:0;border-radius:0}
+.xside{min-width:0}
+.xside .xchip{margin-top:2px}
+#expCtl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
+#expCtl>div{padding:10px 12px 8px;border-radius:16px;background:var(--glass2);border:1px solid var(--line)}
+#expCtl label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px;color:var(--text2);margin:0}
+#expCtl label .xn{min-width:0}
+#expCtl label span[id^=ev_]{flex:0 0 auto;font:600 19px/1.1 var(--mono);color:var(--text);font-variant-numeric:tabular-nums}
+#expCtl label span[id^=ev_] small{font:400 12px var(--mono);color:var(--text2);margin-left:2px}
+#expCtl .xsc{display:flex;justify-content:space-between;font:400 10.5px/1 var(--mono);color:var(--text2);opacity:.8;margin-top:1px}
+#expCtl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:4px 0 2px;background:transparent;--p:50%}
+#expCtl input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:7px;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 3px),var(--xseg) calc(5% - 3px) 5%),var(--xfill) 0 0/var(--p) 100% no-repeat,var(--soft)}
+#expCtl input[type=range]::-moz-range-track{height:12px;border-radius:7px;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 3px),var(--xseg) calc(5% - 3px) 5%),var(--xfill) 0 0/var(--p) 100% no-repeat,var(--soft)}
+#expCtl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;margin-top:-7px;border-radius:8px;background:#fff;border:2px solid var(--rim);box-shadow:0 0 0 4px var(--glow),0 2px 6px rgba(0,0,0,.25)}
+#expCtl input[type=range]::-moz-range-thumb{width:12px;height:22px;border-radius:8px;background:#fff;border:2px solid var(--rim);box-shadow:0 0 0 4px var(--glow)}
+#expAct{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0!important}
+#expAct:empty{display:none}
+#expAct button{border-radius:999px;min-height:38px;padding:6px 14px;font-size:14px;background:transparent;border:1px dashed var(--border);color:var(--text)}
+#expAct button.on{border-style:solid}
+
+/* Live-Werte als Kacheln */
+#expLive{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+@media(min-width:900px){#expLive{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#expLive>div.xt{position:relative;text-align:left;padding:12px 14px;min-height:88px;border-radius:18px;border:1px solid var(--line);
+ background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--rim) var(--xg),transparent),transparent 62%),var(--glass);
+ box-shadow:inset 0 1px 0 var(--hl);color:var(--text2);font-size:14px}
+#expLive>div.xt.xring{padding-right:62px}
+#expLive .xl{display:block;font:400 12px/1.3 var(--mono);color:var(--text2);letter-spacing:.02em}
+#expLive .xv{display:block;margin-top:8px;font:700 26px/1.05 var(--f);color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+#expLive .xv small{font:400 13px var(--mono);color:var(--text2);letter-spacing:0;margin-left:2px}
+#expLive .xv.xs{font-size:17px;line-height:1.25;letter-spacing:0}
+#expLive .xv.xs:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rim);box-shadow:0 0 8px var(--glow);margin-right:7px;vertical-align:2px}
+#expLive svg.xg{position:absolute;top:50%;right:12px;width:44px;height:44px;margin-top:-22px;transform:rotate(-90deg)}
+#expLive svg.xg circle{fill:none;stroke-width:5}
+#expLive svg.xg .b{stroke:var(--soft)}
+#expLive svg.xg .f{stroke:var(--rim);stroke-linecap:round;transition:stroke-dashoffset .25s;filter:drop-shadow(0 0 4px var(--glow))}
+
+/* Erklärung und Knopf */
+.xexpl #expText{background:none;border:0;padding:0;margin:0;border-radius:0;line-height:1.6}
+#expCalc{border-radius:999px}
+#exp .xcalc{margin:0}
+#hvBox .xchip{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){.xdot{animation:none}#expLive svg.xg .f{transition:none}}
+`;
+const st=document.createElement('style');st.id='xstil';st.textContent=css;document.head.appendChild(st);
+
+const XGI={'Mechanik':'ber-bewegung-kraft','Flüssigkeiten':'ber-dichte-druck','Wärme':'ber-waerme','Elektrik':'ber-elektrik','Optik':'ber-optik','Schwingungen und Wellen':'ber-schwingungen-wellen','Atom- und Kernphysik':'ber-atom-kern','Chemie':'fach-chemie','Biologie':'fach-biologie'};
+const I=n=>typeof ico==='function'?ico(n):'';
+const chip=(icon,txt,right)=>`<div class="xchip"><span class="xi">${I(icon)}</span><span>${txt}</span>${right?`<span class="xr">${right}</span>`:''}</div>`;
+
+/* Gerüst einmal umbauen (Elemente werden nur verschoben, IDs bleiben) */
+const card=$('exp')&&$('exp').querySelector('.card');if(!card)return;
+const B=$('expBtns'),T=$('expTitle'),C=$('expCtl'),A=$('expAct'),cv=$('expC'),L=$('expLive'),X=$('expText'),K=$('expCalc');
+L.classList.remove('live');card.classList.add('xwrap');
+const pick=document.createElement('div');pick.className='xb xpick';pick.innerHTML=chip('nav-experimente','Experiment wählen',EXPS.length+' Versuche');pick.appendChild(B);
+const main=document.createElement('div');main.className='xb xmain';main.innerHTML='<div class="xchip" id="xHead"></div>';main.appendChild(T);
+const lay=document.createElement('div');lay.className='xlay';const stage=document.createElement('div');stage.className='xstage';stage.appendChild(cv);
+const side=document.createElement('div');side.className='xside';side.innerHTML=chip('exp-simulation','Regler');side.appendChild(C);side.appendChild(A);
+lay.appendChild(stage);lay.appendChild(side);main.appendChild(lay);
+const expl=document.createElement('div');expl.className='xb xexpl';expl.innerHTML=chip('info-denkweise','So funktioniert’s');expl.appendChild(X);
+const krow=K.parentElement;krow.classList.add('xcalc');krow.style.marginTop='';
+card.replaceChildren(pick,main,L,expl,krow);
+A.style.marginTop='';
+const hv=$('hvBox');if(hv&&!hv.querySelector('.xchip')){const h2=hv.querySelector('h2');if(h2)h2.insertAdjacentHTML('beforebegin',chip('exp-selbst-machen','Zum Nachmachen'))}
+
+/* Auswahl: je Bereich eine Zeile (Reihenfolge der Knöpfe folgt den Bereichen, Markierung über data-i) */
+const GR=['Mechanik','Flüssigkeiten','Wärme','Elektrik','Optik','Schwingungen und Wellen','Atom- und Kernphysik','Chemie','Biologie'];
+expBuild=function(){B.innerHTML='';B.style.gap='';
+ const grs=GR.concat([...new Set(EXPS.map(e=>e.grp))].filter(g=>!GR.includes(g)));
+ grs.forEach(gn=>{const ix=EXPS.map((e,i)=>e.grp===gn?i:-1).filter(i=>i>=0);if(!ix.length)return;
+  const r=document.createElement('div');r.className='xrow';r.innerHTML=`<span class="xtag" data-nogl>${I(XGI[gn]||'nav-experimente')}${gn}</span>`;
+  ix.forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=EXPS[i].name;b.dataset.i=i;b.onclick=()=>expPick(i);r.appendChild(b)});B.appendChild(r)});
+ const n=pick.querySelector('.xr');if(n)n.textContent=EXPS.length+' Versuche'};
+expBuild();
+
+const nf0=s=>String(s);
+/* Regler: Name links, Wert groß rechts, Skala darunter, Füllstand über --p */
+function xFill(el){const a=+el.min,b=+el.max;el.style.setProperty('--p',(b>a?(el.value-a)/(b-a)*100:0)+'%')}
+function xVal(id){const e=$(id);if(!e)return;const m=e.textContent.match(/^(\S+)\s+(.*)$/);if(m)e.innerHTML=`${m[1]}<small> ${m[2]}</small>`}
+const pick0=expPick;expPick=function(i){pick0.apply(this,arguments);
+ B.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ $('xHead').innerHTML=`<span class="xi">${I(XGI[EX.grp]||'nav-experimente')}</span><span>${EX.grp||'Experiment'}</span><span class="xr"><span class="xdot"></span>live</span>`;
+ EX.ctl.forEach(c=>{const el=$('ec_'+c.k);if(!el)return;const box=el.parentElement,lb=box.querySelector('label');
+  if(lb&&lb.firstChild&&lb.firstChild.nodeType===3){const s=document.createElement('span');s.className='xn';s.textContent=lb.firstChild.textContent.replace(/:\s*$/,'');lb.replaceChild(s,lb.firstChild)}
+  const d=(String(c.step).split('.')[1]||'').length;box.insertAdjacentHTML('beforeend',`<span class="xsc"><span>${fmt(c.min,d)}</span><span>${fmt(c.max,d)} ${c.u}</span></span>`);
+  el.addEventListener('input',()=>xFill(el));xFill(el)});
+ L.innerHTML='';xLive.k='';expLabels();
+ const on=B.querySelector('button.on');if(on){const r=on.parentElement;r.scrollTo({left:Math.max(0,on.offsetLeft-r.clientWidth/2+on.offsetWidth/2),behavior:'smooth'})}};
+const lab0=expLabels;expLabels=function(){lab0.apply(this,arguments);if(!EX)return;EX.ctl.forEach(c=>{const el=$('ec_'+c.k);if(el)xFill(el);xVal('ev_'+c.k)})};
+
+/* Live-Kacheln: Zahl groß + Einheit klein, Prozentwerte mit Ring, Zustände als Text; nur geänderte Werte neu schreiben */
+const RX=/^(-?[\d.]+(?:,\d+)?(?:\s?·\s?10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?)\s*([^\d:]*)$/;
+function xLive(rows){const key=rows.map(r=>r[0]).join('|');
+ if(xLive.k!==key){xLive.k=key;L.innerHTML=rows.map(r=>`<div class="xt"><span class="xl">${r[0]}</span><span class="xv"></span></div>`).join('');xLive.v=[]}
+ const tiles=L.children;rows.forEach((r,j)=>{const v=String(r[1]);if(xLive.v[j]===v)return;xLive.v[j]=v;const t=tiles[j];if(!t)return;const s=t.querySelector('.xv'),m=v.match(RX);
+  if(m){s.className='xv';s.innerHTML=m[1]+(m[2]?`<small> ${m[2]}</small>`:'')}else{s.className='xv xs';s.textContent=v}
+  let g=t.querySelector('svg.xg');const pc=m&&m[2].trim()==='%'?parseFloat(m[1].replace(/\./g,'').replace(',','.')):NaN;
+  if(isFinite(pc)&&pc>=0&&pc<=100){if(!g){t.insertAdjacentHTML('beforeend','<svg class="xg" viewBox="0 0 44 44" aria-hidden="true"><circle class="b" cx="22" cy="22" r="18"/><circle class="f" cx="22" cy="22" r="18" stroke-dasharray="113.1"/></svg>');g=t.querySelector('svg.xg')}
+   t.classList.add('xring');g.querySelector('.f').setAttribute('stroke-dashoffset',(113.1*(1-pc/100)).toFixed(1))}
+  else if(g){g.remove();t.classList.remove('xring')}})}
+xLive.k='';xLive.v=[];
+expFrame=function(now){
+ if($('exp').hidden){exRaf=0;return}
+ const dt=Math.min(.05,(now-(exPrev||now))/1000);exPrev=now;
+ themeRead();EX.step(dt,EXV);const[g,w,h]=expSize();EX.draw(g,w,h,EXV);
+ xLive(EX.live(EXV));
+ if(!exT||now-exT>250){exT=now;X.innerHTML=EX.text(EXV)}
+ exRaf=requestAnimationFrame(expFrame)};
+if(EX){const i=EXPS.indexOf(EX);if(i>=0)expPick(i)}
+})();
+
+/* ---------- Canvas-Farben (Entscheidung „Werbeagentur“, 17.12.): gleiche Bedeutung, aber Farben der Seite ----------
+   Rot = Kraft/Warnung → --bad, Grün = passt/Ergebnis → --ok, Blau = Wasser/Info → --info, Orange/Gelb = Strom/Energie/Akzent → --rim,
+   Grautöne → --text2. So wirkt die Zeichnung in Tag (Sand/Anthrazit/Bernstein) und Nacht (Lila/Polarlicht) wie aus einem Guss. */
+(()=>{
+const RGB=h=>{h=(h||'').trim();let m=h.match(/^#([0-9a-f]{3})$/i);if(m)h='#'+m[1].replace(/./g,'$&$&');m=h.match(/^#([0-9a-f]{6})/i);if(m){const n=parseInt(m[1],16);return[n>>16,n>>8&255,n&255]}m=h.match(/rgba?\(([^)]+)\)/);return m?m[1].split(',').slice(0,3).map(Number):[128,128,128]};
+const A=(t,a)=>{const c=RGB(t);return`rgba(${c[0]},${c[1]},${c[2]},${a})`};
+const rim=()=>{const v=getComputedStyle(document.documentElement).getPropertyValue('--rim').trim();return v||TH.acc};
+const MAP=k=>{switch(k){
+ case'#c62828':return TH.bad;case'#2e7d32':return TH.ok;
+ case'#1565c0':case'#1976d2':case'#00838f':return TH.info;
+ case'#ef6c00':case'#e8730c':case'#c55a11':case'#ffb300':case'#ffd54f':case'#d84315':return rim();
+ case'#6a1b9a':return rim();
+ case'#455a64':case'#78909c':case'#555':case'#666':return TH.t2;
+ case'#222':case'#000':case'#1f3a5f':return TH.t;
+ case'#eee':return TH.card;case'#ccc':return TH.bd;
+ case'rgba(60,140,230,.4)':return A(TH.info,.34);
+ case'rgba(120,190,255,.5)':return A(TH.info,.30);
+ case'rgba(10,60,140,.8)':return A(TH.info,.62);
+ case'rgba(230,170,40,.6)':return A(rim(),.5);
+ case'rgba(220,40,130,0.65)':return A(TH.bad,.55);
+ case'#fff8':return'rgba(255,255,255,.45)';
+ }return null};
+const P=CanvasRenderingContext2D.prototype;
+['fillStyle','strokeStyle'].forEach(n=>{const d=Object.getOwnPropertyDescriptor(P,n);if(!d)return;
+ Object.defineProperty(P,n,{configurable:true,enumerable:d.enumerable,get:d.get,set(v){if(window.__xm&&typeof v==='string'){const m=MAP(v.replace(/\s+/g,'').toLowerCase());if(m)v=m}d.set.call(this,v)}})});
+const gs=CanvasGradient.prototype.addColorStop;
+CanvasGradient.prototype.addColorStop=function(o,c){if(window.__xm&&typeof c==='string'){const m=MAP(c.replace(/\s+/g,'').toLowerCase());if(m)c=m}return gs.call(this,o,c)};
+const f0=expFrame;expFrame=function(now){window.__xm=1;try{return f0.apply(this,arguments)}finally{window.__xm=0}};
+})();
 </script>
 </body>
 </html>
