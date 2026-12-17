@@ -9341,21 +9341,27 @@ const FL={1000:'#4FA3E8',1030:'#5B9BE0',790:'#CFE8FF',920:'#E8C65A',13550:'#9AA3
 /* ---- Szenen: build(scene,v) → Zustand, update(st,v,dt) ---- */
 const SC={};
 SC.Auftrieb={cam:{pos:[5.4,3.9,6.8],look:[0,1.7,0],k:1.05},
- build(s,v){const st={};const W=4.4,D=3,H=3.4,wh=(310-140)/70;
+ build(s,v){const st={};const W=3.2,D=2.2,H=3.4,wh=(310-140)/70;st.wh0=wh;st.A=(W-.06)*(D-.06);
   s.add(box(W+.5,.18,D+.5,M(plate(),{roughness:.7}),0,-.09,0));
   const glass=mesh(new THREE.BoxGeometry(W,H,D),GL(gcol(),.10),0,H/2,0,false);s.add(glass);
   const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H,D)),new THREE.LineBasicMaterial({color:c3(TH.t),transparent:true,opacity:.55}));ed.position.y=H/2;s.add(ed);
   st.wm=GL('#4FA3E8',.5);st.water=mesh(new THREE.BoxGeometry(W-.06,wh,D-.06),st.wm,0,wh/2,0,false);s.add(st.water);
   const pl=new THREE.PlaneGeometry(W-.06,D-.06,28,18);pl.rotateX(-Math.PI/2);st.surf=new THREE.Mesh(pl,new THREE.MeshPhysicalMaterial({color:c3('#BFE0FF'),transparent:true,opacity:.55,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false}));st.surf.position.y=wh+.001;s.add(st.surf);st.base=pl.attributes.position.array.slice();
   st.cube=box(1,1,1,M('#C8965A'),0,4,0);s.add(st.cube);
+  st.band=mesh(new THREE.BoxGeometry(W-.06,1,D-.06),new THREE.MeshBasicMaterial({color:c3(TH.acc),transparent:true,opacity:.55,depthWrite:false}),0,wh,0,false);s.add(st.band);
+  st.ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]].map(p=>new THREE.Vector3(p[0]*(W/2+.02),wh,p[2]*(D/2+.02)))),new THREE.LineBasicMaterial({color:c3(TH.acc)}));s.add(st.ln);
+  st.lv=labelT(TH.acc,1.5);st.lv.setText('Verdrängung');s.add(st.lv);
   st.fg=arrow([0,-1,0],[0,0,0],1,TH.bad);st.fa=arrow([0,1,0],[0,0,0],1,TH.ok);s.add(st.fg,st.fa);
   st.lg=label('F_G',TH.bad,.8);st.la=label('F_A',TH.ok,.8);s.add(st.lg,st.la);s.add(floor(-.18));return st},
  update(st,v,dt){const fl=v.fl,gr=clamp((v.rk-100)/9000,0,1),G_=G,V=.001;st.wm.color.set(FL[fl]||'#4FA3E8');st.wm.opacity=fl===13550?.85:.5;
   st.cube.material.color.set(`rgb(${Math.round(200-120*gr)},${Math.round(150-70*gr)},${Math.round(90+20*gr)})`);
   const yc=(310-(EXS.y+35))/70;st.cube.position.set(0,yc,0);st.cube.rotation.y=.3;
-  const fr=clamp((EXS.y+70-140)/70,0,1),fg=v.rk*V*G_,fa=fl*G_*V*fr,sc=1.4/Math.max(fg,fl*G_*V,.01);
-  setArrow(st.fg,[0,-1,0],[.85,yc,.6],fg*sc);setArrow(st.fa,[0,1,0],[1.15,yc,.6],Math.max(.05,fa*sc));
-  st.lg.position.set(.85,yc-fg*sc-.25,.6);st.la.position.set(1.15,yc+Math.max(.05,fa*sc)+.25,.6);
+  const fr=clamp((EXS.y+70-140)/70,0,1),fg=v.rk*V*G_,fa=fl*G_*V*fr;let sc=1.4/Math.max(fg,fl*G_*V,.01);
+  if(yc-fg*sc<.25)sc=Math.max(.0005,(yc-.25)/Math.max(fg,.001));
+  const rise=fr*1/st.A,wt=st.wh0+rise;st.water.scale.y=wt/st.wh0;st.water.position.y=wt/2;st.surf.position.y=wt+.001;
+  st.band.visible=st.lv.visible=rise>.01;st.band.scale.y=Math.max(.001,rise);st.band.position.y=st.wh0+rise/2;st.lv.position.set(-1.1,st.wh0+rise+.28,1.2);
+  setArrow(st.fg,[0,-1,0],[.8,yc,.6],fg*sc);setArrow(st.fa,[0,1,0],[1.1,yc,.6],Math.max(.05,fa*sc));
+  st.lg.position.set(1.35,Math.max(.12,yc-fg*sc*.5),.6);st.la.position.set(1.1,yc+Math.max(.05,fa*sc)+.25,.6);
   const p=st.surf.geometry.attributes.position,t=performance.now()/1000,sp=1+Math.abs(EXS.vy||0)*.01;for(let i=0;i<p.count;i++){const x=st.base[i*3],z=st.base[i*3+2];p.array[i*3+1]=Math.sin(x*2.2+t*1.6)*.025+Math.cos(z*2.6+t*1.3)*.02*sp}p.needsUpdate=true}};
 
 SC.Schweredruck={cam:{pos:[6,3.4,7],look:[0,2.1,0],k:1.05},
@@ -9753,13 +9759,14 @@ hold('Doppelspalt',{cam:{pos:[0,6.8,7.4],look:[0,0,0],k:1.6},
   p.needsUpdate=true;st.pl.computeVertexNormals();st.lt.setText('d = '+fmt(v.d,1)+' µm   λ = '+fmt(v.lam,0)+' nm   (Welle vergrößert)');st.lt.position.set(0,1.6,-3.9)}});
 
 /* ---- Mischtemperatur: drei Bechergläser ---- */
-hold('Mischtemperatur',{cam:{pos:[0,3.6,8.4],look:[0,1.3,0],k:1.15},
- build(s,v){const st={};st.b=[];[-2.6,0,2.6].forEach((x,i)=>{s.add(cyl(.95,.95,2.6,GL(X3.gcol(),.14),x,1.3,0,36,false));const lq=cyl(.9,.9,1,new THREE.MeshPhysicalMaterial({color:c3('#4FA3E8'),transparent:true,opacity:.78,roughness:.1}),x,.5,0,36,false);s.add(lq);st.b.push({lq,x,l:labelT(TH.t,1.6)});s.add(st.b[i].l)});
-  s.add(box(8.4,.2,2.8,M(plate(),{roughness:.7}),0,-.1,0));st.s1=between([-2.2,3,0],[1.9,2.8,0],.07,GL(X3.gcol(),.6));st.s2=between([.4,3,0],[2.2,2.8,0],.07,GL(X3.gcol(),.6));s.add(st.s1,st.s2);st.lt=labelT(TH.t2,2.6);s.add(st.lt);s.add(floor(-.2,12));return st},
+hold('Mischtemperatur',{cam:{pos:[0,3.6,8.4],look:[0,1.3,0],k:1.25},
+ build(s,v){const st={};st.b=[];[-2.8,2.8,0].forEach((x,i)=>{s.add(cyl(.95,.95,2.6,GL(X3.gcol(),.14),x,1.3,0,36,false));const lq=cyl(.9,.9,1,new THREE.MeshPhysicalMaterial({color:c3('#4FA3E8'),transparent:true,opacity:.78,roughness:.1}),x,.5,0,36,false);s.add(lq);st.b.push({lq,x,l:labelT(TH.t,1.6)});s.add(st.b[i].l)});
+  s.add(box(8.4,.2,2.8,M(plate(),{roughness:.7}),0,-.1,0));const arc=xs=>{const sg=Math.sign(xs),cv=new THREE.QuadraticBezierCurve3(new THREE.Vector3(xs-sg*.95,2.78,0),new THREE.Vector3(xs*.14,2.95,0),new THREE.Vector3(xs*.14,1.9,0));return new THREE.Mesh(new THREE.TubeGeometry(cv,28,.055,10,false),new THREE.MeshPhysicalMaterial({color:c3('#4FA3E8'),transparent:true,opacity:.85,roughness:.1}))};
+  st.s1=arc(-2.8);st.s2=arc(2.8);s.add(st.s1,st.s2);st.lt=labelT(TH.t2,2.6);s.add(st.lt);s.add(floor(-.2,12));return st},
  update(st,v){const Tm=(v.c1*v.m1*v.T1+v.c2*v.m2*v.T2)/(v.c1*v.m1+v.c2*v.m2),p=clamp((EXS.ph%7-1)/3,0,1),k=.012,mm=(v.m1+v.m2)*p;
   const set=(i,m,T,txt)=>{txt=txt.replace('Wasser','H₂O');const b=st.b[i],h=Math.max(.001,m*k*(2.2/1.2)*.55);b.lq.scale.y=h;b.lq.position.y=h/2;b.lq.material.color.copy(tc(T));b.lq.visible=m>.5;b.l.setText(txt);b.l.position.set(b.x,3.1+(i===1?.0:0),0)};
   set(0,v.m1*(1-p),v.T1,fn(v.c1)+' '+fmt(v.T1,0)+' °C');set(1,v.m2*(1-p),v.T2,fn(v.c2)+' '+fmt(v.T2,0)+' °C');set(2,mm,Tm,p>.99?'Mischung '+fmt(Tm,1)+' °C':'Mischung');
-  st.s1.visible=st.s2.visible=p>0&&p<1;st.lt.setText('Mischtemperatur Tₘ = '+fmt(Tm,1)+' °C');st.lt.position.set(0,-.6,1.2)}});
+  st.s1.visible=st.s2.visible=p>0&&p<1;st.s1.material.color.copy(tc(v.T1));st.s2.material.color.copy(tc(v.T2));st.lt.setText('Mischtemperatur Tₘ = '+fmt(Tm,1)+' °C');st.lt.position.set(0,-.6,1.2)}});
 
 /* ---- Titration: Bürette, Kolben, Tropfen ---- */
 hold('Titration',{cam:{pos:[3.4,2.8,8.2],look:[0,2.2,0],k:1.2},
