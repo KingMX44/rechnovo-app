@@ -1535,13 +1535,38 @@ async function ocrWorker(prog){
   return OCR.w;
 }
 async function ocrPrep(file){
-  const bm=await createImageBitmap(file),big=Math.max(bm.width,bm.height),k=big>2600?2600/big:(big<1400?1400/big:1),c=document.createElement('canvas');
-  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
-  const im=x.getImageData(0,0,c.width,c.height),d=im.data,n=d.length/4,g=new Uint8Array(n),h=new Uint32Array(256);
-  for(let i=0;i<n;i++){const v=Math.round(.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2]);g[i]=v;h[v]++}
+  const bm=await createImageBitmap(file),big=Math.max(bm.width,bm.height),k=big>2600?2600/big:(big<1400?1400/big:1);
+  let W=Math.round(bm.width*k),H=Math.round(bm.height*k),c=document.createElement('canvas');c.width=W;c.height=H;
+  let x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(bm,0,0,W,H);
+  const gray=(cv)=>{const cx=cv.getContext('2d',{willReadFrequently:true}),im=cx.getImageData(0,0,cv.width,cv.height),d=im.data,n=cv.width*cv.height,g=new Uint8Array(n);for(let i=0;i<n;i++)g[i]=Math.round(.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2]);return {g,im,d,cx}};
+  /* Schräglage je Höhenband schätzen (Foto-Perspektive: oben anders geneigt als unten), dann Zeilen waagerecht entzerren */
+  let angs=null;
+  try{
+    const sw=Math.min(900,W),sh=Math.round(H*sw/W),sc=document.createElement('canvas');sc.width=sw;sc.height=sh;sc.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0,sw,sh);
+    const {g}=gray(sc),I=new Float64Array((sw+1)*(sh+1));
+    for(let y=0;y<sh;y++){let r=0;for(let x2=0;x2<sw;x2++){r+=g[y*sw+x2];I[(y+1)*(sw+1)+x2+1]=I[y*(sw+1)+x2+1]+r}}
+    const R=Math.max(6,Math.round(sw/30)),px=[],py=[],xa=Math.round(sw*.04),xb=Math.round(sw*.78);
+    for(let y=0;y<sh;y++)for(let x2=xa;x2<xb;x2++){const x0=Math.max(0,x2-R),x1=Math.min(sw,x2+R+1),y0=Math.max(0,y-R),y1=Math.min(sh,y+R+1),m=(I[y1*(sw+1)+x1]-I[y0*(sw+1)+x1]-I[y1*(sw+1)+x0]+I[y0*(sw+1)+x0])/((x1-x0)*(y1-y0));if(g[y*sw+x2]<m*.78){px.push(x2);py.push(y)}}
+    const K=6,bh=sh/3,est=(yc)=>{const y0=yc-bh/2,y1=yc+bh/2,P=[];for(let i=0;i<px.length;i++)if(py[i]>=y0&&py[i]<y1)P.push(px[i],py[i]);if(P.length<300)return null;
+      const score=a=>{const t=Math.tan(a*Math.PI/180),B=new Float64Array(sh*3);for(let i=0;i<P.length;i+=2){const yy=Math.round(P[i+1]-(P[i]-sw/2)*t)+sh;if(yy>=0&&yy<sh*3)B[yy]++}let s=0;for(let i=1;i<B.length;i++){const dd=B[i]-B[i-1];s+=dd*dd}return s};
+      let best=-1,ang=0;for(let a=-14;a<=14;a+=.5){const s=score(a);if(s>best){best=s;ang=a}}const a0=ang;for(let a=a0-.5;a<=a0+.5;a+=.1){const s=score(a);if(s>best){best=s;ang=a}}return ang};
+    angs=[];for(let k=0;k<K;k++)angs.push(est(sh*(k+.5)/K));
+    const ok=angs.filter(v=>v!==null);if(!ok.length)angs=null;else{const md=ok.slice().sort((p,q)=>p-q)[ok.length>>1];angs=angs.map(v=>v===null||Math.abs(v-md)>6?md:v)}
+  }catch(e){angs=null}
+  let ang=0;
+  if(angs&&angs.some(v=>Math.abs(v)>.25)){
+    ang=angs;const K=angs.length,tg=y=>{const f=Math.max(0,Math.min(K-1,y/H*K-.5)),i=Math.min(K-2,Math.floor(f)),w=f-i;return Math.tan((angs[i]*(1-w)+angs[i+1]*w)*Math.PI/180)};
+    const {g,im,d}=gray(c),n=W*H,out=c.getContext('2d').createImageData(W,H),od=out.data;
+    for(let y=0;y<H;y++){const t=tg(y);for(let x2=0;x2<W;x2++){const sy=y+(x2-W/2)*t,y0=Math.floor(sy),f=sy-y0;let v=255;if(y0>=0&&y0+1<H){v=g[y0*W+x2]*(1-f)+g[(y0+1)*W+x2]*f}else if(y0>=0&&y0<H)v=g[y0*W+x2];const i=4*(y*W+x2);od[i]=od[i+1]=od[i+2]=v;od[i+3]=255}}
+    x.putImageData(out,0,0)}
+  /* Hintergrund (Schatten, Licht) herausrechnen: Grau durch lokalen Mittelwert teilen, dann Kontrast strecken */
+  const {g,im,d}=gray(c),n=W*H,I=new Float64Array((W+1)*(H+1));
+  for(let y=0;y<H;y++){let r=0;for(let x2=0;x2<W;x2++){r+=g[y*W+x2];I[(y+1)*(W+1)+x2+1]=I[y*(W+1)+x2+1]+r}}
+  const R=Math.max(20,Math.round(Math.max(W,H)/45)),o=new Uint8Array(n),h=new Uint32Array(256);
+  for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);for(let x2=0;x2<W;x2++){const x0=Math.max(0,x2-R),x1=Math.min(W,x2+R+1),m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0));const v=Math.max(0,Math.min(255,Math.round(g[y*W+x2]/Math.max(30,m)*235)));o[y*W+x2]=v;h[v]++}}
   let lo=0,hi=255,s=0;for(;lo<255;lo++){s+=h[lo];if(s>n*.01)break}s=0;for(;hi>0;hi--){s+=h[hi];if(s>n*.02)break}
   const sc=255/Math.max(40,hi-lo);
-  for(let i=0;i<n;i++){const v=Math.max(0,Math.min(255,(g[i]-lo)*sc));d[4*i]=d[4*i+1]=d[4*i+2]=v}
+  for(let i=0;i<n;i++){const v=Math.max(0,Math.min(255,(o[i]-lo)*sc));d[4*i]=d[4*i+1]=d[4*i+2]=v}
   x.putImageData(im,0,0);return c;
 }
 function ocrClean(t){return t.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').replace(/(\d)\s*m\s*\/\s*s\s*[2²]/gi,'$1 m/s²').replace(/\bm\/s2\b/g,'m/s²').replace(/\bkm\/h\b/gi,'km/h').replace(/(?<![\d:.,])(\d{1,2}),(\d{2})(\s*Uhr\b)/g,'$1.$2$3').trim()}
@@ -9884,6 +9909,80 @@ $$('lnkBtn').onclick=()=>{
 /* Hinweis beim Wechsel des Experiments wieder entfernen */
 {const o=expPick;expPick=function(i){const n=$$('expNote');if(n)n.hidden=true;o(i);if(KB)KB.hidden=!EX.calc}}
 })();
+/* ---------- Scanner-Paket 7: allgemeiner Dreisatz-Erkenner (proportional/antiproportional, Einheiten, h+min, „fällt aus“) ---------- */
+{
+const prev=window.scanX;
+const STOP=new Set('zu je und auf in pro für bei um von mit an der die das den dem ein eine einer einem einen wie viel viele wird werden ist sind wenn nur nun dann soll sollen müssen muss kann können sich nicht'.split(' '));
+const UMAP={'euro':'€','eur':'€','€':'€','stunde':'h','stunden':'h','std':'h','h':'h','minute':'min','minuten':'min','min':'min','tag':'Tage','tage':'Tage','tagen':'Tage','liter':'l','l':'l','ml':'ml','kg':'kg','kilogramm':'kg','g':'g','gramm':'g','t':'t','km':'km','kilometer':'km','m':'m','meter':'m','cm':'cm','mm':'mm','m²':'m²','m³':'m³','stück':'Stück','°c':'°C','grad':'°C','km/h':'km/h','m/s':'m/s','s':'s','sekunden':'s'};
+const stem=w=>w.toLowerCase().replace(/(?:en|e|n|s)$/,'');
+const sameKey=(a,b)=>{if(!a||!b)return false;if(a===b)return true;const A=DU[a],B=DU[b];if(A&&B&&A[0]&&A[0]===B[0])return true;
+  if(DU[a]||DU[b]||UMAP[a.toLowerCase()]||UMAP[b.toLowerCase()])return false;
+  const x=stem(a),y=stem(b);return x.length>=4&&y.length>=4&&(x.includes(y)||y.includes(x))};
+const isDU=u=>!!(DU[u]&&u!=='(ohne)');
+const NUMRE=/(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/g;
+function parse(text){
+  let t=String(text).replace(/-\s*\n\s*/g,'').replace(/\s+/g,' ').trim();
+  t=t.replace(/\(?\s*genauigkeit[^)?]*\)?/gi,' ').replace(/\s+/g,' ');
+  t=t.replace(/(\d+)\s*(?:stunden|std\.?|h)\s*(?:und)?\s*(\d+)\s*(?:minuten|min\.?)/gi,(m,h,mi)=>(60*parseInt(h)+parseInt(mi))+' min');
+  const nums=[];let m;NUMRE.lastIndex=0;
+  while((m=NUMRE.exec(t))){
+    const after=t.slice(m.index+m[0].length).trimStart().split(/\s+/);let w=(after[0]||'').replace(/[.,;:!?()]+$/,'');
+    if(w&&!UMAP[w.toLowerCase()]&&!/^[A-ZÄÖÜ]/.test(w)){const w2=(after[1]||'').replace(/[.,;:!?()]+$/,'');w=(UMAP[w2.toLowerCase()]||/^[A-ZÄÖÜ]/.test(w2))?w2:''}
+    let u=UMAP[w.toLowerCase()]||'';
+    if(!u&&/^%|^prozent/i.test(w))return null;
+    if(!u&&w&&!STOP.has(w.toLowerCase())&&/^[A-ZÄÖÜa-zäöüß]{3,}$/.test(w))u=w;
+    const before=t.slice(0,m.index).split(/\s+/).slice(-4).map(x=>x.replace(/[.,;:!?()€]+/g,'')).filter(x=>x&&!STOP.has(x.toLowerCase())&&!/\d/.test(x)&&!UMAP[x.toLowerCase()]).slice(-2).map(x=>x.toLowerCase());
+    nums.push({n:toNum(m[0]),u,raw:u,pos:m.index,before});
+  }
+  return {t,nums}}
+window.dzParse=parse;
+window.scanX=function(text){
+  const raw=String(text);
+  if(!/(?:wie\s+viel|wie\s+lange|welcher\s+zeit|wie\s+hoch|wie\s+groß|wie\s+weit|was\s+kostet|wie\s+schwer)/i.test(raw)){return prev?prev(text):null}
+  const tl=raw.toLowerCase();
+  if(/[=$]|zell|bakter|kultur|wächst|wachst|wachstum|halbwert|aktivität|rakete|ausbrenn|\bkurs\b|dollar|bestell|bedarf|lager|kapital|abschreib|stoß|körper|impuls|m\/s|prozent|%|zins|pixel|bit\b|byte|×|mol\b|gleichung|wahrscheinlich|beschleunig|spannung|widerstand|dichte|\bkraft\b|druck|leistung|energie|ableit|funktion|matrix|determinante|gewinn|umsatz|steuer|skonto|rabatt/.test(tl))return prev?prev(text):null;
+  const P=parse(raw);if(!P)return prev?prev(text):null;
+  let N=P.nums,t=P.t;
+  const mk=(vals,anti,du)=>({t:TOPICS.findIndex(x=>x.name==='Dreisatz'),k:anti?1:0,vals,desc:anti?'Dreisatz (antiproportional)':'Dreisatz (proportional)',ctx:{subj:'',phase:'',q:raw.trim(),intro:'',sum:false,asks:{F:false,G:false,A:false,Way:false,Avg:false},units:[],dsu:du||''}});
+  const V=(o,drop)=>{const v=[o.n];if(isDU(o.u)&&!drop)v.push(o.u);return v};
+  const dsu=o=>isDU(o.u)?'':(o.u&&!UMAP[o.u.toLowerCase()]?o.u:'');
+  let a1,b1,a2,anti=false;
+  /* Ausfall: „5 Monteure … 1 Monteur fällt aus“ → neue Menge = Menge − Ausfall */
+  const fm=t.match(/(\d+)\s+([A-Za-zÄÖÜäöüß]+)\s+(?:fällt|fallen|fehlt|fehlen|wird|werden|erkrankt|erkranken|scheidet|scheiden|kommt|kommen)\b[^.?]*?(aus|krank|nicht|weg|fehl)/i);
+  if(fm&&N.length===3){
+    const fo=N.find(o=>o.pos===t.indexOf(fm[0]));
+    if(fo){const rest=N.filter(o=>o!==fo);const cnt=rest.find(o=>sameKey(o.u,fm[2]))||null;const oth=rest.find(o=>o!==cnt);
+      if(cnt&&oth&&cnt.n>fo.n){a1=cnt;b1=oth;a2={n:cnt.n-fo.n,u:cnt.u,before:[]};anti=true;
+        return [mk({a1:V(a1,true),b1:V(b1),a2:V(a2,true)},true,dsu(b1))]}}}
+  if(N.length!==3)return prev?prev(text):null;
+  /* Frage-Satz: letzter Satz mit Fragewort */
+  const QW=/wie\s+viel|wie\s+lange|welcher\s+zeit|wie\s+hoch|wie\s+groß|wie\s+weit|was\s+kostet|wie\s+schwer/gi;let kw=-1,mm;while((mm=QW.exec(t)))kw=mm.index;
+  let qi=0;{const SB=/[.?!]\s+(?=[A-ZÄÖÜ(])/g;let q;while((q=SB.exec(t))&&q.index+q[0].length<=kw)qi=q.index+q[0].length}
+  const inQ=N.filter(o=>qi>=0&&o.pos>=qi);
+  if(inQ.length>1)return prev?prev(text):null;
+  if(inQ.length===1){
+    a2=inQ[0];const others=N.filter(o=>o!==a2);
+    const same=others.filter(o=>sameKey(o.u,a2.u));
+    if(same.length===1){a1=same[0]}
+    else{const sc=o=>o.before.filter(w=>a2.before.includes(w)).length;const s=others.map(sc);if(s[0]===s[1])return prev?prev(text):null;a1=s[0]>s[1]?others[0]:others[1]}
+    b1=others.find(o=>o!==a1);
+  }else{
+    const pairs=[];for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)if(sameKey(N[i].u,N[j].u))pairs.push([i,j]);
+    if(pairs.length!==1)return prev?prev(text):null;
+    a1=N[pairs[0][0]];a2=N[pairs[0][1]];b1=N.find(o=>o!==a1&&o!==a2)}
+  if(!a1||!a2||!b1||!(a1.n>0)||!(a2.n>0)||!(b1.n>0))return prev?prev(text):null;
+  /* b1 darf nicht dieselbe Größe wie a1/a2 sein, wenn beide verschieden benannt sind */
+  const cnt=o=>!isDU(o.u)&&o.u&&o.u!=='°C';
+  const lone=b1,pair=a1;
+  const timeU=u=>['h','min','Tage','s'].includes(u);
+  if(cnt(pair)&&timeU(lone.u))anti=true;
+  else if(cnt(lone)&&['€','l','kg','g','ml','m','cm','mm','t','km','m²','m³'].includes(pair.u))anti=true;
+  else if((pair.u==='km/h'||pair.u==='m/s')&&timeU(lone.u))anti=true;
+  else if(/\b(?:reicht|reichen|vorrat|raten|monatsrate|unverändert|gleich\s+bleib|gleichbleibend|umgetauscht|umtausch)/.test(tl))anti=true;
+  let du=dsu(b1);{const wv=t.match(/[Ww]ie\s+viele?\s+([A-ZÄÖÜ][a-zäöüß]+)/);if(du&&wv&&sameKey(du,wv[1]))du=wv[1]}
+  return [mk({a1:V(a1),b1:V(b1),a2:V(a2)},anti,du)]
+};
+}
 </script>
 </body>
 </html>
