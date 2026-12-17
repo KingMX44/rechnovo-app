@@ -7535,8 +7535,7 @@ function twSearch(q){
  if(out.length<5&&twIsMelt(q))out.push({title:'Schmelzpunkte',subject:'Schmelzpunkte',open:()=>twFocus({chip:'Schmelzpunkte',q})});
  if(out.length<5&&twIsCp(q))out.push({title:'Wärmekapazität',subject:'Wärmekapazität',open:()=>twFocus({chip:'Wärmekapazität',q})});
  if(out.length<5&&twIsHw(q))out.push({title:'Halbwertszeiten',subject:'Halbwertszeiten',open:()=>twFocus({chip:'Halbwertszeiten',q})});
- if(out.length<5&&twIsHw(q))out.push({title:'Halbwertszeiten',subject:'Halbwertszeiten',open:()=>twFocus({chip:'Halbwertszeiten',q})});
- return out.slice(0,5)}
+  return out.slice(0,5)}
 function twFocus(o){twPending=o;if(twInst&&document.body.contains(twInst.el))twInst.apply();else twInst=null}
 function twCalc(f){
  if(!f.a||!twOk(f.a))return null;const outs=f.v.filter(v=>v[3]==='o');if(outs.length!==1)return null;
