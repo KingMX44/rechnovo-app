@@ -10166,7 +10166,7 @@ if(typeof PSE==='undefined')return;
 const $$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(x,d)=>x.toLocaleString('de-DE',{maximumFractionDigits:d==null?2:d});
-const CAT=[['Alkalimetalle',12],['Erdalkalimetalle',38],['Übergangsmetalle',200],['Lanthanoide',165],['Actinoide',320],['Metalle',250],['Halbmetalle',140],['Nichtmetalle',85],['Halogene',50],['Edelgase',285]];
+const CAT=[['Alkalimetalle',355],['Erdalkalimetalle',25],['Übergangsmetalle',215],['Lanthanoide',188],['Actinoide',315],['Metalle',245],['Halbmetalle',135],['Nichtmetalle',85],['Halogene',48],['Edelgase',275]];
 const catOf=z=>{
  if([3,11,19,37,55,87].includes(z))return 0;
  if([4,12,20,38,56,88].includes(z))return 1;
@@ -10179,7 +10179,7 @@ const catOf=z=>{
  return 2};
 const GAS=[1,2,7,8,9,10,17,18,36,54,86],LIQ=[35,80];
 const stateOf=z=>GAS.includes(z)?0:LIQ.includes(z)?1:z<=103?2:3;
-const STATE=[['Gas',205],['Flüssig',215],['Fest',30],['Unbekannt',0]];
+const STATE=[['Gas',205],['Flüssig',150],['Fest',30],['Unbekannt',0]];
 /* Position im Gitter (18 Gruppen, 7 Perioden, f-Block unten) */
 const PER=[2,10,18,36,54,86,118];
 function pos(z){
@@ -10225,19 +10225,20 @@ css.textContent=`
 #pse .pse-seg button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass2,var(--card));color:var(--text);font:inherit;font-size:13px;min-height:34px}
 #pse .pse-seg button.on{border-color:var(--rim,var(--accent));box-shadow:inset 0 0 0 1px var(--rim,var(--accent));font-weight:700}
 #pse .pse-wrap{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
-#pse .pse-grid{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));gap:3px;min-width:648px}
+#pse .pse-grid{display:grid;grid-template-columns:repeat(18,minmax(46px,1fr));gap:3px;min-width:870px}
 #pse .pse-gh{font-size:10px;color:var(--text2);text-align:center;line-height:1.4}
 #pse .pse-t{position:relative;aspect-ratio:1/1.12;min-height:38px;border:1px solid var(--tb,var(--line));border-radius:7px;background:var(--tf,var(--soft));color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font:inherit;cursor:pointer;line-height:1.05;min-width:0;overflow:hidden}
-#pse .pse-t b{font-size:15px;font-weight:700}
-#pse .pse-t small{position:absolute;top:2px;left:3px;font-size:8px;color:var(--text2)}
-#pse .pse-t i{font-style:normal;font-size:8px;color:var(--text2);max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+#pse .pse-t b{font-size:16px;font-weight:700;margin-top:9px}
+#pse .pse-t small{position:absolute;top:2px;left:4px;font-size:9px;color:var(--text2)}
+#pse .pse-t i{display:none;font-style:normal;font-size:8px;color:var(--text2);max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+@media(min-width:1000px){#pse .pse-grid{min-width:0}#pse .pse-t b{margin-top:2px}#pse .pse-t i{display:block}}
 #pse .pse-t.sel{outline:2px solid var(--rim,var(--accent));outline-offset:1px;z-index:1}
 #pse .pse-t.dim{opacity:.22}
 #pse .pse-ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text2);border:1px dashed var(--line);border-radius:7px;text-align:center}
 #pse .pse-fl{grid-column:1/3;font-size:11px;color:var(--text2);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;text-align:right}
 #pse .pse-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 0;font-size:12px;color:var(--text2)}
 #pse .pse-leg span{display:inline-flex;align-items:center;gap:5px}
-#pse .pse-leg u{display:inline-block;width:12px;height:12px;border-radius:3px;text-decoration:none;border:1px solid var(--line)}
+#pse .pse-leg u{display:inline-block;width:16px;height:16px;border-radius:3px;text-decoration:none;border:1px solid var(--line)}
 #pse .pse-sub{font-size:13px;color:var(--text2);margin:0 0 4px}
 .pse-sub{font-size:13px;color:var(--text2);margin:0 0 4px}
 .pse-modal{position:fixed;inset:0;z-index:999;background:rgba(10,8,25,.5);display:flex;align-items:flex-end;justify-content:center}
@@ -10263,7 +10264,7 @@ css.textContent=`
 #pse .pse-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 `;
 document.head.appendChild(css);
-const hue=h=>`--tf:hsla(${h},65%,50%,.22);--tb:hsla(${h},65%,45%,.55)`;
+const hue=h=>`--tf:hsla(${h},70%,50%,.32);--tb:hsla(${h},70%,42%,.8)`;
 /* ---- Seite ---- */
 const view=document.createElement('section');view.id='pse';view.className='view';view.hidden=true;
 view.innerHTML=`<div class="vhead"><h2>Periodensystem</h2><p>Tippe auf ein Element. Du siehst dann Masse, Schmelz- und Siedepunkt, Dichte und mehr.</p></div>
@@ -10285,7 +10286,7 @@ function color(e){
  return hue(Math.round(220-(e.en-.7)/3.3*220))}
 function leg(){
  const L=mode===0?CAT.map(c=>[c[0],c[1]]):mode===1?STATE.map(c=>[c[0],c[1]]):[['niedrig (0,7)',220],['mittel',110],['hoch (4,0)',0],['unbekannt',null]];
- $$('pseLeg').innerHTML=L.map(([n,h])=>`<span><u style="${h==null||h===0&&mode===1?'background:var(--soft)':'background:hsla('+h+',65%,50%,.35)'}"></u>${n}</span>`).join('')}
+ $$('pseLeg').innerHTML=L.map(([n,h])=>`<span><u style="${h==null||h===0&&mode===1?'background:var(--soft)':'background:hsla('+h+',70%,50%,.45);border-color:hsla('+h+',70%,42%,.9)'}"></u>${n}</span>`).join('')}
 function match(e){
  if(!q)return true;const t=q.toLowerCase();
  const n=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
