@@ -10246,6 +10246,7 @@ css.textContent=`
 .pse-sheet{background:var(--card)!important;position:relative;width:min(580px,100%);max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding-top:18px}
 @media(min-width:700px){.pse-modal{align-items:center}.pse-sheet{border-radius:20px}}
 .pse-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
+.pse-hl td{background:var(--glow,rgba(180,83,9,.18))!important;box-shadow:inset 0 2px 0 var(--rim,#B45309),inset 0 -2px 0 var(--rim,#B45309)}
 .pse-pn{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
 .pse-modal h3{margin:0 40px 4px 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .pse-big{font-size:42px;font-weight:700;line-height:1}
@@ -10300,6 +10301,7 @@ function grid(){
  g.innerHTML=h;
  g.querySelectorAll('.pse-t').forEach(b=>b.onclick=()=>pick(b.dataset.s,true));
  leg()}
+function hl(q){setTimeout(()=>{const rows=[...document.querySelectorAll('#twBox tbody tr')];const n=q.toLowerCase();const r=rows.find(x=>x.cells[0].textContent.trim().toLowerCase().replace(/\s*⚠$/,'')===n)||rows.find(x=>x.cells[0].textContent.toLowerCase().startsWith(n))||rows[0];if(!r)return;r.classList.add('pse-hl');r.scrollIntoView({block:'center',behavior:'smooth'})},80)}
 function tr(v,u,d){return v==null?'–':nf(v,d)+' '+u}
 function info(e){
  const gtxt=e.z===1?'1 (Sonderfall)':e.row>=9?'f-Block':String(e.col),pt=e.row>=9?(e.row===9?6:7):e.row;
@@ -10307,6 +10309,8 @@ function info(e){
  const v=g?valenz(e.z,g):null;
  const dens=e.d==null?'–':(GAS.includes(e.z)?nf(e.d,4)+' g/L (0 °C)':nf(e.d,2)+' g/cm³');
  const ms=(e.z===43||e.z===61||e.z>=84&&![90,91,92].includes(e.z))?'('+e.mass+')':nf(e.mass,e.mass>=100?2:3);
+ const nm=[e.name].concat(e.alt?[e.alt]:[]);
+ const lk=[['Dichte','Dichte',typeof twDensHits==='function'?twDensHits:null],['Schmelzpunkt','Schmelzpunkte',typeof twMeltHits==='function'?twMeltHits:null],['Wärmekapazität','Wärmekapazität',typeof twCpHits==='function'?twCpHits:null]].filter(l=>l[2]&&nm.some(n=>l[2](n).length));
  const rad=typeof HW_BY!=='undefined'&&HW_BY[e.sym];
  $$('pseInfo').innerHTML=`<h3><span class="pse-big">${e.sym}</span><span>${esc(e.name)}${e.alt?` <small class="hint">(auch: ${esc(e.alt)})</small>`:''}</span></h3>
 <p class="pse-sub">${CAT[e.cat][0]} · ${STATE[e.st][0]==='Unbekannt'?'Aggregatzustand unbekannt':STATE[e.st][0]+' bei 20 °C'}</p>
@@ -10322,9 +10326,9 @@ ${v!=null?`<div><dt>Valenzelektronen</dt><dd>${v}</dd></div>`:''}
 </dl>
 <div><span class="pse-sub">Elektronenkonfiguration</span><div class="pse-econ">${econf(e.z)}</div></div>
 <p>${esc(e.note)}</p>
-<div class="pse-act"><button type="button" class="ghost" id="pseTw">Dichte im Tafelwerk</button>${rad?`<button type="button" class="go" id="pseHw">☢ Halbwertszeiten (${rad})</button>`:''}</div>`;
- const tw=$$('pseTw');if(tw)tw.onclick=()=>{mClose();rvGo('T');if(typeof twFocus==='function')twFocus({chip:'Dichte',q:e.name})};
- const hw=$$('pseHw');if(hw)hw.onclick=()=>{mClose();rvGo('T');if(typeof twFocus==='function')twFocus({chip:'Halbwertszeiten',q:e.name})}}
+<div class="pse-act">${lk.map((l,i)=>`<button type="button" class="ghost pse-lk" data-i="${i}">${l[0]} im Tafelwerk</button>`).join('')}${rad?`<button type="button" class="go" id="pseHw">☢ Halbwertszeiten (${rad})</button>`:''}</div>`;
+ $$('pseInfo').querySelectorAll('.pse-lk').forEach(b=>b.onclick=()=>{const l=lk[+b.dataset.i],q=nm.find(n=>l[2](n).length)||e.name;mClose();rvGo('T');twFocus({chip:l[1],q});hl(q)});
+ const hw=$$('pseHw');if(hw)hw.onclick=()=>{mClose();rvGo('T');twFocus({chip:'Halbwertszeiten',q:e.name});hl(e.name)}}
 function pick(sym,open){sel=sym;const e=BY[sym];grid();info(e);RV.ls('pse',sym);if(open)mOpen()}
 function step(d){const i=symRow.findIndex(e=>e.sym===sel),n=(i+d+symRow.length)%symRow.length;pick(symRow[n].sym,true)}
 $$('pseX').onclick=mClose;modal.addEventListener('click',e=>{if(e.target===modal)mClose()});$$('psePrev').onclick=()=>step(-1);$$('pseNext').onclick=()=>step(1);
